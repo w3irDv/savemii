@@ -17,11 +17,31 @@ MiiRepo::MiiRepo(const std::string &repo_name, eDBType db_type, eDBKind db_kind,
                                                                                  repo_description(repo_description), db_category(db_category) {};
 MiiRepo::~MiiRepo() {};
 
+static bool remove_folder(const std::string &path) {
+    if (FSUtils::checkEntry(path.c_str()) != 2)
+        return true;
+    return FSUtils::removeDir(path) && rmdir(path.c_str()) == 0;
+}
+
+/// @brief Puts new_path in the place of path. If it fails, path is left as it was.
+static bool replace_folder(const std::string &new_path, const std::string &path) {
+    const std::string old_path = path + ".old";
+    if (!remove_folder(old_path) || rename(path.c_str(), old_path.c_str()) != 0)
+        return false;
+    if (rename(new_path.c_str(), path.c_str()) != 0) {
+        rename(old_path.c_str(), path.c_str());
+        return false;
+    }
+    remove_folder(old_path);
+    return true;
+}
+
 int MiiRepo::backup(int slot, const std::string &tag /*= ""*/) {
 
     StatManager::disable_all_flags();
 
-    if (!MiiSaveMng::isSlotEmpty(this, slot) &&
+    const bool overwrite = !MiiSaveMng::isSlotEmpty(this, slot);
+    if (overwrite &&
         !Console::promptConfirm(ST_WARNING, _("Backup found on this slot. Overwrite it?"))) {
         return -1;
     }
@@ -35,13 +55,15 @@ int MiiRepo::backup(int slot, const std::string &tag /*= ""*/) {
     InProgress::titleName.assign(this->repo_name);
 
     std::string srcPath = this->path_to_repo;
-    std::string dstPath = this->backup_base_path + "/" + std::to_string(slot);
+    const std::string slotPath = MiiSaveMng::getMiiRepoBackupPath(this, slot);
+    // A used slot is replaced only once the new copy is complete.
+    std::string dstPath = overwrite ? slotPath + ".new" : slotPath;
 
     if (savemng::firstSDWrite)
         sdWriteDisclaimer(COLOR_BACKGROUND);
 
-    if (!FSUtils::createFolder(dstPath.c_str())) {
-        Console::showMessage(ERROR_SHOW, _("%s\nBackup failed. DO NOT restore from this slot."), this->repo_name.c_str());
+    if ((overwrite && !remove_folder(dstPath)) || !FSUtils::createFolder(dstPath.c_str())) {
+        Console::showMessage(ERROR_SHOW, overwrite ? _("%s\nBackup failed. The previous backup in this slot has been kept.") : _("%s\nBackup failed. DO NOT restore from this slot."), this->repo_name.c_str());
         return 8;
     }
 
@@ -84,6 +106,16 @@ int MiiRepo::backup(int slot, const std::string &tag /*= ""*/) {
 
         } break;
         default:;
+    }
+
+    if (overwrite) {
+        const bool usable = (errorCode == 0 || errorCode == 2);
+        if (!usable || !replace_folder(dstPath, slotPath)) {
+            remove_folder(dstPath);
+            errorMessage = (std::string) _("%s\nBackup failed. The previous backup in this slot has been kept.") + "\n" + errorMessage;
+            Console::showMessage(ERROR_CONFIRM, errorMessage.c_str(), this->repo_name.c_str());
+            return usable ? 1 : errorCode;
+        }
     }
 
     if (errorCode == 0)
