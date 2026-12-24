@@ -160,6 +160,10 @@ Title *TitleUtils::loadWiiUTitles(int run) {
                     if (data->d_name[0] == '.')
                         continue;
 
+                    path = StringUtils::stringFormat("%s/usr/save/%08x/%s/user", (i == 0) ? FSUtils::getUSB().c_str() : "storage_mlc01:", highIDs[a], data->d_name);
+                    if (FSUtils::checkEntry(path.c_str()) != 2)
+                        continue;
+
                     path = StringUtils::stringFormat("%s/usr/save/%08x/%s/meta/meta.xml", (i == 0) ? FSUtils::getUSB().c_str() : "storage_mlc01:", highIDs[a],
                                                      data->d_name);
                     if (FSUtils::checkEntry(path.c_str()) == 1) {
@@ -702,6 +706,10 @@ Title *TitleUtils::loadWiiUSysTitles(int run) {
                 struct dirent *data;
                 while ((data = readdir(dir)) != nullptr) {
                     if (data->d_name[0] == '.')
+                        continue;
+
+                    path = StringUtils::stringFormat("%s/usr/save/%08x/%s/user", (i == 0) ? FSUtils::getUSB().c_str() : "storage_mlc01:", highIDs[a], data->d_name);
+                    if (FSUtils::checkEntry(path.c_str()) != 2)
                         continue;
 
                     path = StringUtils::stringFormat("%s/usr/save/%08x/%s/meta/meta.xml", (i == 0) ? FSUtils::getUSB().c_str() : "storage_mlc01:", highIDs[a],
