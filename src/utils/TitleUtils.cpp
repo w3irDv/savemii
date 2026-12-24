@@ -1041,7 +1041,7 @@ bool TitleUtils::guess_vWiiHighId_for_injects(Title *title) {
 
     const uint32_t games_with_game_channels[4] = {0x52464e, 0x524650, 0x524d43, 0x524757};
 
-    uint32_t lowID_noregion = title->vWiiLowID >> 16;
+    uint32_t lowID_noregion = title->vWiiLowID >> 8;
     // check if is one of Wii Fit, Wii Fit+, Mario Kart or Rabbids
     for (uint32_t lowID_test : games_with_game_channels) {
         if (lowID_noregion == lowID_test) {
