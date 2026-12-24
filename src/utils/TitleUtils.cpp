@@ -354,7 +354,7 @@ Title *TitleUtils::loadWiiUTitles(int run) {
                     titles[wiiuTitlesCount].is_GameCube = true;
                     break;
                 case 'P':                                                 // It could also be a TurboGrafx-16, but if the title is installed, it has benn already marked with TGX vWiiHighID
-                    if (titles[wiiuTitlesCount].vWiiHighID == 0x00010001) // promotional GC disc
+                    if (titles[wiiuTitlesCount].vWiiHighID == 0x00010000) // promotional GC disc
                         titles[wiiuTitlesCount].is_GameCube = true;
                     else
                         titles[wiiuTitlesCount].is_GameCube = false; // (alrady istalled, may be initialized) TurboGrafx-16 downloadable channel
