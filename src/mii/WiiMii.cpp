@@ -220,7 +220,7 @@ WiiMii *WiiMii::v_populate_mii(uint8_t *mii_data, MiiRepo *mii_repo) {
 
 bool WiiMiiData::update_timestamp(size_t delay) {
 
-    uint32_t ts = MiiUtils::generate_timestamp(YEAR_ZERO, TICKS_PER_SEC) + delay;
+    uint32_t ts = (MiiUtils::generate_timestamp(YEAR_ZERO, TICKS_PER_SEC) + delay) & 0x1FFFFFFF; // the id has 29 bits for the time
     uint32_t flags_and_ts;
     uint32_t flags;
     uint32_t updated_flags_and_ts;
