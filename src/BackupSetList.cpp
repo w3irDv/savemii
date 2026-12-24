@@ -108,7 +108,7 @@ BackupSetList::BackupSetList(eBackupLayout backup_layout) : backup_layout(backup
     bsMetadataValues.year.iterator = --bsMetadataValues.year.range.end();
     bsMetadataValues.month.iterator = --bsMetadataValues.month.range.end();
     bsMetadataValues.serialId.iterator = bsMetadataValues.serialId.range.begin();
-    bsMetadataValues.tag.iterator = bsMetadataValues.tag.range.begin();
+    bsMetadataValues.tag.iterator = bsMetadataValues.tag.range.find("*");
     bsMetadataValues.backupSetHealth.iterator = bsMetadataValues.backupSetHealth.range.begin();
 }
 
@@ -266,14 +266,14 @@ void BackupSetList::resetTagRange() {
         if (backupSets[i].bsItemMetadata.tag != "")
             bsMetadataValues.tag.range.insert(backupSets[i].bsItemMetadata.tag);
     }
-    bsMetadataValues.tag.iterator = bsMetadataValues.tag.range.begin();
+    bsMetadataValues.tag.iterator = bsMetadataValues.tag.range.find("*");
 }
 
 void BSMetadataValues::resetFilter() {
     this->year.iterator = --this->year.range.end();
     this->month.iterator = --this->month.range.end();
     this->serialId.iterator = this->serialId.range.begin();
-    this->tag.iterator = this->tag.range.begin();
+    this->tag.iterator = this->tag.range.find("*");
     this->backupSetHealth.iterator = this->backupSetHealth.range.begin();
 }
 
