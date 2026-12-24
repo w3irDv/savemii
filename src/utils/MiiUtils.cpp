@@ -397,11 +397,6 @@ mii_repo_populated:
             goto cleanup_mii_view_if_error;
         }
 
-    target_repo->persist_repo();
-    target_repo->needs_populate = true;
-    return (errorCounter == 0);
-
-
     if (target_repo->persist_repo())
         target_repo->needs_populate = true;
     else
