@@ -99,7 +99,7 @@ public:
     std::string getTagAt(int i);
     int get_backupset_health_at(int i);
     void setTagBSVAt(int i, const std::string &tag);
-    void setTagBSAt(int i, const std::string &tag);
+    void setTagBS(const std::string &entryPath, const std::string &tag);
     void add(const std::string &entryPath, const std::string &serialId, const std::string &tag, const int backupset_health);
 
     int getSizeView() { return this->entriesView; };
@@ -156,7 +156,6 @@ private:
     std::vector<BackupSetItem> backupSets;
     std::vector<std::string> serialIds;
     std::vector<std::string> tags;
-    std::vector<int> v2b;
     BSMetadataValues bsMetadataValues;
     int entriesView = 0;
     int entries = 0;

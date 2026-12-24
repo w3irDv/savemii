@@ -288,7 +288,7 @@ ApplicationState::eSubState BackupSetListState::update(Input *input) {
                     metadataObj->setTag(newTag);
                     metadataObj->write();
                     working_backupset_list->setTagBSVAt(cursorPos + scroll, newTag);
-                    working_backupset_list->setTagBSAt(working_backupset_list->v2b[cursorPos + scroll], newTag);
+                    working_backupset_list->setTagBS(entryPath, newTag);
                     if (newTag != "")
                         working_backupset_list->resetTagRange();
                     delete metadataObj;

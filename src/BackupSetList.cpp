@@ -61,8 +61,6 @@ BackupSetList::BackupSetList(eBackupLayout backup_layout) : backup_layout(backup
     bsMetadataValues.tag.range.insert("*");
     bsMetadataValues.backupSetHealth.range.insert("*");
 
-    v2b.push_back(0);
-
     DIR *dir = opendir(backupSetListRoot.c_str());
     if (dir != nullptr) {
         struct dirent *data;
@@ -99,7 +97,6 @@ BackupSetList::BackupSetList(eBackupLayout backup_layout) : backup_layout(backup
         bsiv.tag = backupSets[i].bsItemMetadata.tag;
         bsiv.backupset_health = backupSets[i].bsItemMetadata.backupset_health;
         this->backupSetsView.push_back(bsiv);
-        this->v2b.push_back(i);
     }
 
     this->entriesView = backupSetsView.size();
@@ -223,7 +220,6 @@ std::string BackupSetList::getBackupSetPath(int i) {
 void BackupSetList::filter(BSMetadata filterDef) {
 
     backupSetsView.erase(backupSetsView.begin() + 1, backupSetsView.end());
-    v2b.erase(v2b.begin() + 1, v2b.end());
     BackupSetItemView bsiv;
     for (unsigned int i = 1; i < this->backupSets.size(); i++) {
         if (filterDef.year == "*" || filterDef.year == this->backupSets[i].bsItemMetadata.year)
@@ -234,7 +230,6 @@ void BackupSetList::filter(BSMetadata filterDef) {
                     bsiv.tag = backupSets[i].bsItemMetadata.tag;
                     bsiv.backupset_health = backupSets[i].bsItemMetadata.backupset_health;
                     this->backupSetsView.push_back(bsiv);
-                    this->v2b.push_back(i);
                 }
     }
     this->entriesView = this->backupSetsView.size();
@@ -281,8 +276,10 @@ void BackupSetList::setTagBSVAt(int i, const std::string &tag) {
     this->backupSetsView[i].tag = tag;
 }
 
-void BackupSetList::setTagBSAt(int i, const std::string &tag_) {
-    this->backupSets[i].bsItemMetadata.tag = tag_;
+void BackupSetList::setTagBS(const std::string &entryPath, const std::string &tag_) {
+    for (auto &backupSet : this->backupSets)
+        if (backupSet.entryPath == entryPath)
+            backupSet.bsItemMetadata.tag = tag_;
 }
 
 template<typename T>
