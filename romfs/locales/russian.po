@@ -2357,7 +2357,7 @@ msgstr "\\ue003\\ue07e: Установ/снять \\ue045\\ue046: Уст/сня 
 
 #: src/menu/MiiSelectState.cpp:195
 msgid "\\ue003\\ue07e: Set/Unset  \\ue045\\ue046: Set/Unset All  \\ue002: View  \\ue000: Wipe  \\ue001: Back"
-msgstr "\\ue003\\ue07e: Установ/снять \\ue045\\ue046: Уст/сня все \\ue002\\ue084: Просмотр \\ue000: Экспорт \\ue001: Назад"
+msgstr "\\ue003\\ue07e: Установ/снять \\ue045\\ue046: Уст/сня все \\ue002: Просмотр \\ue000: Очистка \\ue001: Назад"
 
 #: src/menu/MiiSelectState.cpp:196 src/menu/BatchJobTitleSelectState.cpp:261
 msgid ">> Wipe"
@@ -2798,7 +2798,7 @@ msgstr "Пакетное резервное копирование - Выбра�
 
 #: src/menu/BatchJobTitleSelectState.cpp:278
 msgid "\\ue003\\ue07eSet/Unset  \\ue045\\ue046Set/Unset All  \\ue002Excludes  \\ue000Backup  \\ue001Back"
-msgstr "\\ue003\\ue07e: Установ/снять \\ue045\\ue046: Уст/сня все \\ue000Резервное копирование \\ue001Назад"
+msgstr "\\ue003\\ue07e: Установ/снять \\ue045\\ue046: Уст/сня все \\ue002Исключ. \\ue000Бэкап \\ue001Назад"
 
 #: src/menu/BatchJobTitleSelectState.cpp:279
 msgid ">> Backup"

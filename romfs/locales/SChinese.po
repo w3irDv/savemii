@@ -2289,15 +2289,15 @@ msgstr "\\ue003\\ue07e：设置/取消设置 \\ue002\\ue084：查看 \\ue000：�
 
 #: src/menu/MiiSelectState.cpp:164
 msgid "\\ue003\\ue07e: Set/Unset  \\ue002: View  \\ue000: Import Miis  \\ue001: Back"
-msgstr "\\ue003\\ue07e：设置/取消设置 \\ue045\\ue046：设置/取消设置全部 \\ue002: 查看 \\ue000: 导出 \\ue001: 返回"
+msgstr "\\ue003\\ue07e：设置/取消设置 \\ue002: 查看 \\ue000: 导入 Mii \\ue001: 返回"
 
 #: src/menu/MiiSelectState.cpp:167
 msgid "\\ue003\\ue07e: Set/Unset  \\ue045\\ue046: Toggle All  \\ue002\\ue084: View  \\ue000: Import  \\ue001: Back"
-msgstr "\\ue003\\ue07e：设置/取消设置 \\ue045\\ue046：全部切换 \\ue002\\ue084：查看 \\ue000：擦除 \\ue001：返回"
+msgstr "\\ue003\\ue07e：设置/取消设置 \\ue045\\ue046：全部切换 \\ue002\\ue084：查看 \\ue000：导入 \\ue001：返回"
 
 #: src/menu/MiiSelectState.cpp:169
 msgid "\\ue003\\ue07e: Set/Unset  \\ue045\\ue046: Set/Unset All  \\ue002: View  \\ue000: Import  \\ue001: Back"
-msgstr "\\ue003\\ue07e: 设置/取消设置 \\ue045\\ue046: 设置/取消设置全部 \\ue002: 查看 \\ue000: 擦除 \\ue001: 返回"
+msgstr "\\ue003\\ue07e: 设置/取消设置 \\ue045\\ue046: 设置/取消设置全部 \\ue002: 查看 \\ue000: 导入 \\ue001: 返回"
 
 #: src/menu/MiiSelectState.cpp:171
 msgid ">> Import"
@@ -2313,11 +2313,11 @@ msgstr "选择要导出的 Mii"
 
 #: src/menu/MiiSelectState.cpp:177
 msgid "\\ue003\\ue07e: Set/Unset  \\ue045\\ue046: Toggle All  \\ue002\\ue084: View  \\ue000: Export  \\ue001: Back"
-msgstr "\\ue003\\ue07e：设置/取消设置 \\ue045\\ue046：全部切换 \\ue002\\ue084：查看 \\ue000：导入 \\ue001：返回"
+msgstr "\\ue003\\ue07e：设置/取消设置 \\ue045\\ue046：全部切换 \\ue002\\ue084：查看 \\ue000：导出 \\ue001：返回"
 
 #: src/menu/MiiSelectState.cpp:179
 msgid "\\ue003\\ue07e: Set/Unset  \\ue045\\ue046: Set/Unset All  \\ue002: View  \\ue000: Export  \\ue001: Back"
-msgstr "\\ue003\\ue07e: 设置/取消设置 \\ue045\\ue046: 设置/取消设置全部 \\ue002: 查看 \\ue000: 导入 \\ue001: 返回"
+msgstr "\\ue003\\ue07e: 设置/取消设置 \\ue045\\ue046: 设置/取消设置全部 \\ue002: 查看 \\ue000: 导出 \\ue001: 返回"
 
 #: src/menu/MiiSelectState.cpp:180 src/menu/BatchJobTitleSelectState.cpp:285
 msgid ">> Export"
@@ -2350,11 +2350,11 @@ msgstr "选择要擦除的 Mii"
 
 #: src/menu/MiiSelectState.cpp:193
 msgid "\\ue003\\ue07e: Set/Unset  \\ue045\\ue046: Toggle All  \\ue002\\ue084: View  \\ue000: Wipe  \\ue001: Back"
-msgstr "\\ue003\\ue07e：设置/取消设置 \\ue045\\ue046：全部切换 \\ue002\\ue084：查看 \\ue000：导入 \\ue001：返回"
+msgstr "\\ue003\\ue07e：设置/取消设置 \\ue045\\ue046：全部切换 \\ue002\\ue084：查看 \\ue000：擦除 \\ue001：返回"
 
 #: src/menu/MiiSelectState.cpp:195
 msgid "\\ue003\\ue07e: Set/Unset  \\ue045\\ue046: Set/Unset All  \\ue002: View  \\ue000: Wipe  \\ue001: Back"
-msgstr "\\ue003\\ue07e：设置/取消设置 \\ue045\\ue046：全部切换 \\ue002\\ue084：查看 \\ue000：导出 \\ue001：返回"
+msgstr "\\ue003\\ue07e：设置/取消设置 \\ue045\\ue046：全部切换 \\ue002：查看 \\ue000：擦除 \\ue001：返回"
 
 #: src/menu/MiiSelectState.cpp:196 src/menu/BatchJobTitleSelectState.cpp:261
 msgid ">> Wipe"
@@ -2370,11 +2370,11 @@ msgstr "选择要转换的 Mii"
 
 #: src/menu/MiiSelectState.cpp:202
 msgid "\\ue003\\ue07e: Set/Unset  \\ue045\\ue046: Toggle All  \\ue002\\ue084: View  \\ue000: Tasks  \\ue001: Back"
-msgstr "\\ue003\\ue07e：设置/取消设置 \\ue045\\ue046：全部切换 \\ue002：查看 \\ue000：任务 \\ue001：返回"
+msgstr "\\ue003\\ue07e：设置/取消设置 \\ue045\\ue046：全部切换 \\ue002\\ue084：查看 \\ue000：任务 \\ue001：返回"
 
 #: src/menu/MiiSelectState.cpp:204
 msgid "\\ue003\\ue07e: Set/Unset  \\ue045\\ue046: Toggle All  \\ue002: View  \\ue000: Tasks  \\ue001: Back"
-msgstr "\\ue003\\ue07e：设置/取消设置 \\ue045\\ue046：全部切换 \\ue002\\ue084：查看 \\ue000：任务 \\ue001：返回"
+msgstr "\\ue003\\ue07e：设置/取消设置 \\ue045\\ue046：全部切换 \\ue002：查看 \\ue000：任务 \\ue001：返回"
 
 #: src/menu/MiiSelectState.cpp:205
 msgid ">> Transform"

@@ -2293,7 +2293,7 @@ msgstr "\\ue003\\ue07e: 설정/설정 해제 \\ue045\\ue046: 모두 토글 \\ue0
 
 #: src/menu/MiiSelectState.cpp:179
 msgid "\\ue003\\ue07e: Set/Unset  \\ue045\\ue046: Set/Unset All  \\ue002: View  \\ue000: Export  \\ue001: Back"
-msgstr "\\ue003\\ue07e: 설정/해제 \\ue0045\\ue046: 모두 설정/해제 \\ue002: 보기 \\ue000: 내보내기 \\ue001: 뒤로"
+msgstr "\\ue003\\ue07e: 설정/해제 \\ue045\\ue046: 모두 설정/해제 \\ue002: 보기 \\ue000: 내보내기 \\ue001: 뒤로"
 
 #: src/menu/MiiSelectState.cpp:180 src/menu/BatchJobTitleSelectState.cpp:285
 msgid ">> Export"

@@ -2356,7 +2356,7 @@ msgstr "選擇要擦除的Mii角色"
 
 #: src/menu/MiiSelectState.cpp:193
 msgid "\\ue003\\ue07e: Set/Unset  \\ue045\\ue046: Toggle All  \\ue002\\ue084: View  \\ue000: Wipe  \\ue001: Back"
-msgstr "\\ue003\\ue07e：設定/取消設定 \\ue045\\ue046：全部切換 \\ue002\\ue084：檢視 \\ue000：任務 \\ue001：返回"
+msgstr "\\ue003\\ue07e：設定/取消設定 \\ue045\\ue046：全部切換 \\ue002\\ue084：檢視 \\ue000：清除 \\ue001：返回"
 
 #: src/menu/MiiSelectState.cpp:195
 msgid "\\ue003\\ue07e: Set/Unset  \\ue045\\ue046: Set/Unset All  \\ue002: View  \\ue000: Wipe  \\ue001: Back"

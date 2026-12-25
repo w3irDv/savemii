@@ -2151,7 +2151,7 @@ msgstr "\\ue000: Backup \\ue001: Atrás"
 
 #: src/menu/MiiDBOptionsState.cpp:117 src/menu/TitleOptionsState.cpp:426
 msgid "\\ue000: Backup  \\ue045 Tag Slot  \\ue046 Delete Slot  \\ue001: Back"
-msgstr "\\ue000: Backup \\ue001: Etiquetar slot \\ue046: Eliminar slot \\ue001: Atrás"
+msgstr "\\ue000: Backup \\ue045: Etiquetar slot \\ue046: Eliminar slot \\ue001: Atrás"
 
 #: src/menu/MiiDBOptionsState.cpp:123
 msgid "\\ue000: Restore  \\ue001: Back"
@@ -2159,7 +2159,7 @@ msgstr "\\ue000: Restaurar \\ue001: Atrás"
 
 #: src/menu/MiiDBOptionsState.cpp:125
 msgid "\\ue000: Restore  \\ue045 Tag Slot  \\ue001: Back"
-msgstr "\\ue000: Restaurar \\ue0045 Ranura de etiqueta \\ue001: Atrás"
+msgstr "\\ue000: Restaurar \\ue045: Etiquetar slot \\ue001: Atrás"
 
 #: src/menu/MiiDBOptionsState.cpp:128
 msgid "CrossRestore"
@@ -2171,7 +2171,7 @@ msgstr "\\ue000: XRestore \\ue001: Atrás"
 
 #: src/menu/MiiDBOptionsState.cpp:133
 msgid "\\ue000: XRestore  \\ue045 Tag Slot  \\ue001: Back"
-msgstr "\\ue000: XRestore \\ue0045 Ranura de etiqueta \\ue001: Atrás"
+msgstr "\\ue000: XRestore \\ue045: Etiquetar slot \\ue001: Atrás"
 
 #: src/menu/MiiDBOptionsState.cpp:136 src/menu/TitleOptionsState.cpp:450
 msgid "Wipe"
@@ -2288,7 +2288,7 @@ msgstr "\\ue003\\ue07e: Activ/Des \\ue002: Ver \\ue000: Importar Miis \\ue001: A
 
 #: src/menu/MiiSelectState.cpp:167
 msgid "\\ue003\\ue07e: Set/Unset  \\ue045\\ue046: Toggle All  \\ue002\\ue084: View  \\ue000: Import  \\ue001: Back"
-msgstr "\\ue003\\ue07e: Activ/Des \\ue045\\ue046: Alternar todo \\ue002\\ue084: Ver \\ue000: Tareas \\ue001: Atrás"
+msgstr "\\ue003\\ue07e: Activ/Des \\ue045\\ue046: Alternar todo \\ue002\\ue084: Ver \\ue000: Importar \\ue001: Atrás"
 
 #: src/menu/MiiSelectState.cpp:169
 msgid "\\ue003\\ue07e: Set/Unset  \\ue045\\ue046: Set/Unset All  \\ue002: View  \\ue000: Import  \\ue001: Back"
@@ -2308,7 +2308,7 @@ msgstr "Selecciona los Miis que quieres exportar"
 
 #: src/menu/MiiSelectState.cpp:177
 msgid "\\ue003\\ue07e: Set/Unset  \\ue045\\ue046: Toggle All  \\ue002\\ue084: View  \\ue000: Export  \\ue001: Back"
-msgstr "\\ue003\\ue07e: Activ/Des \\ue045\\ue046: Alternar todo \\ue002\\ue084: Ver \\ue000: Importar \\ue001:Atrás"
+msgstr "\\ue003\\ue07e: Activ/Des \\ue045\\ue046: Alternar todo \\ue002\\ue084: Ver \\ue000: Exportar \\ue001:Atrás"
 
 #: src/menu/MiiSelectState.cpp:179
 msgid "\\ue003\\ue07e: Set/Unset  \\ue045\\ue046: Set/Unset All  \\ue002: View  \\ue000: Export  \\ue001: Back"
@@ -2345,7 +2345,7 @@ msgstr "Selecciona los Miis que quieres borrar"
 
 #: src/menu/MiiSelectState.cpp:193
 msgid "\\ue003\\ue07e: Set/Unset  \\ue045\\ue046: Toggle All  \\ue002\\ue084: View  \\ue000: Wipe  \\ue001: Back"
-msgstr "\\ue003\\ue07e: Activ/Des \\ue045\\ue046: Alternar todo \\ue002: Ver \\ue000: Tareas \\ue001: Atrás"
+msgstr "\\ue003\\ue07e: Activ/Des \\ue045\\ue046: Alternar todo \\ue002\\ue084: Ver \\ue000: Borrar \\ue001: Atrás"
 
 #: src/menu/MiiSelectState.cpp:195
 msgid "\\ue003\\ue07e: Set/Unset  \\ue045\\ue046: Set/Unset All  \\ue002: View  \\ue000: Wipe  \\ue001: Back"
@@ -2365,11 +2365,11 @@ msgstr "Selecciona los Miis que quieres transformar"
 
 #: src/menu/MiiSelectState.cpp:202
 msgid "\\ue003\\ue07e: Set/Unset  \\ue045\\ue046: Toggle All  \\ue002\\ue084: View  \\ue000: Tasks  \\ue001: Back"
-msgstr "\\ue003\\ue07e: Activ/Des \\ue045\\ue046: Alternar todo \\ue002\\ue084: Ver \\ue000: Borrar \\ue001: Atrás"
+msgstr "\\ue003\\ue07e: Activ/Des \\ue045\\ue046: Alternar todo \\ue002\\ue084: Ver \\ue000: Tareas \\ue001: Atrás"
 
 #: src/menu/MiiSelectState.cpp:204
 msgid "\\ue003\\ue07e: Set/Unset  \\ue045\\ue046: Toggle All  \\ue002: View  \\ue000: Tasks  \\ue001: Back"
-msgstr "\\ue003\\ue07e: Activ/Des \\ue045\\ue046: Alternar todo \\ue002\\ue084: Ver \\ue000: Exportar \\ue001: Atrás"
+msgstr "\\ue003\\ue07e: Activ/Des \\ue045\\ue046: Alternar todo \\ue002: Ver \\ue000: Tareas \\ue001: Atrás"
 
 #: src/menu/MiiSelectState.cpp:205
 msgid ">> Transform"

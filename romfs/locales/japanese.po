@@ -2393,7 +2393,7 @@ msgstr "\\ue003\\ue07e: テンプレートを選択 \\ue002\\ue084: 表示 \\ue0
 
 #: src/menu/MiiSelectState.cpp:213
 msgid "\\ue003\\ue07e: Select Template  \\ue002: View  \\ue000: Transform Miis  \\ue001: Back"
-msgstr "\\ue003\\ue07e: テンプレートを選択 \\ue002\\ue084: 表示 \\ue000: Miiの変身\\ue001: 戻る"
+msgstr "\\ue003\\ue07e: テンプレートを選択 \\ue002: 表示 \\ue000: Miiの変身\\ue001: 戻る"
 
 #: src/menu/MiiSelectState.cpp:214
 msgid ">> Use as template"
