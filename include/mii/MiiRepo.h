@@ -7,6 +7,7 @@
 #include <vector>
 
 #define IN_PLACE          true
+#define SAME_MII          true
 #define ADD_MII           false
 #define IN_EMPTY_LOCATION 0
 
@@ -43,7 +44,8 @@ public:
     virtual bool open_and_load_repo() = 0; // copy repo to mem
     virtual bool persist_repo() = 0;       // save repro from mem to wherever
 
-    virtual bool import_miidata(MiiData *mii_data, bool in_place, size_t index) = 0; // from (temp)mem to the repo
+    /// @param same_mii it was already there, and only some of its attributes change
+    virtual bool import_miidata(MiiData *mii_data, bool in_place, size_t index, bool same_mii = false) = 0; // from (temp)mem to the repo
     virtual MiiData *extract_mii_data(size_t index) = 0;                             // from the repo to (tmp)mem
     virtual bool wipe_miidata(size_t index) = 0;
     bool repopulate_mii(size_t index, MiiData *miidata);

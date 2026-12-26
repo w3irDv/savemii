@@ -430,7 +430,7 @@ MiiData *MiiFileRepo<MII, MIIDATA>::extract_mii_data(size_t index) {
 }
 
 template<typename MII, typename MIIDATA>
-bool MiiFileRepo<MII, MIIDATA>::import_miidata(MiiData *miidata, bool in_place, size_t index) {
+bool MiiFileRepo<MII, MIIDATA>::import_miidata(MiiData *miidata, bool in_place, size_t index, bool /*same_mii*/) {
 
     if (miidata == nullptr) {
         Console::showMessage(ERROR_SHOW, _("Trying to import from null mii data"));

@@ -137,7 +137,7 @@ MiiData *MiiAccountRepo<MII, MIIDATA>::extract_mii_data(const std::string &mii_f
 }
 
 template<typename MII, typename MIIDATA>
-bool MiiAccountRepo<MII, MIIDATA>::import_miidata(MiiData *miidata, bool in_place, size_t index) {
+bool MiiAccountRepo<MII, MIIDATA>::import_miidata(MiiData *miidata, bool in_place, size_t index, bool same_mii) {
 
     if (miidata == nullptr) {
         Console::showMessage(ERROR_SHOW, _("Trying to import from null mii data"));
@@ -164,6 +164,7 @@ bool MiiAccountRepo<MII, MIIDATA>::import_miidata(MiiData *miidata, bool in_plac
 
     std::string birth_day{}, birth_month{};
     miidata->get_birthdate_as_string(birth_month, birth_day);
+    const bool update_birthdate = !same_mii && birth_month != "0" && birth_day != "0"; // a Mii can have no birthdate, and the account keeps its own
 
     if (!MIIDATA::flip_between_account_mii_data_and_mii_data(miidata->mii_data, MIIDATA::MII_DATA_SIZE)) {
         Console::showMessage(ERROR_SHOW, _("Error transforming WiiU MiiData to Account MiiData"));
@@ -224,9 +225,9 @@ bool MiiAccountRepo<MII, MIIDATA>::import_miidata(MiiData *miidata, bool in_plac
             tempFile << "Gender=" << gender_str << std::endl; // update only if previoulsy the gender was filled
         } else if (line.find("MiiName=") != std::string::npos) {
             tempFile << "MiiName=" << mii_name_str << std::endl;
-        } else if ((line.find("BirthDay=") != std::string::npos) && (line.find("BirthDay=0") == std::string::npos)) {
+        } else if (update_birthdate && (line.find("BirthDay=") != std::string::npos) && (line.find("BirthDay=0") == std::string::npos)) {
             tempFile << "BirthDay=" << birth_day << std::endl;
-        } else if ((line.find("BirthMonth=") != std::string::npos) && (line.find("BirthMonth=0") == std::string::npos)) {
+        } else if (update_birthdate && (line.find("BirthMonth=") != std::string::npos) && (line.find("BirthMonth=0") == std::string::npos)) {
             tempFile << "BirthMonth=" << birth_month << std::endl;
         } else
             tempFile << line << std::endl;

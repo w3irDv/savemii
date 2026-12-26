@@ -768,7 +768,7 @@ bool MiiUtils::xform_miis(uint16_t &errorCounter, MiiProcessSharedState *mii_pro
                     // STADIO
                     if (is_wiiu_mii && miiid_modified && mii_repo->stadio_sav != nullptr)
                         mii_repo->update_mii_id_in_stadio(original_mii_data, mii_data);
-                    if (mii_repo->import_miidata(mii_data, IN_PLACE, mii_index)) {
+                    if (mii_repo->import_miidata(mii_data, IN_PLACE, mii_index, SAME_MII)) {
                         mii_view->at(mii_index).state = MiiStatus::OK;
                         mii_repo->repopulate_mii(mii_index, mii_data);
                     }

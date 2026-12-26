@@ -110,7 +110,7 @@ MiiData *MiiFolderRepo<MII, MIIDATA>::extract_mii_data(const std::string &mii_fi
 }
 
 template<typename MII, typename MIIDATA>
-bool MiiFolderRepo<MII, MIIDATA>::import_miidata(MiiData *miidata, bool in_place, size_t index) {
+bool MiiFolderRepo<MII, MIIDATA>::import_miidata(MiiData *miidata, bool in_place, size_t index, bool /*same_mii*/) {
 
     if (miidata == nullptr) {
         Console::showMessage(ERROR_SHOW, _("Trying to import from null mii data"));
