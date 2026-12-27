@@ -99,6 +99,11 @@ static error_state do_main(u64 title_id, FILE *toc) {
     }
     banner_size = sb.st_size;
 
+    if (banner_size < 0x72a0 || banner_size > 0xf0a0 || (banner_size - 0x60a0) % 0x1200 != 0) {
+        fatal(_("Error: wrong size of banner.bin: %u bytes"), banner_size);
+        return DBIN_ERR;
+    }
+
     wbe32(header + 8, banner_size);
 
     in = fopen(name, "rb");
@@ -156,8 +161,6 @@ static error_state find_files_recursive(const char *path) {
             continue;
         if (strncmp(de->d_name, "###", 3) == 0)
             continue;
-        if (strncmp(de->d_name, "banner.bin", 10) == 0)
-            continue;
 
         if (path == 0)
             len = snprintf(name, sizeof name, "%s", de->d_name);
@@ -170,6 +173,9 @@ static error_state find_files_recursive(const char *path) {
             closedir(dir);
             return DBIN_ERR;
         }
+
+        if (strcmp(name + input_path_len + 1, "banner.bin") == 0)
+            continue;
 
         if (strlen(name + input_path_len + 1) >= 0x44) { // https://wiibrew.org/wiki/Savegame_Files
             fatal(_("Error: file name too long for arxiving: %s"), name + input_path_len + 1);
@@ -381,7 +387,7 @@ static error_state do_file(u32 file_no) {
 
     char *from = src[file_no];
 
-    if (type == 1) {
+    if (type == 1 && size > 0) {
         rounded_size = round_up(size, 0x40);
 
         data = (u8 *) malloc(rounded_size);

@@ -37,6 +37,8 @@ size_t ouput_base_path_len;
 
 static perm_mode use_perm_mode;
 
+static bool signature_ok;
+
 static mode_t perm_to_mode(u8 perm) {
     mode_t mode;
     u32 i;
@@ -194,6 +196,41 @@ static error_state do_backup_header(void) {
     return DBIN_OK;
 }
 
+static bool is_unsafe_name(const char *name) {
+    if (name[0] == '/')
+        return true;
+    const char *component = name;
+    while (component != NULL) {
+        if (*component == '/')
+            component++;
+        if (strncmp(component, "..", 2) == 0 && (component[2] == '/' || component[2] == '\0'))
+            return true;
+        component = strchr(component, '/');
+    }
+    return false;
+}
+
+static error_state check_file_header(const u8 *header) {
+    const char *name = (const char *) header + 11;
+
+    if (be32(header) != 0x03adf17e)
+        ERROR(_("Error: bad file header magic number"));
+
+    // The entry name is an untrusted 0x44-byte field (bytes 0x0b..0x4e, before the AES IV
+    // at 0x50). Require a terminator within it (else %s reads past the header) and reject
+    // any name that could escape the restore directory via path traversal. Names are
+    // relative paths and legitimately contain '/', so only a ".." folder and a leading '/' are barred.
+    if (memchr(name, '\0', 0x44) == NULL)
+        ERROR(_("Error: bad file header (unterminated name)"));
+    if (is_unsafe_name(name))
+        ERROR(_("Error: unsafe entry name in data.bin"));
+
+    if (header[10] != 1 && header[10] != 2)
+        ERROR(_("Error: unhandled file type"));
+
+    return DBIN_OK;
+}
+
 static error_state do_file(void) {
     u8 header[0x80];
     u32 size;
@@ -209,23 +246,14 @@ static error_state do_file(void) {
         return DBIN_ERR;
     }
 
-    if (be32(header) != 0x03adf17e)
-        ERROR(_("Error: bad file header magic number"));
+    if (check_file_header(header) == DBIN_ERR)
+        return DBIN_ERR;
 
     size = be32(header + 4);
     perm = header[8];
     attr = header[9];
     type = header[10];
     name = (char *) header + 11;
-
-    // The entry name is an untrusted 0x44-byte field (bytes 0x0b..0x4e, before the AES IV
-    // at 0x50). Require a terminator within it (else %s reads past the header) and reject
-    // any name that could escape the restore directory via path traversal. Names are
-    // relative paths and legitimately contain '/', so only ".." and a leading '/' are barred.
-    if (memchr(name, '\0', 0x44) == NULL)
-        ERROR(_("Error: bad file header (unterminated name)"));
-    if (name[0] == '/' || strstr(name, "..") != NULL)
-        ERROR(_("Error: unsafe entry name in data.bin"));
 
     DataBin::writeLog("file: size=%08x perm=%02x attr=%02x type=%02x name=%s", size, perm, attr, type, name);
     memset(DataBin::output_path + ouput_base_path_len, 0, 1);
@@ -236,12 +264,12 @@ static error_state do_file(void) {
     switch (type) {
         case 1:
             rounded_size = (size + 63) & ~63;
-            data = (u8 *) malloc(rounded_size);
+            data = (u8 *) malloc(rounded_size > 0 ? rounded_size : 1);
             if (!data) {
                 fatal(_("Error: cannot malloc"));
                 return DBIN_ERR;
             }
-            if (fread(data, rounded_size, 1, fp) != 1) {
+            if (rounded_size > 0 && fread(data, rounded_size, 1, fp) != 1) {
                 fatal(_("Error reading file %s: %s"), name, strerror(errno));
                 free(data);
                 return DBIN_ERR;
@@ -256,7 +284,7 @@ static error_state do_file(void) {
                 free(data);
                 return DBIN_ERR;
             }
-            if (fwrite(data, size, 1, out) != 1) {
+            if (size > 0 && fwrite(data, size, 1, out) != 1) {
                 fatal("write %s", DataBin::output_path);
                 fclose(out);
                 free(data);
@@ -296,15 +324,24 @@ static error_state do_file(void) {
     return DBIN_OK;
 }
 
-static error_state do_sig(void) {
+static error_state check_signature(u64 position, u64 file_size) {
     u8 sig[0x40];
     u8 ng_cert[0x180];
     u8 ap_cert[0x180];
     u8 hash[0x14];
     u8 *data;
     u32 data_size;
-    int ok;
 
+    signature_ok = false;
+    data_size = total_size - 0x340;
+
+    if (position + sizeof sig + sizeof ng_cert + sizeof ap_cert > file_size || 0xf0c0 + (u64) data_size > file_size)
+        return DBIN_OK;
+
+    if (fseek(fp, (long) position, SEEK_SET) != 0) {
+        fatal(_("Error reading signature: %s"), strerror(errno));
+        return DBIN_ERR;
+    }
     if (fread(sig, sizeof sig, 1, fp) != 1) {
         fatal(_("Error reading signature: %s"), strerror(errno));
         return DBIN_ERR;
@@ -317,8 +354,6 @@ static error_state do_sig(void) {
         fatal(_("Error reading AP cert: %s"), strerror(errno));
         return DBIN_ERR;
     }
-
-    data_size = total_size - 0x340;
 
     data = (u8 *) malloc(data_size);
     if (!data) {
@@ -336,14 +371,73 @@ static error_state do_sig(void) {
     sha(hash, 20, hash);
     free(data);
 
-    ok = check_ec(ng_cert, ap_cert, sig, hash);
-    if (ok != 0)
-        DataBin::writeLog(_("Signature OK"));
-    else
-        DataBin::writeLog(_("Error computing signature"));
-    DataBin::showDataBinOperations(RESTORE);
+    signature_ok = (check_ec(ng_cert, ap_cert, sig, hash) != 0);
 
     return DBIN_OK;
+}
+
+static error_state check_contents(void) {
+    u8 file_header[0x80];
+    u64 title_id;
+    u64 position = 0xf0c0 + 0x80;
+    long file_size;
+
+    if (fseek(fp, 0, SEEK_END) != 0 || (file_size = ftell(fp)) < 0 || fseek(fp, 0, SEEK_SET) != 0) {
+        fatal(_("Error reading file header: %s"), strerror(errno));
+        return DBIN_ERR;
+    }
+
+    if (extract_title_id(&title_id) == DBIN_ERR || do_backup_header() == DBIN_ERR)
+        return DBIN_ERR;
+
+    for (u32 i = 0; i < n_files; i++) {
+        errno = 0;
+        if (fseek(fp, (long) position, SEEK_SET) != 0 || fread(file_header, sizeof file_header, 1, fp) != 1) {
+            fatal(_("Error reading file header: %s"), errno == 0 ? _("Probably trying to read beyond file size") : strerror(errno));
+            return DBIN_ERR;
+        }
+        if (check_file_header(file_header) == DBIN_ERR)
+            return DBIN_ERR;
+
+        position += sizeof file_header;
+        if (file_header[10] == 1)
+            position += ((u64) be32(file_header + 4) + 63) & ~(u64) 63;
+        if (position > (u64) file_size) {
+            fatal(_("Error reading file %s: %s"), (char *) file_header + 11, _("Probably trying to read beyond file size"));
+            return DBIN_ERR;
+        }
+    }
+
+    return check_signature(position, (u64) file_size);
+}
+
+/**
+ * @brief Read the whole data.bin without writing anything. DBIN_ERR means that it cannot be extracted
+ *
+ * @param src_data_bin
+ * @param valid_signature false if the signature is missing or does not match the contents
+ * @param error_message
+ * @return error_state
+ */
+error_state DataBin::verify(const char *src_data_bin, bool *valid_signature, char *&error_message) {
+
+    error_message = global_error_message;
+    snprintf(global_error_message, ERROR_BUFFER_LENGTH, "DBIN_OK");
+
+    signature_ok = false;
+    *valid_signature = false;
+
+    fp = fopen(src_data_bin, "rb");
+    if (!fp) {
+        fatal(_("Error opening file %s: %s"), src_data_bin, strerror(errno));
+        return DBIN_ERR;
+    }
+
+    error_state ret = check_contents();
+    fclose(fp);
+
+    *valid_signature = signature_ok;
+    return ret;
 }
 
 error_state DataBin::get_title_id(const char *src_data_bin, u64 *title_id, char *&error_message) {
@@ -477,12 +571,9 @@ error_state DataBin::unpack(const char *src_data_bin, const char *target_path, p
         return DBIN_ERR;
     }
 
-    if (do_sig() == DBIN_ERR) {
-        fclose(fp);
-        return DBIN_ERR;
-    }
-
     fclose(fp);
+
+    DataBin::writeLog(signature_ok ? _("Signature OK") : _("The signature is not valid"));
 
     DataBin::writeLog(_("\n >>>> Extraction OK"));
     DataBin::writeLog(_("\n Press any button to continue"));

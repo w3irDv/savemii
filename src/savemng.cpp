@@ -345,7 +345,7 @@ bool hasCommonSave(Title *title, bool inSD, bool iine, uint8_t slot, int version
     return false;
 }
 
-/// @brief check it there is content under the savedata root. If checking backups, it assumes that vWii (injects and no injects) in slot 255 follow SGMX convention
+/// @brief check it there is content under the savedata root. If checking backups, it assumes that vWii titles in slot 255 follow SGMGX convention. Injects use their own slot 255
 /// @param title
 /// @param inSD
 /// @param slot
@@ -363,7 +363,7 @@ bool hasSavedata(Title *title, bool inSD, uint8_t slot, const char *game_backup_
         const std::string path = (isWii ? "storage_slcc01:/title" : (isUSB ? (FSUtils::getUSB() + "/usr/save").c_str() : "storage_mlc01:/usr/save"));
         srcPath = StringUtils::stringFormat("%s/%08x/%08x/%s", path.c_str(), highID, lowID, isWii ? "data" : "user");
     } else {
-        if (isWii && slot == 255)
+        if (((title->highID & 0xFFFFFFF0) == 0x00010000) && slot == 255)
             srcPath = getDynamicBackupBasePathSGMGX(title);
         else
             srcPath = StringUtils::stringFormat("%s/%u", game_backup_base_path, slot);
@@ -961,7 +961,16 @@ int backupSavedata(Title *title, uint8_t slot, int8_t source_user, bool common, 
         return 8;
     }
 
-    writeMetadata(title, slot, isUSB, _("BACKUP IN PROGRESS"), errorCode, backup_format);
+    if (isWii && backup_format == FILES) {
+        const std::string oldDataBin = dstPath + "/data.bin";
+        if (FSUtils::checkEntry(oldDataBin.c_str()) == 1 && unlink(oldDataBin.c_str()) != 0) {
+            Console::showMessage(ERROR_CONFIRM, _("Failed to delete file\n\n%s\n\n%s"), oldDataBin.c_str(), strerror(errno));
+            return 8;
+        }
+    }
+
+    if (slot_type == SAVEMII_SLOT)
+        writeMetadata(title, slot, isUSB, _("BACKUP IN PROGRESS"), errorCode, backup_format);
 
     if (backup_format == DATA_BIN) {
         dstPath = dstPath + "/data.bin";
@@ -970,6 +979,7 @@ int backupSavedata(Title *title, uint8_t slot, int8_t source_user, bool common, 
         if (DataBin::pack(srcPath.c_str(), dstPath.c_str(), title_id, NULL, error_message) != DBIN_OK) {
             errorMessage.assign(error_message);
             errorCode = 1024;
+            unlink(dstPath.c_str());
         }
         goto update_metadata_and_return;
     }
@@ -1073,14 +1083,51 @@ backup_cleanup_and_return:
     }
 
 update_metadata_and_return:
-    if (errorCode == 0)
-        writeMetadata(title, slot, isUSB, tag, errorCode, backup_format);
-    else {
+    if (errorCode == 0) {
+        if (slot_type == SAVEMII_SLOT)
+            writeMetadata(title, slot, isUSB, tag, errorCode, backup_format);
+    } else {
         errorMessage = (std::string) _("%s\nBackup failed. DO NOT restore from this slot.") + "\n" + errorMessage;
         Console::showMessage(ERROR_CONFIRM, errorMessage.c_str(), title->shortName);
-        writeMetadata(title, slot, isUSB, _("UNUSABLE SLOT - BACKUP FAILED"), errorCode, backup_format);
+        if (slot_type == SAVEMII_SLOT)
+            writeMetadata(title, slot, isUSB, _("UNUSABLE SLOT - BACKUP FAILED"), errorCode, backup_format);
     }
     return errorCode;
+}
+
+/// @brief Checks the whole data.bin and tells the user what is wrong. Nothing is written. Batch jobs must call it before wiping
+/// @param title
+/// @param slot
+/// @param slot_type
+/// @param interactive true: the user can restore a data.bin with a wrong signature
+/// @return
+bool canRestoreDataBin(Title *title, uint8_t slot, eSlotType slot_type, bool interactive) {
+    if (!DataBin::shared_keys_initialized) {
+        Console::showMessage(ERROR_CONFIRM, _("%s\n\nThe data.bin has not been restored: there are no shared keys to decrypt it. Savedata in the console has not been changed.\n\n%s"), title->shortName, DataBin::errors_initializing_keys.c_str());
+        return false;
+    }
+
+    DrawUtils::beginDraw();
+    DrawUtils::clear(COLOR_BLACK);
+    Console::consolePrintPosAligned(8, 0, 1, _("Checking data.bin. Please wait."));
+    DrawUtils::endDraw();
+
+    const std::string dataBinPath = getBackupPath(title, slot, slot_type) + "/data.bin";
+    bool validSignature = false;
+    char *error_message = nullptr;
+    if (DataBin::verify(dataBinPath.c_str(), &validSignature, error_message) != DBIN_OK) {
+        Console::showMessage(ERROR_CONFIRM, _("%s\n\nThe data.bin has not been restored: it is damaged, or the keys are wrong. Savedata in the console has not been changed.\n\n%s"), title->shortName, error_message);
+        return false;
+    }
+
+    if (validSignature)
+        return true;
+
+    if (interactive)
+        return Console::promptConfirm(ST_WARNING, _("The signature of this data.bin is not valid. The file can be damaged, or it was changed with a tool that does not sign it.\n\nRestore it anyway?"));
+
+    Console::showMessage(ERROR_CONFIRM, _("%s\n\nThe data.bin has not been restored: its signature is not valid and it can be damaged. Savedata in the console has not been changed.\n\nTo restore it anyway, use the Restore task of the title."), title->shortName);
+    return false;
 }
 
 int restoreSavedata(Title *title, uint8_t slot, int8_t source_user, int8_t wiiu_user, bool common, eBackupFormat backup_format, eSlotType slot_type, bool interactive /*= true*/) {
@@ -1134,6 +1181,8 @@ int restoreSavedata(Title *title, uint8_t slot, int8_t source_user, int8_t wiiu_
     if (interactive) {
         if (!Console::promptConfirm(ST_WARNING, _("Are you sure?")))
             return -1;
+        if (backup_format == DATA_BIN && !canRestoreDataBin(title, slot, slot_type, INTERACTIVE))
+            return -1;
         if (!FSUtils::folderEmpty(dstPath.c_str())) {
             // individual backups always to ROOT backupSet and always allusers
             BackupSetList::currentBackupSetList->saveBackupSetSubPath();
@@ -1170,6 +1219,7 @@ int restoreSavedata(Title *title, uint8_t slot, int8_t source_user, int8_t wiiu_
         if (DataBin::unpack(srcPath.c_str(), dstPath.c_str(), SET_PERMS_TO_666, error_message) != DBIN_OK) {
             errorMessage.assign(error_message);
             errorCode = 1024;
+            goto flush_volume;
         }
         goto initialize_title;
     }
@@ -1570,7 +1620,7 @@ void deleteSlot(Title *title, uint8_t slot, eSlotType slot_type) {
     InProgress::titleName.assign(title->shortName);
     std::string path = getBackupPath(title, slot, slot_type);
     if (slot_type == SAVEMII_SLOT) { // being paranoic
-        if (path.find(backupPath) == std::string::npos) {
+        if (path.find(backupPath) == std::string::npos && path != getDynamicBackupBasePathSGMGX(title)) {
             Console::showMessage(ERROR_SHOW, _("Error setting path. Aborting."));
             return;
         }
@@ -2345,10 +2395,10 @@ bool check_data_bin_vs_title_id(Title *title, int slot_or_version, const std::st
     bool data_bin_vs_title_id_mismatch = true;
     std::string srcPath;
     if (gameBackupBasePath.find("external01/private") == std::string::npos)
-        srcPath = StringUtils::stringFormat("%s/%u", gameBackupBasePath.c_str(), slot_or_version);
+        srcPath = getDynamicBackupPath(title, slot_or_version);
     else
         srcPath = gameBackupBasePath;
-    uint64_t title_id;
+    uint64_t title_id = 0;
     char *error_message = nullptr;
     std::string data_bin_path = srcPath + "/data.bin";
     if (DataBin::get_title_id(data_bin_path.c_str(), &title_id, error_message) != DBIN_OK)

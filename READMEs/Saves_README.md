@@ -74,6 +74,8 @@ For vWii titles, savedata is directly under the slot folder.
 
 	 If you haven't done any of the above, then this `data.bin` file should not be a standard compressed savedata file but just part of the savedata files for the game, so just select "compress = no" and the file will be copied "as is" to the vWii internal storage.    
 
+	 Before restoring a `data.bin`, SaveMii checks the whole file. If it is damaged or the keys are wrong, the savedata in the console is not changed. If only its signature is not valid, SaveMii asks you if you want to restore it anyway (batch restore does not ask: it skips the title and shows it as failed).
+
 3. Press `A` to initiate the restore. 
 
 **Note**: Starting with version 1.7.0, the `From: All Users` restore will detect and not allow restoring savedata to non-existent user profiles. In this case, perform specific `From: Select Source User / To: Select Destination User` restores, selecting the correct users.

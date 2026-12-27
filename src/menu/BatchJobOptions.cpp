@@ -124,6 +124,11 @@ BatchJobOptions::BatchJobOptions(Title *titles,
                             } else {
                                 this->titles[i].currentDataSource.hasSavedata = false;
                             }
+                        } else {
+                            // it can be a file of the game: a true data.bin can be recognized without keys
+                            bool is_savedata = false;
+                            if (DataBin::check_if_bin_file_is_savedata(data_bin_path.c_str(), &is_savedata, error_message) != DBIN_OK || is_savedata || FSUtils::checkEntry((srcPath + "/banner.bin").c_str()) != 1)
+                                this->titles[i].currentDataSource.backupFormat = DATA_BIN;
                         }
                     }
                 }

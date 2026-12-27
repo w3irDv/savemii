@@ -774,6 +774,15 @@ void BatchJobTitleSelectState::executeBatchProcess() {
             }
         }
 
+        if (jobType == RESTORE && sourceTitle.currentDataSource.backupFormat == DATA_BIN) {
+            if (!canRestoreDataBin(&sourceTitle, 0, SAVEMII_SLOT, NON_INTERACTIVE)) {
+                sourceTitle.currentDataSource.batchJobState = KO;
+                sourceTitle.currentDataSource.lastErrCode = 1024;
+                jobErrorsCounter++;
+                continue;
+            }
+        }
+
         std::string getDynamicBackupBasePath_str = getDynamicBackupBasePath(&targetTitle);
         const char *game_backup_base_path = getDynamicBackupBasePath_str.c_str();
         bool targetHasCommonSave = hasCommonSave(&targetTitle, false, false, 0, 0, false, game_backup_base_path);

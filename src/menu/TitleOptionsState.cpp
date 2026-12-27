@@ -984,6 +984,7 @@ ApplicationState::eSubState TitleOptionsState::update(Input *input) {
                     } else {
                         if (backupSavedata(&this->title, slot, source_user_, common, FILES, SAVEMII_SLOT, USE_SD_OR_STORAGE_PROFILES) == 0)
                             Console::showMessage(OK_SHOW, _("Savedata succesfully backed up!"));
+                        update_data_bin_found(slot, SAVEMII_SLOT);
                     }
                     updateBackupData();
                     break;
@@ -1316,7 +1317,7 @@ void TitleOptionsState::update_data_bin_found(uint8_t slot, eSlotType slot_type)
     std::string data_bin{};
     switch (slot_type) {
         case SAVEMII_SLOT:
-            data_bin = StringUtils::stringFormat("%s/%u/data.bin", gameBackupBasePath.c_str(), slot);
+            data_bin = getDynamicBackupPath(&this->title, slot) + "/data.bin";
             break;
         case PRIVATE_SLOT:
             data_bin = gameBackupBasePath + "/data.bin";
