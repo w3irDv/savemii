@@ -85,7 +85,7 @@ error_state get_value(char *key_val, u8 *byte, size_t number_of_bytes) {
 
     const char *value = &eq_value[i];
     if (strlen(value) != number_of_bytes * 2) {
-        fatal(_("Error: wrong  key length: expected %d - found %d\n%s"), strlen(value), number_of_bytes * 2, key_val);
+        fatal(_("Error: wrong  key length: expected %d - found %d\n%s"), (int) number_of_bytes * 2, (int) strlen(value), key_val);
         return DBIN_ERR;
     }
     char cbyte[3];
@@ -361,7 +361,7 @@ void DataBin::showDataBinOperations(eJobType jobType) {
 
     DrawUtils::setFontColor(COLOR_INFO);
     Console::consolePrintPos(-2, 2, "%s", jobType == BACKUP ? _("Backup") : _("Restore"));
-    Console::consolePrintPosAligned(2, 4, 2, "%d/%d", InProgress::currentStep, InProgress::totalSteps);
+    Console::consolePrintPosAligned(2, 4, 2, "%d/%d", DataBin::current_file, DataBin::total_files);
     DrawUtils::setFontColor(COLOR_TEXT);
 
     if (jobType == RESTORE) {
@@ -391,6 +391,14 @@ void DataBin::showDataBinOperations(eJobType jobType) {
         }
     }
     DrawUtils::endDraw();
+}
+
+void DataBin::checkAbortButtons() {
+    if (InProgress::totalSteps > 1) {
+        InProgress::input->read();
+        if (InProgress::input->get(ButtonState::HOLD, Button::L) && InProgress::input->get(ButtonState::HOLD, Button::MINUS))
+            InProgress::abortTask = true;
+    }
 }
 
 void DataBin::writeLog(const char *s, ...) {

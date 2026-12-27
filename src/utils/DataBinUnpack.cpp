@@ -534,6 +534,7 @@ error_state DataBin::unpack(const char *src_data_bin, const char *target_path, p
     snprintf(global_error_message, ERROR_BUFFER_LENGTH, "DBIN_OK");
 
     logBuffer.clear();
+    current_file = total_files = 1;
 
     ouput_base_path_len = strlen(target_path);
 
@@ -555,13 +556,14 @@ error_state DataBin::unpack(const char *src_data_bin, const char *target_path, p
         return DBIN_ERR;
     }
 
-    InProgress::totalSteps = (int) n_files + 1;
+    total_files = (int) n_files + 1;
     for (i = 0; i < n_files; i++) {
-        InProgress::currentStep = (int) i + 2;
+        current_file = (int) i + 2;
         if (do_file() == DBIN_ERR) {
             fclose(fp);
             return DBIN_ERR;
         }
+        checkAbortButtons();
     }
 
     mode = perm_to_mode(header[0x0c]);

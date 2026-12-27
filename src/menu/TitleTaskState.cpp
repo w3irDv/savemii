@@ -169,7 +169,7 @@ ApplicationState::eSubState TitleTaskState::update(Input *input) {
             if (this->task == IMPORT_FROM_SD_WII_DATA_MGMT || this->task == EXPORT_TO_SD_WII_DATA_MGMT) {
                 gameBackupBasePath = getPrivateSavedataSlot(&this->title);
                 AccountUtils::resetAccountsFromVol(); // Wii task, there are no profiles to look for
-                data_bin_found = !FSUtils::folderEmpty(gameBackupBasePath.c_str());
+                data_bin_found = (FSUtils::checkEntry((gameBackupBasePath + "/data.bin").c_str()) == 1);
                 if (this->task == IMPORT_FROM_SD_WII_DATA_MGMT && !data_bin_found) {
                     Console::showMessage(ERROR_SHOW, noData);
                     return SUBSTATE_RUNNING;

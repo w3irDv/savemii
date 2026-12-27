@@ -516,6 +516,7 @@ path_to_dir/file path_in_data.bin
 */
 
     logBuffer.clear();
+    current_file = total_files = 1;
 
     error_message = global_error_message;
     snprintf(global_error_message, ERROR_BUFFER_LENGTH, "DBIN_OK");
@@ -566,9 +567,9 @@ path_to_dir/file path_in_data.bin
         return DBIN_ERR;
     }
 
-    InProgress::totalSteps = (int) n_files + 1;
+    DataBin::total_files = (int) n_files + 1;
     for (i = 0; i < n_files; i++) {
-        InProgress::currentStep = (int) i + 2;
+        DataBin::current_file = (int) i + 2;
         if (do_file(i) == DBIN_ERR) {
             fclose(fp);
             if (toc)

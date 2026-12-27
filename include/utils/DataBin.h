@@ -25,6 +25,8 @@ namespace DataBin {
     inline u8 ng_sig[60] = {0};
 
     inline std::vector<std::string> logBuffer;
+    inline int current_file = 0;
+    inline int total_files = 0;
 
     inline char output_path[256]  = {0}; // ISFS path maxlen in 64
     inline char input_path[256]  = {0};
@@ -52,6 +54,7 @@ namespace DataBin {
     error_state check_if_bin_file_is_savedata(const char *data_bin, bool *is_savedata, char *&error_message);
 
     void showDataBinOperations(eJobType jobType);
+    void checkAbortButtons();
     void writeLog(const char *s, ...);
 
     enum e_key_file_content { // Not used. TODO: check the content of each file when initializing key_list
