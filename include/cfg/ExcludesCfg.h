@@ -24,6 +24,7 @@ public:
 
     inline static std::unique_ptr<ExcludesCfg> wiiuExcludes = nullptr;
     inline static std::unique_ptr<ExcludesCfg> wiiExcludes = nullptr;
+    inline static std::unique_ptr<ExcludesCfg> wiiuSysExcludes = nullptr;
 
 private:
     std::vector<titleID> titlesID;

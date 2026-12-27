@@ -81,7 +81,7 @@ ApplicationState::eSubState ExportAsState::update(Input *input) {
                     break;
                 case 2:
                     this->state = STATE_DO_SUBSTATE;
-                    this->subState = std::make_unique<BatchJobTitleSelectState>(this->wiiusystitles, this->wiiuSysTitlesCount, WIIU_SYS, ExcludesCfg::wiiExcludes, CEMU_DOLPHIN_EXPORT);
+                    this->subState = std::make_unique<BatchJobTitleSelectState>(this->wiiusystitles, this->wiiuSysTitlesCount, WIIU_SYS, ExcludesCfg::wiiuSysExcludes, CEMU_DOLPHIN_EXPORT);
                     break;
                 default:
                     return SUBSTATE_RUNNING;

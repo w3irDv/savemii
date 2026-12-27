@@ -147,8 +147,10 @@ int main() {
 
     ExcludesCfg::wiiuExcludes = std::make_unique<ExcludesCfg>("wiiuExcludes", TitleUtils::wiiutitles, TitleUtils::wiiuTitlesCount);
     ExcludesCfg::wiiExcludes = std::make_unique<ExcludesCfg>("wiiExcludes", TitleUtils::wiititles, TitleUtils::vWiiTitlesCount);
+    ExcludesCfg::wiiuSysExcludes = std::make_unique<ExcludesCfg>("wiiuSysExcludes", TitleUtils::wiiusystitles, TitleUtils::wiiuSysTitlesCount);
     ExcludesCfg::wiiuExcludes->init();
     ExcludesCfg::wiiExcludes->init();
+    ExcludesCfg::wiiuSysExcludes->init();
 
     StartupUtils::addInitMessageWithIcon(_("Initializing Mii repos."));
 

@@ -39,7 +39,7 @@ This task will back up all initialized Wii U and vWii titles in a backup set. No
 You can select the titles you want to back up. Press `Y` `<-` `->` to select or deselect titles. Press `+` `-` to select or deselect all titles.
 Press `X` to access the "Backup Excludes" menu. There you can:
 
-- Save currently unselected titles as "Backup Excludes."
+- Save the titles you have deselected as "Backup Excludes". Wii U, vWii and Wii U System titles have separate lists.
 - Apply saved "Backup Excludes", so that matching titles are deselected. You can also configure whether you always want to apply "Backup Excludes" in the "Options" menu.
 
 The "Backup Excludes" option is useful if you have many titles that you don't usually play, so you don't need to back them up every time you perform a batch backup.
@@ -52,7 +52,7 @@ This task allows you to restore the savedata for all titles already installed in
 1. Select whether you want to restore Wii U titles or vWii titles
 2. Select the backupSet you want to restore from
 3. Select which data to restore. Options are the same as in the *Restore* task. You can also choose if you want to perform a full backup (recommended) or to wipe data before restoring it.
-4. The list of all titles that are installed, that have a backup in the backupSet, and that match the savedata criteria chosen in the previous step will appear. You can choose which ones to restore: Press `Y` `<-` `->` to select or deselect individual titles. Press `+` `-` to select or deselect all titles. Titles with "Not Init" will be skipped by default.
+4. The list of all titles that are installed, that have a backup in the backupSet, and that match the savedata criteria chosen in the previous step will appear. You can choose which ones to restore: Press `Y` `<-` `->` to select or deselect individual titles. Press `+` `-` to select or deselect all titles. Titles with "Not Init" are also selected, and a warning will appear before restoring them.
 
    **Note**: If you select `All users` and the backup contains savedata from a non-existent profile, a warning will appear: by default, SaveMii will not allow you to restore this backup (unless you disable this check in the Options menu, but this is discouraged). You can restore the backup using the option `From: select source user / To: select target user`. `To users` are always defined in the console.
 5. Once you have reviewed the list of titles to be restored, press `A`. A summary screen will appear, and if it is OK, you can initiate the restore.

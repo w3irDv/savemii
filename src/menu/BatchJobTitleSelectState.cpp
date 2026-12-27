@@ -967,17 +967,17 @@ void BatchJobTitleSelectState::executeBatchBackup(eBackupLayout backup_layout /*
     }
 
     std::string tag;
-    if (titlesOK > 0 && titles_failed_counter == 0) {
+    if (titles_ok_counter > 0 && titles_failed_counter == 0) {
         tag = StringUtils::stringFormat(_("PARTIAL - %d %s title%s OK"),
-                                        titlesOK,
+                                        titles_ok_counter,
                                         (titleType == VWII ? "vWii" : (titleType == WIIU ? "Wii U" : "WiiU Sys")),
-                                        (titlesOK == 1) ? "" : "s");
-    } else if (titlesOK == 0) {
+                                        (titles_ok_counter == 1) ? "" : "s");
+    } else if (titles_ok_counter == 0) {
         tag = StringUtils::stringFormat(_("FAILED - No titles"));
     } else if (titles_failed_counter > 0) {
         tag = StringUtils::stringFormat(_("FAILED - OK/KO > %s: %d/%d"),
                                         (titleType == VWII ? "vWii" : (titleType == WIIU ? "Wii U" : "WiiU Sys")),
-                                        titles_failed_counter,
+                                        titles_ok_counter,
                                         titles_failed_counter);
     }
 

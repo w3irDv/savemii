@@ -796,8 +796,6 @@ int backupAllSave(Title *titles, int count, const std::string &batchDatetime, in
                 continue;
             }
             uint8_t slot = (uint8_t) emptySlot;
-            if (slot > 0 && backup_layout == EMULATOR) // for emulator, only the active savedata (<- the one in slot 0) is copied
-                continue;
             const std::string path = (isWii ? "storage_slcc01:/title" : (isUSB ? (FSUtils::getUSB() + "/usr/save").c_str() : "storage_mlc01:/usr/save"));
             std::string srcPath{};
             std::string dstPath{};
@@ -806,6 +804,8 @@ int backupAllSave(Title *titles, int count, const std::string &batchDatetime, in
                     // we copy all content under the title's save folder
                     srcPath = StringUtils::stringFormat("%s/%08x/%08x", path.c_str(), highID, lowID);
                     dstPath = StringUtils::stringFormat("%s/%s/%s/%08x/%08x", backupPath, BackupSetList::get_backupSet_path_prefix(backup_layout).c_str(), batchDatetime.c_str(), highID, lowID);
+                    if (FSUtils::checkEntry(dstPath.c_str()) == 2) // for emulator, only the active savedata (<- USB, that goes first) is copied
+                        continue;
                     break;
                 default:
                     srcPath = StringUtils::stringFormat("%s/%08x/%08x/%s", path.c_str(), highID, lowID, isWii ? "data" : "user");
@@ -864,8 +864,9 @@ int backupAllSave(Title *titles, int count, const std::string &batchDatetime, in
                                             else
                                                 InProgress::abortTask = false;
                                         }
+                                        continue;
                                     }
-                                    continue;
+                                    Console::showMessage(ERROR_CONFIRM, _("%s\n\nIt cannot be exported: some file names\nare not allowed in the SD card."), titles[i].shortName);
                                 }
                             } else {
                                 FAT32EscapeFileManager::active_fat32_escape_file_manager.reset();

@@ -368,6 +368,8 @@ void BatchJobOptions::render() {
 
 ApplicationState::eSubState BatchJobOptions::update(Input *input) {
     if (this->state == STATE_BATCH_JOB_OPTIONS_MENU) {
+        if (substate_return == true)
+            return SUBSTATE_RETURN;
         if (input->get(ButtonState::TRIGGER, Button::A)) {
             if ((jobType == PROFILE_TO_PROFILE || jobType == MOVE_PROFILE) && AccountUtils::getVolAcc()[source_user].pID == AccountUtils::getWiiUAcc()[wiiu_user].pID) {
                 Console::showMessage(ERROR_SHOW, _("Can't Copy/Move To OtherProfile if there is only one profile."));
@@ -381,7 +383,7 @@ ApplicationState::eSubState BatchJobOptions::update(Input *input) {
             this->state = STATE_DO_SUBSTATE;
             this->subState = std::make_unique<BatchJobTitleSelectState>(source_user, wiiu_user, common, wipeBeforeRestore, fullBackup, this->titles, this->titlesCount, titleType, jobType);
         }
-        if (input->get(ButtonState::TRIGGER, Button::B) || substate_return == true)
+        if (input->get(ButtonState::TRIGGER, Button::B))
             return SUBSTATE_RETURN;
         if (input->get(ButtonState::TRIGGER, Button::X)) {
             Console::showMessage(WARNING_CONFIRM, titlesWithUndefinedProfilesSummary.c_str());

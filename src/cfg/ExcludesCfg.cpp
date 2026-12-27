@@ -13,7 +13,10 @@ bool ExcludesCfg::getConfig() {
     titlesID.clear();
 
     for (int i = 0; i < titlesCount; i++) {
-        if (!titles[i].currentDataSource.selectedForBackup) {
+        const DataSourceInfo &dataSource = titles[i].currentDataSource;
+        // titles with the backup already done are also unselected, but not by the user
+        bool backupDone = dataSource.batchBackupState == OK || dataSource.batchBackupState == OK_NO_DATA;
+        if (dataSource.candidateForBackup && !dataSource.selectedForBackup && !backupDone) {
 
             titleID titleID;
             titleID.highID = titles[i].highID;

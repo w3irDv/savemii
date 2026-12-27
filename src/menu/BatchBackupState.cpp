@@ -86,7 +86,7 @@ ApplicationState::eSubState BatchBackupState::update(Input *input) {
                     break;
                 case 3:
                     this->state = STATE_DO_SUBSTATE;
-                    this->subState = std::make_unique<BatchJobTitleSelectState>(this->wiiusystitles, this->wiiuSysTitlesCount, WIIU_SYS, ExcludesCfg::wiiExcludes, BACKUP);
+                    this->subState = std::make_unique<BatchJobTitleSelectState>(this->wiiusystitles, this->wiiuSysTitlesCount, WIIU_SYS, ExcludesCfg::wiiuSysExcludes, BACKUP);
                     break;
                 default:
                     return SUBSTATE_RUNNING;
@@ -134,7 +134,7 @@ void BatchBackupState::backup_all_saves() {
     if (!InProgress::abortTask) {
         wii_backup_failed_counter = backupAllSave(this->wiititles, this->vWiiTitlesCount, batchDatetime, wii_backup_ok_counter, ALL_TITLES);
         if (!InProgress::abortTask)
-            wii_backup_failed_counter = backupAllSave(this->wiiusystitles, this->wiiuSysTitlesCount, batchDatetime, wiiU_sys_backup_ok_counter, ALL_TITLES);
+            wiiU_sys_backup_failed_counter = backupAllSave(this->wiiusystitles, this->wiiuSysTitlesCount, batchDatetime, wiiU_sys_backup_ok_counter, ALL_TITLES);
     }
 
     if (InProgress::abortTask) {
@@ -152,7 +152,7 @@ void BatchBackupState::backup_all_saves() {
     BackupSetList::currentBackupSetList->setIsInitializationRequired(true);
 
     std::string tag;
-    if (wiiU_backup_failed_counter == 0 && wii_backup_failed_counter == 0 && !InProgress::abortTask) {
+    if (wiiU_backup_failed_counter == 0 && wii_backup_failed_counter == 0 && wiiU_sys_backup_failed_counter == 0 && !InProgress::abortTask) {
         tag = StringUtils::stringFormat(_("ALL OK - WU:%d,vW:%d,S:%d titles"),
                                         wiiU_backup_ok_counter, wii_backup_ok_counter,wiiU_sys_backup_ok_counter);
         writeBackupAllMetadata(batchDatetime, tag.c_str(),BACKUPSET_OK);
