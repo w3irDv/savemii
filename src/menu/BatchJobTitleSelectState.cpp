@@ -486,7 +486,7 @@ ApplicationState::eSubState BatchJobTitleSelectState::update(Input *input) {
         }
         if (input->get(ButtonState::TRIGGER, Button::PLUS)) {
             for (int i = 0; i < this->titlesCount; i++) {
-                if (!this->titles[i].currentDataSource.candidateToBeProcessed || !this->titles[i].saveInit)
+                if (!this->titles[i].currentDataSource.candidateToBeProcessed || !this->titles[i].saveInit || this->titles[i].currentDataSource.batchJobState == OK)
                     continue;
                 this->titles[i].currentDataSource.selectedToBeProcessed = true;
             }
@@ -709,7 +709,6 @@ void BatchJobTitleSelectState::executeBatchProcess() {
 
     InProgress::totalSteps = InProgress::currentStep = 0;
     InProgress::abortTask = false;
-    int retCode = 0;
     int jobErrorsCounter = 0;
     for (int i = 0; i < titlesCount; i++) {
         if (!this->titles[i].currentDataSource.selectedToBeProcessed)
@@ -719,13 +718,13 @@ void BatchJobTitleSelectState::executeBatchProcess() {
 
     if (fullBackup) {
         const std::string batchDatetime = getNowDateForFolder();
+        for (int i = 0; i < titlesCount; i++)
+            this->titles[i].currentDataSource.selectedForBackup = false;
         for (int i = 0; i < titlesCount; i++) {
-            Title &sourceTitle = this->titles[i];
+            if (!this->titles[i].currentDataSource.selectedToBeProcessed)
+                continue;
             Title &targetTitle = (jobType == COPY_FROM_NAND_TO_USB || jobType == COPY_FROM_USB_TO_NAND) ? this->titles[this->titles[i].dupeID] : this->titles[i];
-            if (sourceTitle.currentDataSource.selectedToBeProcessed)
-                targetTitle.currentDataSource.selectedForBackup = true;
-            else
-                targetTitle.currentDataSource.selectedForBackup = false;
+            targetTitle.currentDataSource.selectedForBackup = true;
         }
         InProgress::totalSteps = InProgress::totalSteps + countTitlesToSave(this->titles, this->titlesCount, ONLY_SELECTED_TITLES);
         int titles_ok_counter = 0;
@@ -750,6 +749,7 @@ void BatchJobTitleSelectState::executeBatchProcess() {
         if (!sourceTitle.currentDataSource.selectedToBeProcessed)
             continue;
         InProgress::currentStep++;
+        int retCode = 0;
 
         if (fullBackup)
             if (!(targetTitle.currentDataSource.batchBackupState == OK || targetTitle.currentDataSource.batchBackupState == OK_NO_DATA)) {
@@ -777,11 +777,11 @@ void BatchJobTitleSelectState::executeBatchProcess() {
         std::string getDynamicBackupBasePath_str = getDynamicBackupBasePath(&targetTitle);
         const char *game_backup_base_path = getDynamicBackupBasePath_str.c_str();
         bool targetHasCommonSave = hasCommonSave(&targetTitle, false, false, 0, 0, false, game_backup_base_path);
-        bool effectiveCommon = common && sourceTitle.currentDataSource.hasCommonSavedata && targetHasCommonSave;
+        bool effectiveCommon = common && sourceTitle.currentDataSource.hasCommonSavedata;
         if (wipeBeforeRestore || jobType == WIPE_PROFILE) {
             switch (source_user) {
                 case -2:
-                    if (effectiveCommon)
+                    if (effectiveCommon && targetHasCommonSave)
                         retCode = wipeSavedata(&targetTitle, -2, INCLUDE_COMMON, NON_INTERACTIVE);
                     break;
                 case -1:
@@ -789,14 +789,14 @@ void BatchJobTitleSelectState::executeBatchProcess() {
                         retCode = wipeSavedata(&targetTitle, -1, INCLUDE_COMMON, NON_INTERACTIVE);
                     break;
                 default: //source_user > -1
-                    if (effectiveCommon)
+                    if (effectiveCommon && targetHasCommonSave)
                         retCode = wipeSavedata(&targetTitle, -2, INCLUDE_COMMON, NON_INTERACTIVE);
-                    bool targeHasProfileSavedata = hasProfileSave(&targetTitle, false, false, AccountUtils::getWiiUAcc()[this->wiiu_user].persistentID, 0, 0, false, game_backup_base_path);
+                    const char *targetProfile = (jobType == WIPE_PROFILE) ? AccountUtils::getVolAcc()[this->source_user].persistentID : AccountUtils::getWiiUAcc()[this->wiiu_user].persistentID;
+                    bool targeHasProfileSavedata = hasProfileSave(&targetTitle, false, false, targetProfile, 0, 0, false, game_backup_base_path);
                     if (sourceTitle.currentDataSource.hasProfileSavedata && targeHasProfileSavedata) {
                         switch (jobType) {
                             case RESTORE:
                             case PROFILE_TO_PROFILE:
-                            case MOVE_PROFILE:
                             case COPY_FROM_NAND_TO_USB:
                             case COPY_FROM_USB_TO_NAND:
                                 retCode += wipeSavedata(&targetTitle, wiiu_user, SKIP_COMMON, NON_INTERACTIVE);
@@ -804,6 +804,7 @@ void BatchJobTitleSelectState::executeBatchProcess() {
                             case WIPE_PROFILE: // in this case we allow to delete users not created in the console, so we use source_user.
                                 retCode += wipeSavedata(&sourceTitle, source_user, SKIP_COMMON, NON_INTERACTIVE, USE_SD_OR_STORAGE_PROFILES);
                                 break;
+                            case MOVE_PROFILE: // moveSavedataToOtherProfile wipes the target user by itself
                             default:;
                         }
                     }
@@ -918,7 +919,7 @@ void BatchJobTitleSelectState::executeBatchBackup(eBackupLayout backup_layout /*
                 working_backupset_list->setIsInitializationRequired(true);
             }
             for (int i = 0; i < this->candidatesCount; i++) {                            // we have deleted the backup, so we must reset title state
-                if (this->titles[i].currentDataSource.selectedToBeProcessed) {           // backup all save has (partially) unset selectedForBackup,
+                if (this->titles[c2t[i]].currentDataSource.selectedToBeProcessed) {      // backup all save has (partially) unset selectedForBackup,
                     this->titles[c2t[i]].currentDataSource.batchBackupState = NOT_TRIED; // but we can use selectedTobeProcessed to reset only
                     this->titles[c2t[i]].currentDataSource.selectedForBackup = true;     // titles belonging to the las task execution
                 }

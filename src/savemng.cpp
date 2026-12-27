@@ -619,6 +619,13 @@ int moveSavedataToOtherProfile(Title *title, int8_t source_user, int8_t wiiu_use
     std::string dstPath = basePath + StringUtils::stringFormat("/%s", AccountUtils::getWiiUAccPID(wiiu_user));
 
     std::string errorMessage{};
+    // savedata could have already been moved in a previous try, and then the target user has the only copy
+    if (FSUtils::checkEntry(srcPath.c_str()) != 2) {
+        errorMessage = StringUtils::stringFormat(_("Error opening source dir\n\n%s\n\n%s"), srcPath.c_str(), strerror(ENOENT));
+        errorCode = 4;
+        goto flush_volume;
+    }
+
     if (FSUtils::checkEntry(dstPath.c_str()) == 2) {
         if (wipeSavedata(title, wiiu_user, false, false, USE_WIIU_PROFILES) != 0) {
             errorMessage = StringUtils::stringFormat(_("Error deleting savedata folder\n%s"), dstPath.c_str());
@@ -638,10 +645,8 @@ int moveSavedataToOtherProfile(Title *title, int8_t source_user, int8_t wiiu_use
                 InProgress::abortTask = true;
             }
         }
+        updateSaveinfo(title, source_user, wiiu_user, MOVE_PROFILE, 0, title, errorMessage, errorCode);
     }
-
-
-    updateSaveinfo(title, source_user, wiiu_user, MOVE_PROFILE, 0, title, errorMessage, errorCode);
 
 flush_volume:
     FSUtils::flushVol(dstPath);
