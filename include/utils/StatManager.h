@@ -46,6 +46,7 @@ namespace StatManager {
 
     inline std::string source_profile_subpath{};
     inline std::string target_profile_subpath{};
+    inline std::string common_subpath{}; // set when common is restored together with a profile
 
     inline std::string allowed_stat_root{};
 

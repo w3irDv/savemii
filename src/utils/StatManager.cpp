@@ -80,7 +80,8 @@ bool StatManager::apply_stat_file() {
             continue;
         }
 
-        if (enable_filtered_stat) {
+        bool isCommon = !common_subpath.empty() && filename.find(common_subpath) != std::string::npos;
+        if (enable_filtered_stat && !isCommon) {
             if (filename.find(source_profile_subpath) == std::string::npos)
                 continue;
             if (needs_profile_translation)

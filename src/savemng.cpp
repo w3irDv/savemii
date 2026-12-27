@@ -1227,6 +1227,8 @@ int restoreSavedata(Title *title, uint8_t slot, int8_t source_user, int8_t wiiu_
     StatManager::device = storage_vol;
 
     // Both StatManager and FAT32EscapeFileManager will use these flags.
+    StatManager::common_subpath = (singleUser && doCommon) ? StringUtils::stringFormat("%08x/user/common", lowID) : "";
+    FAT32EscapeFileManager::common_subpath = StatManager::common_subpath;
     switch (source_user) {
         case -2:
             StatManager::source_profile_subpath = StringUtils::stringFormat("%08x/user/common", lowID);

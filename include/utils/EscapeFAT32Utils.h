@@ -43,6 +43,7 @@ public:
 
     static inline std::string source_profile_subpath{};
     static inline std::string target_profile_subpath{};
+    static inline std::string common_subpath{}; // set when common is restored together with a profile
 
     static inline std::string allowed_escape_root{};
 
