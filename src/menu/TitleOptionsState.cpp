@@ -523,12 +523,7 @@ ApplicationState::eSubState TitleOptionsState::update(Input *input) {
                         break;
                     case 1:
                         this->source_user = ((this->source_user == -2) ? -2 : (this->source_user - 1));
-                        wiiu_user = (source_user < wiiUAccountsTotalNumber - 1) ? source_user : wiiu_user;
-                        ;
-                        if (source_user < wiiUAccountsTotalNumber - 1) {
-                            wiiu_user = source_user;
-                            updateHasTargetUserData();
-                        }
+                        selectSameUserAsSource();
                         updateSourceHasRequestedSavedata();
                         break;
                     case 2:
@@ -609,7 +604,7 @@ ApplicationState::eSubState TitleOptionsState::update(Input *input) {
                     case 1:
                         this->source_user = ((this->source_user == 0) ? 0 : (this->source_user - 1));
                         if (AccountUtils::getVolAcc()[source_user].pID == AccountUtils::getWiiUAcc()[wiiu_user].pID) {
-                            wiiu_user = (source_user + 1) % wiiUAccountsTotalNumber;
+                            wiiu_user = (wiiu_user + 1) % wiiUAccountsTotalNumber;
                             updateHasTargetUserData();
                         }
                         updateSourceHasRequestedSavedata();
@@ -714,10 +709,7 @@ ApplicationState::eSubState TitleOptionsState::update(Input *input) {
                         break;
                     case 1:
                         source_user = ((source_user == (volAccountsTotalNumber - 1)) ? (volAccountsTotalNumber - 1) : (source_user + 1));
-                        if (source_user < wiiUAccountsTotalNumber - 1) {
-                            wiiu_user = source_user;
-                            updateHasTargetUserData();
-                        }
+                        selectSameUserAsSource();
                         updateSourceHasRequestedSavedata();
                         break;
                     case 2:
@@ -1176,6 +1168,16 @@ void TitleOptionsState::updateHasTargetUserData() {
                                                (task == BACKUP || task == exportLoadiine) ? AccountUtils::getVolAcc()[wiiu_user].persistentID : AccountUtils::getWiiUAcc()[wiiu_user].persistentID,
                                                slot, version, loadiine_mode, gameBackupBasePath.c_str());
     }
+}
+
+/// @brief Source and target users come from different lists, so the same index can be a different user
+void TitleOptionsState::selectSameUserAsSource() {
+    wiiu_user = (source_user < 0) ? source_user : 0;
+    for (int i = 0; source_user > -1 && i < wiiUAccountsTotalNumber; i++) {
+        if (AccountUtils::getWiiUAcc()[i].pID == AccountUtils::getVolAcc()[source_user].pID)
+            wiiu_user = i;
+    }
+    updateHasTargetUserData();
 }
 
 void TitleOptionsState::updateHasCommonSaveInTarget() {

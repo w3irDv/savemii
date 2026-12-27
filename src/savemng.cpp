@@ -499,6 +499,11 @@ flush_volume:
     return errorCode;
 }
 
+static bool isSameProfile(int8_t source_user, int8_t wiiu_user, eAccountSource accountSource) {
+    const char *source = (accountSource == USE_WIIU_PROFILES) ? AccountUtils::getWiiUAccPID(source_user) : AccountUtils::getVolAccPID(source_user);
+    return strcmp(source, AccountUtils::getWiiUAccPID(wiiu_user)) == 0;
+}
+
 int copySavedataToOtherProfile(Title *title, int8_t source_user, int8_t wiiu_user, bool interactive /*= true*/, eAccountSource accountSource /*= USE_WIIU_PROFILES*/) {
     int errorCode = 0;
     InProgress::copyErrorsCounter = 0;
@@ -512,6 +517,11 @@ int copySavedataToOtherProfile(Title *title, int8_t source_user, int8_t wiiu_use
 
     std::string path = (isUSB ? (FSUtils::getUSB() + "/usr/save").c_str() : "storage_mlc01:/usr/save");
     std::string basePath = StringUtils::stringFormat("%s/%08x/%08x/%s", path.c_str(), highID, lowID, "user");
+
+    if (isSameProfile(source_user, wiiu_user, accountSource)) {
+        Console::showMessage(ERROR_SHOW, _("At least two profiles are needed to Copy/Move To OtherProfile."));
+        return -1;
+    }
 
     if (interactive) {
         if (!Console::promptConfirm(ST_WARNING, _("Are you sure?")))
@@ -577,6 +587,11 @@ int moveSavedataToOtherProfile(Title *title, int8_t source_user, int8_t wiiu_use
     std::string path = (isUSB ? (FSUtils::getUSB() + "/usr/save").c_str() : "storage_mlc01:/usr/save");
     std::string basePath = StringUtils::stringFormat("%s/%08x/%08x/%s", path.c_str(), highID, lowID, "user");
 
+    if (isSameProfile(source_user, wiiu_user, accountSource)) {
+        Console::showMessage(ERROR_SHOW, _("At least two profiles are needed to Copy/Move To OtherProfile."));
+        return -1;
+    }
+
     if (interactive) {
         if (!Console::promptConfirm(ST_WARNING, _("Are you sure?")))
             return -1;
@@ -605,7 +620,7 @@ int moveSavedataToOtherProfile(Title *title, int8_t source_user, int8_t wiiu_use
 
     std::string errorMessage{};
     if (FSUtils::checkEntry(dstPath.c_str()) == 2) {
-        if (wipeSavedata(title, wiiu_user, false, false, accountSource) != 0) {
+        if (wipeSavedata(title, wiiu_user, false, false, USE_WIIU_PROFILES) != 0) {
             errorMessage = StringUtils::stringFormat(_("Error deleting savedata folder\n%s"), dstPath.c_str());
             errorCode = 1;
         }

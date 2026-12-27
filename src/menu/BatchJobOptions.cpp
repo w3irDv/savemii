@@ -369,6 +369,10 @@ void BatchJobOptions::render() {
 ApplicationState::eSubState BatchJobOptions::update(Input *input) {
     if (this->state == STATE_BATCH_JOB_OPTIONS_MENU) {
         if (input->get(ButtonState::TRIGGER, Button::A)) {
+            if ((jobType == PROFILE_TO_PROFILE || jobType == MOVE_PROFILE) && AccountUtils::getVolAcc()[source_user].pID == AccountUtils::getWiiUAcc()[wiiu_user].pID) {
+                Console::showMessage(ERROR_SHOW, _("Can't Copy/Move To OtherProfile if there is only one profile."));
+                return SUBSTATE_RUNNING;
+            }
             if ((jobType == RESTORE || jobType == COPY_FROM_NAND_TO_USB || jobType == COPY_FROM_USB_TO_NAND) && (source_user == -1 && totalNumberOfTitlesWithNonExistentProfiles > 0 && GlobalCfg::global->getDontAllowUndefinedProfiles())) {
                 std::string prompt = titlesWithUndefinedProfilesSummary + _("\nDo you want to continue?\n");
                 if (!Console::promptConfirm((Style) (ST_YES_NO | ST_WARNING), prompt.c_str()))
@@ -437,7 +441,7 @@ ApplicationState::eSubState BatchJobOptions::update(Input *input) {
                         case 0:
                             this->source_user = ((this->source_user == 0) ? 0 : (this->source_user - 1));
                             if (AccountUtils::getVolAcc()[source_user].pID == AccountUtils::getWiiUAcc()[wiiu_user].pID)
-                                wiiu_user = (source_user + 1) % wiiUAccountsTotalNumber;
+                                wiiu_user = (wiiu_user + 1) % wiiUAccountsTotalNumber;
                             break;
                         case 1:
                             wiiu_user = (--wiiu_user == -1) ? (wiiUAccountsTotalNumber - 1) : (wiiu_user);

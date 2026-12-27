@@ -76,6 +76,7 @@ void updateSourceHasRequestedSavedata();
 
 bool hasTargetUserData = false;
 void updateHasTargetUserData();
+void selectSameUserAsSource();
 
 bool hasCommonSaveInTarget = false;
 void updateHasCommonSaveInTarget();
