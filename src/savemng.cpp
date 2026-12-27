@@ -1434,15 +1434,7 @@ flush:
 
 bool importFromLoadiine(Title *title, int8_t source_user, int8_t wiiu_user, bool common, int version, bool loadiine_mode) {
     if (!Console::promptConfirm(ST_WARNING, _("Are you sure?")))
-        return true;
-    int slotb = getEmptySlot(title);
-    if (slotb < 0) {
-        if (!Console::promptConfirm(ST_WARNING, _("There is no empty slot to back up the current savedata first.\n\nContinue without a backup?")))
-            return true;
-    } else if (Console::promptConfirm(ST_YES_NO, _("Backup current savedata first?")))
-        backupSavedata(title, slotb, 0, common, FILES, SAVEMII_SLOT);
-    InProgress::titleName.assign(title->shortName);
-    InProgress::jobType = importLoadiine;
+        return false;
     uint32_t highID = title->highID;
     uint32_t lowID = title->lowID;
     bool isUSB = title->isTitleOnUSB;
@@ -1455,6 +1447,23 @@ bool importFromLoadiine(Title *title, int8_t source_user, int8_t wiiu_user, bool
 
     snprintf(dstPath, PATH_SIZE, "%s/usr/save/%08x/%08x/user", isUSB ? FSUtils::getUSB().c_str() : "storage_mlc01:", highID, lowID);
 
+    if (!FSUtils::folderEmpty(dstPath)) {
+        int slotb = getEmptySlot(title);
+        // backup is always of allusers
+        if (slotb < 0) {
+            if (!Console::promptConfirm(ST_WARNING, _("There is no empty slot to back up the current savedata first.\n\nContinue without a backup?")))
+                return false;
+        } else if (Console::promptConfirm(ST_YES_NO, _("Backup current savedata first?"))) {
+            if (backupSavedata(title, slotb, -1, true, FILES, SAVEMII_SLOT, USE_SD_OR_STORAGE_PROFILES) != 0) {
+                Console::showMessage(ERROR_SHOW, _("Backup Failed - Restore aborted !!"));
+                return false;
+            }
+        }
+    }
+
+    InProgress::titleName.assign(title->shortName);
+    InProgress::jobType = importLoadiine;
+
     if (!FSUtils::createFolderUnlocked(dstPath)) {
         Console::showMessage(ERROR_SHOW, _("Failed to import savedata from loadiine."));
         return false;
@@ -1464,7 +1473,8 @@ bool importFromLoadiine(Title *title, int8_t source_user, int8_t wiiu_user, bool
     uint32_t dstOffset = strlen(dstPath);
 
     if (source_user > -1) {
-        snprintf(srcPath + srcOffset, PATH_SIZE - srcOffset, "/%s", AccountUtils::getVolAccPID(source_user));
+        // the shared mode user is always in 'u', but it is listed as 'shared' if there are no other profiles
+        snprintf(srcPath + srcOffset, PATH_SIZE - srcOffset, "/%s", loadiine_mode == LOADIINE_SHARED_SAVEDATA ? "u" : AccountUtils::getVolAccPID(source_user));
         snprintf(dstPath + dstOffset, PATH_SIZE - dstOffset, "/%s", AccountUtils::getWiiUAccPID(wiiu_user));
         if (FSUtils::checkEntry(srcPath) == 2) {
             FSAMakeQuota(FSUtils::handle, FSUtils::newlibtoFSA(dstPath).c_str(), 0x666, title->accountSaveSize);
@@ -1492,7 +1502,7 @@ bool importFromLoadiine(Title *title, int8_t source_user, int8_t wiiu_user, bool
 
 bool exportToLoadiine(Title *title, int8_t source_user, int8_t wiiu_user, bool common, int version, bool loadiine_mode, eAccountSource accountSource /*=USE_SD_OR_STORAGE_PROFILES*/) {
     if (!Console::promptConfirm(ST_WARNING, _("Are you sure?")))
-        return true;
+        return false;
     InProgress::titleName.assign(title->shortName);
     InProgress::jobType = exportLoadiine;
     uint32_t highID = title->highID;
