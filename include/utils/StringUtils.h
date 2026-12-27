@@ -4,6 +4,7 @@
 #include <memory>
 #include <stdexcept>
 #include <string>
+#include <vector>
 
 namespace StringUtils {
     bool replace(std::string &str, const std::string &from, const std::string &to);
@@ -18,4 +19,5 @@ namespace StringUtils {
         return std::string(buf.get(), buf.get() + size - 1); // We don't want the '\0' inside
     }
     void splitStringWithNewLines(const std::string &input, std::string &output);
+    bool containsAny(const std::string &text, const std::vector<std::string> &parts);
 }; // namespace StringUtils

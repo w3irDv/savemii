@@ -4,6 +4,7 @@
 #include <fstream>
 #include <memory>
 #include <string>
+#include <vector>
 
 namespace fs = std::filesystem;
 
@@ -29,7 +30,7 @@ public:
 
     static inline std::unique_ptr<FAT32EscapeFileManager> active_fat32_escape_file_manager = nullptr;
 
-    bool open_for_write();
+    bool open_for_write(const std::vector<std::string> &replaced_subpaths = {});
     bool append(const std::string &s_path, const std::string &t_path, bool fileType);
     bool close();
     std::string get_fat32_rename_file_path() { return fat32_rename_file_path;};

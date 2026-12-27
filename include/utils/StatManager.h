@@ -3,11 +3,12 @@
 #include <string>
 #include <unistd.h>
 #include <utils/TitleUtils.h>
+#include <vector>
 
 namespace StatManager {
 
     bool apply_stat_file();
-    bool open_stat_file_for_write(Title *title, int slot);
+    bool open_stat_file_for_write(Title *title, int slot, const std::vector<std::string> &replaced_subpaths = {});
     bool open_stat_file_for_write(const std::string &path);
     bool open_stat_file_for_read(Title *title, int slot);
     bool close_stat_file_for_write();
@@ -16,6 +17,7 @@ namespace StatManager {
     bool get_stat(const std::string &filepath);
     bool copy_stat(const std::string &source_file, const std::string &target_file);
     bool apply_default_stat(const std::string &filepath);
+    std::string get_error_message();
     void set_default_stat(uint32_t uid, uint32_t gid, uint16_t fsmode);
     void set_default_stat_cfg_for_wiiu_savedata(Title *title);
     void set_default_stat_cfg_for_vwii_savedata(Title *title);
@@ -50,7 +52,9 @@ namespace StatManager {
 
     inline std::string allowed_stat_root{};
 
-    inline FILE *stat_file_handle;
+    inline int files_with_666 = 0; // their owner or mode could not be set in the current task
+
+    inline FILE *stat_file_handle = nullptr;
     inline std::string statFilePath{};
 
     inline const std::string savemii_stat_info_file = "savemii_cfg_statInfo.out";

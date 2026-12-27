@@ -33,14 +33,16 @@ namespace FSUtils {
     std::string getUSB();
     std::string newlibtoFSA(std::string path);
     void flushVol(const std::string &srcPath);
-    bool setOwnerAndMode(uint32_t owner, uint32_t group, FSMode mode, const std::string &path, FSError &fserror);
+    bool setOwnerAndMode(uint32_t owner, uint32_t group, FSMode mode, const std::string &path, FSError &fserror, bool show_errors = true);
     bool setOwnerAndModeRec(uint32_t owner, uint32_t group, FSMode mode, const std::string &path, FSError &fserror);
 
     int checkEntry(const char *fPath);
+    bool hasParentFolder(std::string path);
 
     bool createFolder(const char *fPath);
     bool createFolderUnlocked(const std::string &path);
     bool removeDir(const std::string &pPath);
+    bool removeEntry(const std::string &path);
 
     bool readThread(FILE *srcFile, LockingQueue<file_buffer> *ready, LockingQueue<file_buffer> *done);
     bool writeThread(FILE *dstFile, LockingQueue<file_buffer> *ready, LockingQueue<file_buffer> *done, size_t /*totalSize*/);

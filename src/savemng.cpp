@@ -478,6 +478,11 @@ int copySavedataToOtherDevice(Title *title, Title *titleb, int8_t source_user, i
         }
     }
 
+    if (StatManager::files_with_666 > 0) {
+        errorCode += 64;
+        errorMessage.append(StatManager::get_error_message());
+    }
+
     if (!titleb->saveInit) {
 
         if (initializeWiiUTitle(titleb, errorMessage, errorCode))
@@ -493,8 +498,8 @@ flush_volume:
     FSUtils::flushVol(dstPath);
 
     if (errorCode != 0) {
-        errorMessage = _("%s\nCopy failed.") + std::string("\n\n") + errorMessage;
-        Console::showMessage(ERROR_CONFIRM, errorMessage.c_str(), title->shortName);
+        errorMessage = StringUtils::stringFormat(_("%s\nCopy failed."), title->shortName) + "\n\n" + errorMessage;
+        Console::showMessage(ERROR_CONFIRM, "%s", errorMessage.c_str());
     }
     return errorCode;
 }
@@ -561,14 +566,19 @@ int copySavedataToOtherProfile(Title *title, int8_t source_user, int8_t wiiu_use
         goto flush_volume;
     }
 
+    if (StatManager::files_with_666 > 0) {
+        errorCode += 64;
+        errorMessage.append(StatManager::get_error_message());
+    }
+
     updateSaveinfo(title, source_user, wiiu_user, PROFILE_TO_PROFILE, 0, title, errorMessage, errorCode);
 
 flush_volume:
     FSUtils::flushVol(dstPath);
 
     if (errorCode != 0) {
-        errorMessage = _("%s\nCopy profile failed.") + std::string("\n\n") + errorMessage;
-        Console::showMessage(ERROR_CONFIRM, errorMessage.c_str(), title->shortName);
+        errorMessage = StringUtils::stringFormat(_("%s\nCopy profile failed."), title->shortName) + "\n\n" + errorMessage;
+        Console::showMessage(ERROR_CONFIRM, "%s", errorMessage.c_str());
     }
     return errorCode;
 }
@@ -652,11 +662,11 @@ flush_volume:
     FSUtils::flushVol(dstPath);
 
     if (errorCode != 0) {
-        errorMessage = _("%s\nMove profile failed.") + std::string("\n\n") + errorMessage;
+        errorMessage = StringUtils::stringFormat(_("%s\nMove profile failed."), title->shortName) + "\n\n" + errorMessage;
         if (interactive)
-            Console::showMessage(OK_CONFIRM, errorMessage.c_str(), title->shortName);
+            Console::showMessage(OK_CONFIRM, "%s", errorMessage.c_str());
         else
-            Console::showMessage(ERROR_SHOW, errorMessage.c_str(), title->shortName);
+            Console::showMessage(ERROR_SHOW, "%s", errorMessage.c_str());
     }
     return errorCode;
 }
@@ -931,6 +941,28 @@ int backupAllSave(Title *titles, int count, const std::string &batchDatetime, in
     return titlesKO;
 }
 
+/// @brief Deletes the old backup, but not the files that savemii has just created in the slot
+static bool emptySlot(const std::string &path) {
+    DIR *dir = opendir(path.c_str());
+    if (dir == nullptr)
+        return false;
+    std::vector<std::string> oldEntries;
+    struct dirent *data;
+    while ((data = readdir(dir)) != nullptr) {
+        const std::string name = data->d_name;
+        if (name != "." && name != ".." && name != "savemiiMeta.json" && name != StatManager::savemii_stat_info_file &&
+            "/" + name != FAT32EscapeFileManager::fat32_rename_file)
+            oldEntries.push_back(path + "/" + name);
+    }
+    closedir(dir);
+
+    bool deleted = true;
+    for (const std::string &entry : oldEntries)
+        if (!FSUtils::removeEntry(entry))
+            deleted = false;
+    return deleted;
+}
+
 int backupSavedata(Title *title, uint8_t slot, int8_t source_user, bool common, eBackupFormat backup_format, eSlotType slot_type, eAccountSource accountSource /*= USE_WIIU_PROFILES*/, const std::string &tag /* = "" */) {
     // we assume that the caller has verified that source data (common / user / all ) already exists
     int errorCode = 0;
@@ -956,6 +988,7 @@ int backupSavedata(Title *title, uint8_t slot, int8_t source_user, bool common, 
     const std::string metaSavePath = StringUtils::stringFormat("%s/%08x/%08x/meta", path.c_str(), highID, lowID);
     bool doBase = false;
     bool doCommon = false;
+    std::vector<std::string> replacedSubpaths{}; // empty: the whole slot
     std::string errorMessage{};
 
     if (savemng::firstSDWrite)
@@ -991,27 +1024,6 @@ int backupSavedata(Title *title, uint8_t slot, int8_t source_user, bool common, 
         goto update_metadata_and_return;
     }
 
-    FAT32EscapeFileManager::active_fat32_escape_file_manager = std::make_unique<FAT32EscapeFileManager>(baseDstPath);
-    if (!FAT32EscapeFileManager::active_fat32_escape_file_manager->open_for_write()) {
-        Console::showMessage(ERROR_SHOW, _("%s\nBackup failed. DO NOT restore from this slot."), title->shortName);
-        return 16;
-    }
-
-    if (!StatManager::open_stat_file_for_write(title, slot)) {
-        if (title->is_WiiUSysTitle) {
-            Console::showMessage(ERROR_CONFIRM, _("Backup will not preserve permissions. This is a system title and backup will only proceed when you resolve the issue."));
-            return 64;
-        } else {
-            if (!Console::promptConfirm(ST_WARNING, _("Backup will not preserve permissions. It can work (legacy mode) but it is advised to solve the issue and retry.")))
-                return -1;
-        }
-    } // we have set enable_get_stat to true;
-
-    if (isWii)
-        StatManager::set_default_stat_cfg_for_vwii_savedata(title);
-    else
-        StatManager::set_default_stat_cfg_for_wiiu_savedata(title);
-
     switch (source_user) {
         case -3: // not possible
             Console::showMessage(ERROR_SHOW, _("source_user=-3 is not allowed for this task"));
@@ -1037,10 +1049,42 @@ int backupSavedata(Title *title, uint8_t slot, int8_t source_user, bool common, 
                 srcPath.append(StringUtils::stringFormat("/%s", AccountUtils::getVolAccPID(source_user)));
                 dstPath.append(StringUtils::stringFormat("/%s", AccountUtils::getVolAccPID(source_user)));
             }
+            replacedSubpaths.push_back(StringUtils::stringFormat("%08x/user", lowID) + dstPath.substr(baseDstPath.size()));
             break;
     }
+    if (doCommon)
+        replacedSubpaths.push_back(StringUtils::stringFormat("%08x/user/common", lowID));
 
     StatManager::enable_flags_for_backup();
+    if (!StatManager::open_stat_file_for_write(title, slot, replacedSubpaths)) {
+        if (title->is_WiiUSysTitle) {
+            Console::showMessage(ERROR_CONFIRM, _("Backup will not preserve permissions. This is a system title and backup will only proceed when you resolve the issue."));
+            return 64;
+        } else {
+            if (!Console::promptConfirm(ST_WARNING, _("Backup will not preserve permissions. It can work (legacy mode) but it is advised to solve the issue and retry.")))
+                return -1;
+        }
+    }
+
+    if (isWii)
+        StatManager::set_default_stat_cfg_for_vwii_savedata(title);
+    else
+        StatManager::set_default_stat_cfg_for_wiiu_savedata(title);
+
+    FAT32EscapeFileManager::active_fat32_escape_file_manager = std::make_unique<FAT32EscapeFileManager>(baseDstPath);
+    if (!FAT32EscapeFileManager::active_fat32_escape_file_manager->open_for_write(replacedSubpaths)) {
+        if (StatManager::stat_file_handle != nullptr)
+            StatManager::close_stat_file_for_write();
+        Console::showMessage(ERROR_SHOW, _("%s\nBackup failed. DO NOT restore from this slot."), title->shortName);
+        return 16;
+    }
+
+    // without this, old and new files would be mixed in the slot
+    if ((doCommon && !FSUtils::removeEntry(dstCommonPath)) || (doBase && !(source_user == -1 ? emptySlot(dstPath) : FSUtils::removeEntry(dstPath)))) {
+        errorMessage.append("\n" + (std::string) _("Error deleting the old files of the slot."));
+        errorCode = 8;
+        goto backup_cleanup_and_return;
+    }
 
     if (doCommon) {
         Escape::setPrefix(srcCommonPath, dstCommonPath);
@@ -1077,7 +1121,7 @@ backup_cleanup_and_return:
     }
     FAT32EscapeFileManager::active_fat32_escape_file_manager.reset();
 
-    if (StatManager::enable_get_stat) {
+    if (StatManager::stat_file_handle != nullptr) {
         if (!StatManager::close_stat_file_for_write()) {
             if (title->is_WiiUSysTitle) {
                 Console::showMessage(ERROR_CONFIRM, _("Backup will not preserve permissions. This is a system title and backup will only proceed when you resolve the issue."));
@@ -1086,7 +1130,7 @@ backup_cleanup_and_return:
                 Console::showMessage(WARNING_CONFIRM, _("Backup will not preserve permissions. It can work (legacy mode) but it is advised to solve the issue and retry."));
                 writeMetadata(title, slot, isUSB, _("WARNING - NO PERMS"), errorCode, backup_format);  // TODO!  Now is useless ... will be overwritten later
             }
-        } // we have set enable_get_stat to false
+        }
     }
 
 update_metadata_and_return:
@@ -1135,6 +1179,11 @@ bool canRestoreDataBin(Title *title, uint8_t slot, eSlotType slot_type, bool int
 
     Console::showMessage(ERROR_CONFIRM, _("%s\n\nThe data.bin has not been restored: its signature is not valid and it can be damaged. Savedata in the console has not been changed.\n\nTo restore it anyway, use the Restore task of the title."), title->shortName);
     return false;
+}
+
+/// @brief After a copyDir with errors: false if it could not even start, or if the user chose to stop
+static bool userWantsToContinue() {
+    return InProgress::promptedErrorsCounter > 0 && !InProgress::abortCopy;
 }
 
 int restoreSavedata(Title *title, uint8_t slot, int8_t source_user, int8_t wiiu_user, bool common, eBackupFormat backup_format, eSlotType slot_type, bool interactive /*= true*/) {
@@ -1256,13 +1305,18 @@ int restoreSavedata(Title *title, uint8_t slot, int8_t source_user, int8_t wiiu_
     }
 
     StatManager::enable_flags_for_restore();
+    InProgress::copyErrorsCounter = 0;
+    InProgress::promptedErrorsCounter = 0;
 
     if (doCommon) {
         FSAMakeQuota(FSUtils::handle, FSUtils::newlibtoFSA(dstCommonPath).c_str(), 0x666, title->commonSaveSize);
         if (!FSUtils::copyDir(srcCommonPath, dstCommonPath, NOFAT32_TRANSLATION, ENABLE_STAT_MANAGER)) {
             errorMessage.append("\n" + (std::string) _("Error restoring common savedata."));
             errorCode = 1;
-            goto flush_volume;
+            if (!userWantsToContinue())
+                goto flush_volume;
+            InProgress::copyErrorsCounter = 0; // judge the base copy independently of a preceding common-copy error
+            InProgress::promptedErrorsCounter = 0;
         }
     }
 
@@ -1276,7 +1330,8 @@ int restoreSavedata(Title *title, uint8_t slot, int8_t source_user, int8_t wiiu_
             errorMessage = errorMessage.append("\n" + (std::string) ((wiiu_user == -1) ? _("Error restoring savedata.")
                                                                                        : _("Error restoring profile savedata.")));
             errorCode += 2;
-            goto flush_volume;
+            if (!userWantsToContinue())
+                goto flush_volume;
         }
     }
 
@@ -1317,22 +1372,21 @@ int restoreSavedata(Title *title, uint8_t slot, int8_t source_user, int8_t wiiu_
     }
 
     FAT32EscapeFileManager::allowed_escape_root = StringUtils::stringFormat("%s/%08x/%08x/", path.c_str(), highID, lowID);
-    if (!FAT32EscapeFileManager::rename_fat32_escaped_files(baseSrcPath, storage_vol, errorMessage, errorCode))
-        goto flush_volume;
+    FAT32EscapeFileManager::rename_fat32_escaped_files(baseSrcPath, storage_vol, errorMessage, errorCode);
 
     if (!StatManager::use_legacy_stat_cfg) {
-        if (StatManager::open_stat_file_for_read(title, slot)) {
-            if (StatManager::apply_stat_file()) {
-                if (StatManager::close_stat_file_for_read()) {
-                    goto initialize_title;
-                }
-            } else {
-                StatManager::close_stat_file_for_read();
-            }
+        bool permissionsAreSet = StatManager::open_stat_file_for_read(title, slot);
+        if (permissionsAreSet) {
+            permissionsAreSet = StatManager::apply_stat_file();
+            if (!StatManager::close_stat_file_for_read())
+                permissionsAreSet = false;
         }
-        errorCode += 64;
-        errorMessage = errorMessage.append("\n" + (std::string) _("Error setting permissions"));
-        goto flush_volume;
+        if (!permissionsAreSet || StatManager::files_with_666 > 0) {
+            errorCode += 64;
+            errorMessage.append(StatManager::get_error_message());
+            if (InProgress::abortCopy)
+                goto flush_volume;
+        }
     }
 
 initialize_title:
@@ -1357,8 +1411,8 @@ flush_volume:
     FSUtils::flushVol(dstPath);
 
     if (errorCode != 0) {
-        errorMessage = (std::string) _("%s\nRestore failed.") + "\n" + errorMessage;
-        Console::showMessage(ERROR_CONFIRM, errorMessage.c_str(), title->shortName);
+        errorMessage = StringUtils::stringFormat(_("%s\nRestore failed."), title->shortName) + "\n" + errorMessage;
+        Console::showMessage(ERROR_CONFIRM, "%s", errorMessage.c_str());
     }
 
     return errorCode;
@@ -2291,7 +2345,7 @@ bool updateSaveinfo(Title *title, int8_t source_user, int8_t wiiu_user, eJobType
     }
 
     if (FSUtils::checkEntry(source_saveinfo_file.c_str()) != 1) {
-        errorMessage.append("\n" + (std::string) _("Sourcce saveinfo\n%s\n not found."));
+        errorMessage.append("\n" + StringUtils::stringFormat(_("Sourcce saveinfo\n%s\n not found."), source_saveinfo_file.c_str()));
         return false;
     }
 

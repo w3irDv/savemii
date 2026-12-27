@@ -30,3 +30,10 @@ void StringUtils::splitStringWithNewLines(const std::string &input, std::string 
         output = output + input.substr(i, MAXWIDTH) + "\n";
     }
 }
+
+bool StringUtils::containsAny(const std::string &text, const std::vector<std::string> &parts) {
+    for (const std::string &part : parts)
+        if (text.find(part) != std::string::npos)
+            return true;
+    return false;
+}

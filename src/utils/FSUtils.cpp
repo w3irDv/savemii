@@ -1,3 +1,4 @@
+#include <algorithm>
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
@@ -222,27 +223,30 @@ void FSUtils::flushVol(const std::string &dstPath) {
     }
 }
 
-bool FSUtils::setOwnerAndMode(uint32_t owner, uint32_t group, FSMode mode, const std::string &path, FSError &fserror) {
+bool FSUtils::setOwnerAndMode(uint32_t owner, uint32_t group, FSMode mode, const std::string &path, FSError &fserror, bool show_errors /*= true*/) {
 
     const std::string fsaPath = FSUtils::newlibtoFSA(path);
 
     fserror = FSAChangeMode(handle, fsaPath.c_str(), mode);
     if (fserror != FS_ERROR_OK) {
-        Console::showMessage(ERROR_CONFIRM, _("Error\n%s\nsetting permissions for\n%s"), FSAGetStatusStr(fserror), path.c_str());
+        if (show_errors)
+            Console::showMessage(ERROR_CONFIRM, _("Error\n%s\nsetting permissions for\n%s"), FSAGetStatusStr(fserror), path.c_str());
         return false;
     }
 
     fserror = FS_ERROR_OK;
 
     if (fsaPath.size() > FS_MAX_PATH) {
-        Console::showMessage(ERROR_SHOW, _("Path too long to set owner\n\n%s"), path.c_str());
+        if (show_errors)
+            Console::showMessage(ERROR_SHOW, _("Path too long to set owner\n\n%s"), path.c_str());
         fserror = FS_ERROR_INVALID_PATH;
         return false;
     }
 
     FSAShimBuffer *shim = (FSAShimBuffer *) memalign(0x40, sizeof(FSAShimBuffer));
     if (!shim) {
-        Console::showMessage(ERROR_SHOW, _("Error creating shim for change perms\n\n%s"), path.c_str());
+        if (show_errors)
+            Console::showMessage(ERROR_SHOW, _("Error creating shim for change perms\n\n%s"), path.c_str());
         return false;
     }
 
@@ -256,7 +260,8 @@ bool FSUtils::setOwnerAndMode(uint32_t owner, uint32_t group, FSMode mode, const
     free(shim);
 
     if (fserror != FS_ERROR_OK) {
-        Console::showMessage(ERROR_CONFIRM, _("Error\n%s\nsetting owner %08x /group %08x for\n%s"), FSAGetStatusStr(fserror), owner, group, path.c_str());
+        if (show_errors)
+            Console::showMessage(ERROR_CONFIRM, _("Error\n%s\nsetting owner %08x /group %08x for\n%s"), FSAGetStatusStr(fserror), owner, group, path.c_str());
         return false;
     }
 
@@ -272,6 +277,21 @@ int FSUtils::checkEntry(const char *fPath) {
         return 2; // is a directory
 
     return 1; // is a file
+}
+
+/// @brief Deletes a file, or a folder and its content
+/// @return true if there is nothing left in that path
+bool FSUtils::removeEntry(const std::string &path) {
+    int entryType = checkEntry(path.c_str());
+    if (entryType == 2)
+        removeDir(path);
+    return entryType == 0 || unlink(path.c_str()) == 0;
+}
+
+/// @brief libmocha takes "\\" as another "/"
+bool FSUtils::hasParentFolder(std::string path) {
+    std::replace(path.begin(), path.end(), '\\', '/');
+    return (path + "/").find("/../") != std::string::npos;
 }
 
 bool FSUtils::readThread(FILE *srcFile, LockingQueue<file_buffer> *ready, LockingQueue<file_buffer> *done) {

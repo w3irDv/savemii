@@ -2,6 +2,7 @@
 #include <cstring>
 #include <ctime>
 #include <dirent.h>
+#include <fstream>
 #include <savemng.h>
 #include <sstream>
 #include <sys/stat.h>
@@ -63,14 +64,14 @@ bool StatManager::apply_stat_file() {
                 InProgress::abortCopy = true;
                 return false;
             }
-            break;
+            continue;
         }
 
         std::string filename;
         getline(ss, filename, '\n');
         filename = device + filename;
 
-        if (filename.find("..") != std::string::npos || !filename.starts_with(allowed_stat_root)) {
+        if (FSUtils::hasParentFolder(filename) || !filename.starts_with(allowed_stat_root)) {
             permErrors++;
             std::string errorMessage = StringUtils::stringFormat(_("Stat file entry points outside the save folder and was skipped (corrupt or malicious backup):\n%s\n\nErrors so far: %d\nDo you want to continue?"), filename.c_str(), permErrors);
             if (!Console::promptConfirm((Style) (ST_YES_NO | ST_ERROR), errorMessage)) {
@@ -92,6 +93,7 @@ bool StatManager::apply_stat_file() {
         if (FSUtils::checkEntry(filename.c_str()) == 0) // we allow partial restores, so may be the file has not been copied
             continue;
         if (!FSUtils::setOwnerAndMode(uid, gid, (FSMode) fsmode, filename, fserror)) {
+            FSAChangeMode(FSUtils::handle, FSUtils::newlibtoFSA(filename).c_str(), (FSMode) 0x666);
             permErrors++;
             std::string errorMessage = StringUtils::stringFormat(_("Error setting permissions - Backup/Restore is not reliable\nErrors so far: %d\nDo you want to continue?"), permErrors);
             if (!Console::promptConfirm((Style) (ST_YES_NO | ST_ERROR), errorMessage.c_str())) {
@@ -110,6 +112,25 @@ bool StatManager::apply_stat_file() {
     return (permErrors == 0);
 }
 
+/// @brief If the owner cannot be set, 666 lets the game read the file. Only the first error is shown, see get_error_message()
+static bool set_stat_or_666(uint32_t uid, uint32_t gid, uint16_t fsmode, const std::string &filepath) {
+
+    FSError fserror;
+    if (FSUtils::setOwnerAndMode(uid, gid, (FSMode) fsmode, filepath, fserror, StatManager::files_with_666 == 0))
+        return true;
+
+    FSAChangeMode(FSUtils::handle, FSUtils::newlibtoFSA(filepath).c_str(), (FSMode) 0x666);
+    StatManager::files_with_666++;
+    return false;
+}
+
+std::string StatManager::get_error_message() {
+
+    std::string errorMessage = "\n" + (std::string) _("Error setting permissions");
+    if (files_with_666 > 0)
+        errorMessage.append("\n" + StringUtils::stringFormat(_("Files with 666 instead of their own permissions: %d"), files_with_666));
+    return errorMessage;
+}
 
 /// @brief Set opinionated defaults: legacy = {other can also rw, uid:gid as hb}, "new default" = {660, uid=tid,gid=0x400}
 /// @param filepath
@@ -119,21 +140,15 @@ bool StatManager::apply_default_stat(const std::string &filepath) {
     if (use_legacy_stat_cfg) {
         FSAChangeMode(FSUtils::handle, FSUtils::newlibtoFSA(filepath).c_str(), (FSMode) 0x666);
         return true;
-    } else {
-        FSError fserror;
-        if (!FSUtils::setOwnerAndMode(default_file_stat->uid, default_file_stat->gid, (FSMode) default_file_stat->fsmode, filepath, fserror)) {
-            std::string errorMessage = StringUtils::stringFormat(_("Error setting permissions for file: %s\n\n%s"), filepath.c_str(), FSAGetStatusStr(fserror));
-            Console::showMessage(ERROR_SHOW, "%s", errorMessage.c_str());
-            return false;
-        }
     }
-    return true;
+    return set_stat_or_666(default_file_stat->uid, default_file_stat->gid, default_file_stat->fsmode, filepath);
 }
 
 /// @brief Open file handle for create file with stat info for savedata folder. If there is any error and the backup file is not created, savemii will revert to the legacy behaviour of setrting 666 permissions ... so a failure is considered a warning
 /// @param title
 /// @param slot
-bool StatManager::open_stat_file_for_write(Title *title, int slot) {
+/// @param replaced_subpaths if only a part of the slot is going to be replaced, the lines of the other profiles are kept
+bool StatManager::open_stat_file_for_write(Title *title, int slot, const std::vector<std::string> &replaced_subpaths /*= {}*/) {
 
     uint32_t highID = title->noFwImg ? title->vWiiHighID : title->highID;
     uint32_t lowID = title->noFwImg ? title->vWiiLowID : title->lowID;
@@ -145,16 +160,19 @@ bool StatManager::open_stat_file_for_write(Title *title, int slot) {
 
     statFilePath = get_savemii_stat_info_file_path(baseDstPath);
 
-    stat_file_handle = fopen(statFilePath.c_str(), "w");
-
-    if (stat_file_handle == NULL) {
-        Console::showMessage(ERROR_CONFIRM, _("Error opening file \n%s\n\n%s"), statFilePath.c_str(), strerror(errno));
-        return false;
+    std::string otherProfiles{};
+    if (!replaced_subpaths.empty()) {
+        std::ifstream oldStatFile(statFilePath);
+        std::string line;
+        while (std::getline(oldStatFile, line))
+            if (line.find("/user") != std::string::npos && !StringUtils::containsAny(line, replaced_subpaths))
+                otherProfiles.append(line + "\n");
     }
 
-    enable_get_stat = true;
+    if (!open_stat_file_for_write(baseDstPath))
+        return false;
 
-    fprintf(stat_file_handle, "[STAT EXCEPTIONS FILE]\n");
+    fputs(otherProfiles.c_str(), stat_file_handle);
 
     return true;
 }
@@ -169,6 +187,8 @@ bool StatManager::open_stat_file_for_write(const std::string &path) {
 
     if (stat_file_handle == NULL) {
         Console::showMessage(ERROR_CONFIRM, _("Error opening file \n%s\n\n%s"), statFilePath.c_str(), strerror(errno));
+        enable_get_stat = false;
+        unlink(statFilePath.c_str());
         return false;
     }
 
@@ -191,8 +211,7 @@ bool StatManager::open_stat_file_for_read(Title *title, int slot) {
 
     allowed_stat_root = StringUtils::stringFormat("%s/%08x/%08x/", path.c_str(), highID, lowID);
 
-    std::string statFilePath = get_savemii_stat_info_file_path(baseDstPath);
-
+    statFilePath = get_savemii_stat_info_file_path(baseDstPath);
 
     stat_file_handle = fopen(statFilePath.c_str(), "r");
     if (stat_file_handle == NULL) {
@@ -218,8 +237,12 @@ bool StatManager::close_stat_file_for_write() {
 
     enable_get_stat = false;
 
-    if (fclose(stat_file_handle) == EOF) {
+    bool isIncomplete = ferror(stat_file_handle) != 0;
+    bool isClosed = fclose(stat_file_handle) != EOF;
+    stat_file_handle = nullptr;
+    if (isIncomplete || !isClosed) {
         Console::showMessage(ERROR_CONFIRM, _("Error closing file\n\n%s\n\n%s"), statFilePath.c_str(), strerror(errno));
+        unlink(statFilePath.c_str());
         return false;
     }
 
@@ -228,7 +251,9 @@ bool StatManager::close_stat_file_for_write() {
 
 bool StatManager::close_stat_file_for_read() {
 
-    if (fclose(stat_file_handle) == EOF) {
+    bool isClosed = fclose(stat_file_handle) != EOF;
+    stat_file_handle = nullptr;
+    if (!isClosed) {
         Console::showMessage(ERROR_CONFIRM, _("Error closing file\n\n%s\n\n%s"), statFilePath.c_str(), strerror(errno));
         return false;
     }
@@ -293,6 +318,7 @@ bool StatManager::get_stat(const std::string &entryPath) {
         int ret = fprintf(stat_file_handle, "%s %x %x:%x %llx %s\n", entryType.c_str(), fsmode, fsastat.owner, fsastat.group, fsastat.quotaSize, path_wo_device.c_str());
         if (ret == EOF && ferror(stat_file_handle)) {
             Console::showMessage(ERROR_CONFIRM, _("Error writing stat file\n\n%s"), strerror(errno));
+            enable_get_stat = false;
             return false;
         }
     }
@@ -308,13 +334,7 @@ bool StatManager::copy_stat(const std::string &source_file, const std::string &t
         return false;
     }
 
-    if (FSUtils::setOwnerAndMode(fsastat.owner, fsastat.group, fsastat.mode, target_file, fserror)) {
-        return true;
-    } else {
-        std::string errorMessage = StringUtils::stringFormat(_("Error setting permissions for file: %s\n\n%s"), target_file.c_str(), FSAGetStatusStr(fserror));
-        Console::showMessage(ERROR_SHOW, "%s", errorMessage.c_str());
-        return false;
-    }
+    return set_stat_or_666(fsastat.owner, fsastat.group, fsastat.mode, target_file);
 }
 
 
@@ -347,6 +367,7 @@ void StatManager::set_default_stat_cfg_for_vwii_savedata([[maybe_unused]] Title 
 
 
 void StatManager::enable_flags_for_restore() {
+    files_with_666 = 0;
     enable_set_stat = true;
     enable_get_stat = false;
     enable_copy_stat = false;
@@ -359,6 +380,7 @@ void StatManager::enable_flags_for_backup() {
 }
 
 void StatManager::enable_flags_for_copy() {
+    files_with_666 = 0;
     enable_set_stat = false;
     enable_get_stat = false;
     enable_copy_stat = true;

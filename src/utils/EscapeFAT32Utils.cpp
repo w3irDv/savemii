@@ -10,12 +10,23 @@
 #include <utils/StringUtils.h>
 #include <vector>
 
-bool FAT32EscapeFileManager::open_for_write() {
+/// @param replaced_subpaths if only a part of the slot is going to be replaced, the names of the other profiles are kept
+bool FAT32EscapeFileManager::open_for_write(const std::vector<std::string> &replaced_subpaths /*= {}*/) {
+    std::string otherProfiles{};
+    if (!replaced_subpaths.empty()) {
+        std::ifstream old_fat32_rename(fat32_rename_file_path);
+        std::string sPath, tPath;
+        while (std::getline(old_fat32_rename, sPath) && std::getline(old_fat32_rename, tPath))
+            if (!StringUtils::containsAny(sPath, replaced_subpaths))
+                otherProfiles.append(sPath + "\n" + tPath + "\n");
+    }
+
     fat32_rename.open(fat32_rename_file_path);
     if (!fat32_rename.is_open()) {
         Console::showMessage(ERROR_CONFIRM, _("Error opening FAT32 chars translation file \n%s\n\n%s"), fat32_rename_file_path.c_str(), strerror(errno));
         return false;
     }
+    fat32_rename << otherProfiles;
     return true;
 }
 
@@ -48,10 +59,19 @@ bool FAT32EscapeFileManager::close() {
     return true;
 }
 
+/// @brief In mlc and usb devs, rename fails if the target exists. In slcc01 it replaces it
+static bool deleteRenameTarget(const std::string &path) {
+    if (path.find('\\') != std::string::npos) // it would be the path of another file, see FSUtils::hasParentFolder
+        return true;
+    return FSUtils::removeEntry(path);
+}
+
+/// @brief Goes on after an error, so the other files get their names
 bool FAT32EscapeFileManager::rename_fat32_escaped_files(const std::string &baseSrcPath, const std::string &storage_vol, std::string &errorMessage, int &errorCode) {
 
     std::string sPath{};
     std::string tPath{};
+    int renameErrors = 0;
 
     std::string fat32_rename_file_path = baseSrcPath + fat32_rename_file;
 
@@ -89,7 +109,7 @@ bool FAT32EscapeFileManager::rename_fat32_escaped_files(const std::string &baseS
                     goto close_and_error;
                 }
             } else {
-                Console::showMessage(ERROR_SHOW, _("Unexpected format for source in FAT32 translation file:\n%s"), tPath.c_str());
+                Console::showMessage(ERROR_SHOW, _("Unexpected format for source in FAT32 translation file:\n%s"), sPath.c_str());
                 goto close_and_error;
             }
         } else {
@@ -113,14 +133,10 @@ bool FAT32EscapeFileManager::rename_fat32_escaped_files(const std::string &baseS
         Console::showMessage(ERROR_CONFIRM, _("Error parsing FAT32 chars translation file \n%s\n\n%s"), fat32_rename_file_path.c_str(), strerror(errno));
         goto close_and_error;
     }
+    fat32_rename_ifs.clear();
     fat32_rename_ifs.close();
-    if (errno != 0) {
+    if (fat32_rename_ifs.fail()) {
         Console::showMessage(ERROR_CONFIRM, _("Error closing FAT32 chars translation file \n%s\n\n%s"), fat32_rename_file_path.c_str(), strerror(errno));
-        goto generic_error;
-    }
-
-    if (rename_vector.size() == 0) {
-        Console::showMessage(ERROR_CONFIRM, _("FAT32 chars translation file is empty\n%s\n\n%s"), fat32_rename_file_path.c_str(), strerror(errno));
         goto generic_error;
     }
 
@@ -128,18 +144,20 @@ bool FAT32EscapeFileManager::rename_fat32_escaped_files(const std::string &baseS
         sPath = storage_vol + entry_to_rename->source; // <full escaped>
         tPath = storage_vol + entry_to_rename->target; // <escaped>/<unescaped>
 
-        if (sPath.find("..") != std::string::npos || tPath.find("..") != std::string::npos ||
+        if (FSUtils::hasParentFolder(sPath) || FSUtils::hasParentFolder(tPath) ||
             !sPath.starts_with(allowed_escape_root) || !tPath.starts_with(allowed_escape_root)) {
             Console::showMessage(ERROR_CONFIRM, _("FAT32 rename entry points outside the save folder (corrupt or malicious backup):\n%s\n->\n%s"), sPath.c_str(), tPath.c_str());
-            goto close_and_error;
+            renameErrors++;
+            continue;
         }
 
+        bool sourceExists = FSUtils::checkEntry(sPath.c_str()) != 0;
         if (entry_to_rename->fileType == IS_DIR) {
-            if (rename(sPath.c_str(), tPath.c_str()) == 0)
+            if (sourceExists && (is_wii_storage || deleteRenameTarget(tPath)) && rename(sPath.c_str(), tPath.c_str()) == 0)
                 continue;
             else {
                 Console::showMessage(ERROR_CONFIRM, _("Cannot rename folder \n%s\n\n%s"), sPath.c_str(), strerror(errno));
-                goto close_and_error;
+                renameErrors++;
             }
         } else {                                           // IS_FILE
             if (is_wii_storage) {                                      // in slcc01 rename files returns invalid arguments error if target contains forbidden chars. Open/close works ok ...
@@ -148,20 +166,22 @@ bool FAT32EscapeFileManager::rename_fat32_escaped_files(const std::string &baseS
                     continue;
                 } else {
                     Console::showMessage(ERROR_CONFIRM, _("Cannot rename file \n%s\n\n%s"), sPath.c_str(), strerror(errno));
-                    goto close_and_error;
+                    renameErrors++;
                 }
             } else {
-                if (rename(sPath.c_str(), tPath.c_str()) == 0) // Just for other cases, for mlc and usb devs, FSArename works for any number of entries with forbidden chars in path, rename only for one
+                if (sourceExists && deleteRenameTarget(tPath) && rename(sPath.c_str(), tPath.c_str()) == 0) // Just for other cases, for mlc and usb devs, FSArename works for any number of entries with forbidden chars in path, rename only for one
                     continue;
                 else {
-                    Console::showMessage(ERROR_CONFIRM, _("Cannot rename folder \n%s\n\n%s"), sPath.c_str(), strerror(errno));
-                    goto close_and_error;
+                    Console::showMessage(ERROR_CONFIRM, _("Cannot rename file \n%s\n\n%s"), sPath.c_str(), strerror(errno));
+                    renameErrors++;
                 }
             }
         };
     }
 
-    return true;
+    if (renameErrors == 0)
+        return true;
+    goto generic_error;
 
     // something has gone wrong
 close_and_error:
