@@ -39,7 +39,7 @@ This task will back up all initialized Wii U and vWii titles in a backup set. No
 You can select the titles you want to back up. Press `Y` `<-` `->` to select or deselect titles. Press `+` `-` to select or deselect all titles.
 Press `X` to access the "Backup Excludes" menu. There you can:
 
-- Save the titles you have deselected as "Backup Excludes". Wii U, vWii and Wii U System titles have separate lists.
+- Save the titles you have deselected as "Backup Excludes". Wii U, vWii and Wii U System titles have separate lists. Saved excludes of titles that are not in the list you are seeing (vWii injects in "Export in CEMU/Dolphin format", USB titles when the USB is disconnected, ...) are kept.
 - Apply saved "Backup Excludes", so that matching titles are deselected. You can also configure whether you always want to apply "Backup Excludes" in the "Options" menu.
 
 The "Backup Excludes" option is useful if you have many titles that you don't usually play, so you don't need to back them up every time you perform a batch backup.

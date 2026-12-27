@@ -10,20 +10,23 @@ ExcludesCfg::ExcludesCfg(const std::string &cfg, Title *titles, int titlesCount)
 
 bool ExcludesCfg::getConfig() {
 
-    titlesID.clear();
+    // start from the saved excludes, so the ones of titles that are not in this list (vWii injects in CEMU export, USB disconnected, ...) are kept
+    read();
 
     for (int i = 0; i < titlesCount; i++) {
-        const DataSourceInfo &dataSource = titles[i].currentDataSource;
+        const Title &title = titles[i];
+        const DataSourceInfo &dataSource = title.currentDataSource;
+        if (!dataSource.candidateForBackup)
+            continue;
+
+        std::erase_if(titlesID, [&title](const titleID &saved) {
+            return saved.highID == title.highID && saved.lowID == title.lowID && saved.isTitleOnUSB == title.isTitleOnUSB;
+        });
+
         // titles with the backup already done are also unselected, but not by the user
         bool backupDone = dataSource.batchBackupState == OK || dataSource.batchBackupState == OK_NO_DATA;
-        if (dataSource.candidateForBackup && !dataSource.selectedForBackup && !backupDone) {
-
-            titleID titleID;
-            titleID.highID = titles[i].highID;
-            titleID.lowID = titles[i].lowID;
-            titleID.isTitleOnUSB = titles[i].isTitleOnUSB;
-            titlesID.push_back(titleID);
-        }
+        if (!dataSource.selectedForBackup && !backupDone)
+            titlesID.push_back({title.highID, title.lowID, title.isTitleOnUSB});
     }
 
     return true;
