@@ -345,7 +345,8 @@ Title *TitleUtils::loadWiiUTitles(int run) {
             }
             if (titles[wiiuTitlesCount].vWiiHighID == 0) {
                 // Donwloadable channels (VC & WiiWare) have been already identified, lets decide if this can be disc based (wii or gc). Unidentfied content is lest as vWiiHighId = 0.
-                guess_vWiiHighId_for_injects(&titles[wiiuTitlesCount]);
+                if (!get_vWiiHighId_from_rvlt_tmd(&titles[wiiuTitlesCount]))
+                    guess_vWiiHighId_for_injects(&titles[wiiuTitlesCount]);
             }
             // Finally, identify Gamecube
             switch (titles[wiiuTitlesCount].vWiiInjectProductCode[0]) {
@@ -1029,6 +1030,30 @@ bool TitleUtils::verifyWiiUIconFormat(Title *title) {
         return true;
     else
         return false;
+}
+
+/**
+ * @brief An inject contains the TMD of its Wii game, and its title id is at 0x18c. It is the folder where the game will create the savedata
+ *
+ * @return false if there is no TMD, or the title id is not the one of this inject or not one that savemii can manage
+ */
+bool TitleUtils::get_vWiiHighId_from_rvlt_tmd(Title *title) {
+
+    const std::string path = StringUtils::stringFormat("%s/usr/title/%08x/%08x/code/rvlt.tmd", title->isTitleOnUSB ? FSUtils::getUSB().c_str() : "storage_mlc01:",
+                                                       title->highID, title->lowID);
+    uint8_t *id = nullptr;
+    if (FSUtils::loadFilePart(path.c_str(), 0x18c, 8, &id) != 8)
+        return false;
+
+    const uint32_t highID = (uint32_t) id[0] << 24 | id[1] << 16 | id[2] << 8 | id[3];
+    const uint32_t lowID = (uint32_t) id[4] << 24 | id[5] << 16 | id[6] << 8 | id[7];
+    free(id);
+
+    if (lowID != title->vWiiLowID || (highID != 0x00010000 && highID != 0x00010001 && highID != 0x00010004))
+        return false;
+
+    title->vWiiHighID = highID;
+    return true;
 }
 
 /**

@@ -86,6 +86,7 @@ namespace TitleUtils {
     Title *loadWiiUTitles(int run);
     Title *loadWiiUSysTitles(int run);
 
+    bool get_vWiiHighId_from_rvlt_tmd(Title *title);
     bool guess_vWiiHighId_for_injects(Title *title);
     bool guess_uninitialized_vwii_title_name_from_backup(Title *titles, int titles_count);
 

@@ -160,7 +160,8 @@ ApplicationState::eSubState TitleTaskState::update(Input *input) {
             }
 
             if (this->task == BACKUP || this->task == PROFILE_TO_PROFILE || this->task == MOVE_PROFILE || this->task == COPY_TO_OTHER_DEVICE || this->task == EXPORT_TO_SD_WII_DATA_MGMT) {
-                if (!this->title.saveInit) {
+                bool isBackup = (this->task == BACKUP || this->task == EXPORT_TO_SD_WII_DATA_MGMT);
+                if (isBackup ? !hasSavedataToBackup(&this->title) : !this->title.saveInit) {
                     Console::showMessage(ERROR_SHOW, noData);
                     return SUBSTATE_RUNNING;
                 }

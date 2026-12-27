@@ -740,10 +740,17 @@ void writeBackupAllMetadata(const std::string &backupSet_path_prefix, const std:
 }
 
 
+/// @brief "Not Init" only means that meta.xml or title.tmd is missing. The title can have savedata anyway
+/// @param title
+/// @return
+bool hasSavedataToBackup(Title *title) {
+    return title->saveInit || hasSavedata(title, false, 0, "");
+}
+
 int countTitlesToSave(Title *titles, int count, bool onlySelectedTitles /*= false*/) {
     int titlesToSave = 0;
     for (int i = 0; i < count; i++) {
-        if (titles[i].highID == 0 || titles[i].lowID == 0 || !titles[i].saveInit || (titles[i].is_Inject && titles[i].vWiiHighID == 0)) {
+        if (titles[i].highID == 0 || titles[i].lowID == 0 || !hasSavedataToBackup(&titles[i]) || (titles[i].is_Inject && titles[i].vWiiHighID == 0)) {
             continue;
         }
         if (onlySelectedTitles)
@@ -774,7 +781,7 @@ int backupAllSave(Title *titles, int count, const std::string &batchDatetime, in
             if (onlySelectedTitles)
                 if (!titles[i].currentDataSource.selectedForBackup)
                     continue;
-            if (!titles[i].saveInit || titles[i].is_GameCube || (backup_layout == EMULATOR && titles[i].is_Inject)) { // in emulator layout, injects have saves in the vWii side
+            if (!hasSavedataToBackup(&titles[i]) || titles[i].is_GameCube || (backup_layout == EMULATOR && (titles[i].is_Inject || !titles[i].saveInit))) { // in emulator layout, injects have saves in the vWii side
                 titles[i].currentDataSource.batchBackupState = OK_NO_DATA;                                            // .. so the restore process will be tried, in case we have been called from batchRestore
                 titles[i].currentDataSource.selectedForBackup = false;
                 continue;
@@ -1555,6 +1562,15 @@ bool importFromLoadiine(Title *title, int8_t source_user, int8_t wiiu_user, bool
             return false;
         }
     }
+
+    if (!title->saveInit) {
+        std::string errorMessage{};
+        int errorCode = 0;
+        if (!initializeWiiUTitle(title, errorMessage, errorCode)) {
+            Console::showMessage(ERROR_CONFIRM, "%s\n%s", _("Failed to import savedata from loadiine."), errorMessage.c_str());
+            return false;
+        }
+    }
     return true;
 }
 
@@ -2159,18 +2175,22 @@ bool initializeWiiUTitle(Title *title, std::string &errorMessage, int &errorCode
     const std::string userPath = StringUtils::stringFormat("%s/%08x/%08x/user", path.c_str(), highID, lowID);
     FSError fserror;
 
-    if (FSAMakeQuota(FSUtils::handle, FSUtils::newlibtoFSA(metaSavePath).c_str(), 0x666, 0x80000) != FS_ERROR_OK) {
+    if (FSAMakeQuota(FSUtils::handle, FSUtils::newlibtoFSA(metaSavePath).c_str(), 0x666, 0x80000) != FS_ERROR_OK && FSUtils::checkEntry(metaSavePath.c_str()) != 2) {
         errorMessage.append("\n" + StringUtils::stringFormat(_("Error setting quota for %s"), metaSavePath.c_str()));
         errorCode += 4;
         goto error;
     }
 
+    // a title with a meta.xml is taken as initialized the next time savemii starts, even if the file is incomplete
     if (!FSUtils::copyFile(metaTitlePath + "/meta.xml", metaSavePath + "/meta.xml")) {
+        unlink((metaSavePath + "/meta.xml").c_str());
         errorCode += 8;
         goto error;
     }
 
     if (!FSUtils::copyFile(metaTitlePath + "/iconTex.tga", metaSavePath + "/iconTex.tga")) {
+        unlink((metaSavePath + "/iconTex.tga").c_str());
+        unlink((metaSavePath + "/meta.xml").c_str());
         errorCode += 16;
         goto error;
     }
@@ -2216,6 +2236,7 @@ bool initializeVWiiInjectTitle(Title *title, std::string &errorMessage, int &err
         std::string sourceTitleTmdPath = StringUtils::stringFormat("%s/%08x/%08x/code/rvlt.tmd", wiiUPath.c_str(), wiiUHighID, wiiULowID);
 
         if (!FSUtils::copyFile(sourceTitleTmdPath, titleTmdPath)) {
+            unlink(titleTmdPath.c_str()); // even an incomplete title.tmd would mark the title as initialized
             errorCode += 128;
             goto errorVWii;
         }

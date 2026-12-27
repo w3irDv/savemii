@@ -166,7 +166,7 @@ BatchJobTitleSelectState::BatchJobTitleSelectState(Title *titles, int titlesCoun
         //skipped cases
         if ((strcmp(this->titles[i].shortName, "DONT TOUCH ME") == 0) ||
             (this->titles[i].badMetadata) ||
-            (!this->titles[i].saveInit) ||
+            (jobType == CEMU_DOLPHIN_EXPORT ? !this->titles[i].saveInit : !hasSavedataToBackup(&this->titles[i])) ||
             (isWii && (strcmp(this->titles[i].productCode, "OHBC") == 0)) ||
             (this->titles[i].is_Inject && this->titles[i].vWiiHighID == 0) ||
             (this->titles[i].highID == 0) || (this->titles[i].lowID == 0) ||
