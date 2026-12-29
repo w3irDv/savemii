@@ -87,6 +87,14 @@ BatchJobOptions::BatchJobOptions(Title *titles,
             default:;
         }
 
+        if (jobType == RESTORE) {
+            Metadata metadata(&this->titles[i], 0);
+            if (metadata.read() && metadata.isIncomplete()) {
+                titlesWithIncompleteBackup.push_back(this->titles[i].shortName);
+                continue;
+            }
+        }
+
         DIR *dir = opendir(srcPath.c_str());
         if (dir != nullptr) {
             if (!isWii) {
@@ -106,10 +114,11 @@ BatchJobOptions::BatchJobOptions(Title *titles,
                     }
                     // can be common , profile, or "alien" data
                 hasSavedata:
-                    this->titles[i].currentDataSource.hasSavedata = true;
+                    if (!this->titles[i].currentDataSource.hasSavedata && (jobType == WIPE_PROFILE || FSUtils::hasSavedataFiles(srcPath + "/" + data->d_name)))
+                        this->titles[i].currentDataSource.hasSavedata = true;
                 }
             } else {
-                this->titles[i].currentDataSource.hasSavedata = !FSUtils::folderEmpty(srcPath.c_str());
+                this->titles[i].currentDataSource.hasSavedata = jobType == WIPE_PROFILE ? !FSUtils::folderEmpty(srcPath.c_str()) : FSUtils::hasSavedataFiles(srcPath);
                 // Only for Restores: check if the slot contains a data.bin compressed file belonging to the title
                 if (jobType == RESTORE && this->titles[i].currentDataSource.hasSavedata) {
                     std::string data_bin_path = srcPath + "/data.bin";
@@ -149,6 +158,13 @@ BatchJobOptions::BatchJobOptions(Title *titles,
             totalNumberOfTitlesWithNonExistentProfiles++;
             nonExistentProfileInTitleBackup = false;
         }
+    }
+
+    if (!titlesWithIncompleteBackup.empty()) {
+        std::string warning = _("The backup of these titles has errors or was not finished, so they will not be restored:\n\n");
+        titleListInColumns(warning, titlesWithIncompleteBackup);
+        warning.append(_("\n\nYou can still restore each one from its own menu."));
+        Console::showMessage(WARNING_CONFIRM, "%s", warning.c_str());
     }
 
     if (AccountUtils::vol_acc != nullptr) {

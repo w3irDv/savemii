@@ -48,6 +48,7 @@ private:
     bool nonExistentProfileInTitleBackup = false;
 
     std::vector<std::string> titlesWithNonExistentProfile;
+    std::vector<std::string> titlesWithIncompleteBackup;
     int totalNumberOfTitlesWithNonExistentProfiles = 0;
     std::string titlesWithUndefinedProfilesSummary = "";
 };

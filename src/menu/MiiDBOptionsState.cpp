@@ -299,15 +299,23 @@ ApplicationState::eSubState MiiDBOptionsState::update(Input *input) {
                         return SUBSTATE_RUNNING;
                     }
                     break;
-                case MiiProcess::WIPE_DB:
-                    if (repoHasData)
-                        if (!Console::promptConfirm(ST_WARNING, _("Are you sure?\n\nALL MIIS WILL BE WIPED")) || !Console::promptConfirm(ST_WIPE, _("Hm, are you REALLY sure?\n\nALL MIIS WILL BE WIPED")))
+                case MiiProcess::WIPE_DB: {
+                    const bool isConsoleDB = mii_repo->repo_name == "FFL";
+                    if (repoHasData) {
+                        std::string question = _("Hm, are you REALLY sure?\n\nALL MIIS WILL BE WIPED");
+                        if (isConsoleDB)
+                            question.append("\n\n").append(_("Beware: After a wipe, the console will be bricked if you leave SaveMii without initializing or restoring this database.\n\nBetter use \"Initialize DB\" instead: it also deletes all the Miis, but leaves an empty database."));
+                        if (!Console::promptConfirm(ST_WARNING, _("Are you sure?\n\nALL MIIS WILL BE WIPED")) || !Console::promptConfirm(ST_WIPE, question))
                             return SUBSTATE_RUNNING;
+                    }
                     if (mii_repo->wipe() == 0)
                         Console::showMessage(OK_SHOW, _("Data succesfully wiped!"));
+                    if (isConsoleDB && FSUtils::checkEntry(mii_repo->path_to_repo.c_str()) == 0)
+                        Console::showMessage(ERROR_CONFIRM, _("DO NOT LEAVE SAVEMII OR TURN OFF THE CONSOLE\n\nThe Wii U has no Mii database now. Initialize it, or restore a backup, before leaving.\n\nIf not, the console will be bricked, and it will need a recovery procedure to restore the database."));
                     cursorPos = 0;
                     updateWipeData();
                     break;
+                }
                 case MiiProcess::INITIALIZE_DB:
                     if (repoHasData)
                         if (!Console::promptConfirm(ST_WARNING, _("Are you sure?\n\nALL MIIS WILL BE WIPED")) || !Console::promptConfirm(ST_WIPE, _("Hm, are you REALLY sure?\n\nALL MIIS WILL BE WIPED")))

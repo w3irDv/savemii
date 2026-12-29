@@ -889,12 +889,8 @@ bool MiiUtils::x_restore_account_mii(uint16_t &errorCounter, MiiProcessSharedSta
     std::string source_account_dat = source_path + "/account.dat";
 
     if (!FSUtils::folderEmpty(target_path.c_str())) {
-        int slotb = MiiSaveMng::getEmptySlot(target_mii_repo);
-        if ((slotb >= 0) && Console::promptConfirm(ST_YES_NO, _("Backup current savedata first to next empty slot?")))
-            if (!(target_mii_repo->backup(slotb, _("pre-XRestore backup")) == 0)) {
-                Console::showMessage(ERROR_SHOW, _("Backup Failed - XRestore aborted !!"));
-                return false;
-            }
+        if (!target_mii_repo->backup_before_change(_("pre-XRestore backup"), _("Backup Failed - XRestore aborted !!")))
+            return false;
     }
 
     // STADIO

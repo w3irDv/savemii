@@ -122,7 +122,7 @@ bool Console::promptConfirm(Style st, const std::string &question) {
         int initialYPos = 6 - nLines / 2;
         initialYPos = initialYPos > 0 ? initialYPos : 0;
 
-        Console::consolePrintPos(31 - (maxLineWidth / 24), initialYPos, formatted_message.c_str());
+        Console::consolePrintPos(31 - (maxLineWidth / 24), initialYPos, "%s", formatted_message.c_str());
         Console::consolePrintPos(31 - (DrawUtils::getTextWidth((char *) msg.c_str()) / 24), initialYPos + 2 + nLines, msg.c_str());
     }
 

@@ -755,6 +755,30 @@ bool FSUtils::folderEmptyIgnoreSavemii(const char *fPath) {
     return empty;
 }
 
+/// @brief Looks also in the subfolders. Neither empty folders nor the files that savemii adds to a backup are savedata
+/// @param path
+/// @return true if there is at least one file of savedata
+bool FSUtils::hasSavedataFiles(const std::string &path) {
+    DIR *dir = opendir(path.c_str());
+    if (dir == nullptr)
+        return false;
+
+    bool found = false;
+    struct dirent *data;
+    while (!found && (data = readdir(dir)) != nullptr) {
+        const std::string name = data->d_name;
+        if (name == "." || name == "..")
+            continue;
+        if (data->d_type & DT_DIR)
+            found = hasSavedataFiles(path + "/" + name);
+        else
+            found = name != "savemiiMeta.json" && name != "savemii_saveinfo.xml" && !name.starts_with("savemii_cfg_") && "/" + name != FAT32EscapeFileManager::fat32_rename_file;
+    }
+
+    closedir(dir);
+    return found;
+}
+
 /// @brief Recusrsively set mode and owner using FSA functions. Reuses InProgress::copyErrorsCounter, so it must be zeroed before entering the function.
 /// @param owner
 /// @param group

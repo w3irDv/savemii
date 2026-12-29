@@ -558,6 +558,7 @@ bool MiiStadioSav::init_stadio_file() {
 
 cleanup_after_io_error:
     free(stadio_buffer);
+    stadio_buffer = nullptr;
     if (stadio_owner != 0)
         FSUtils::flushVol(db_filepath);
     return false;

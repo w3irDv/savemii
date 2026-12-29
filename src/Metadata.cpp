@@ -101,6 +101,10 @@ bool Metadata::read() {
     return false;
 }
 
+bool Metadata::isIncomplete() const {
+    return backupHealth != BACKUP_OK || tag == _("BACKUP IN PROGRESS");
+}
+
 std::string Metadata::get() {
     if (read()) {
         std::string metadataMessage{};

@@ -584,7 +584,7 @@ ApplicationState::eSubState TitleOptionsState::update(Input *input) {
                     case 1:
                         source_user = ((source_user == -3) ? -3 : (source_user - 1));
                         if (!this->isWiiUTitle && source_user == -2) {
-                            if (this->title.is_Inject)
+                            if (this->title.is_Inject && canWipeMetadata(&this->title))
                                 source_user = -3;
                             else
                                 source_user = -1;

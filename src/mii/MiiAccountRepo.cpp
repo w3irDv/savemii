@@ -407,12 +407,8 @@ int MiiAccountRepo<WiiUMii, WiiUMiiData>::restore_account(const std::string &src
     InProgress::titleName.assign(this->repo_name);
 
     if (!FSUtils::folderEmpty(dstPath.c_str())) {
-        int slotb = MiiSaveMng::getEmptySlot(this);
-        if ((slotb >= 0) && Console::promptConfirm(ST_YES_NO, _("Backup current savedata first to next empty slot?")))
-            if (!(this->backup(slotb, _("pre-Restore backup")) == 0)) {
-                Console::showMessage(ERROR_SHOW, _("Backup Failed - Restore aborted !!"));
-                return -1;
-            }
+        if (!backup_before_change(_("pre-Restore backup"), _("Backup Failed - Restore aborted !!")))
+            return -1;
     }
 
     if (FSUtils::createFolderUnlocked(dstPath.c_str())) {

@@ -75,6 +75,7 @@ public:
     uint32_t getHighID() { return this->highID; };
     uint32_t getLowID() { return this->lowID; };
     int getBackupHealth() { return this->backupHealth; };
+    bool isIncomplete() const;
     char *getShortName() { return shortName; };
     void setTag(const std::string &tag_) { this->tag = tag_; };
     void setBackupFormat(eBackupFormat backup_format) { backupFormat.assign(backup_format == FILES ? "FILES" : "DATA_BIN"); };

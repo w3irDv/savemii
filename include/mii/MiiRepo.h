@@ -57,6 +57,7 @@ public:
 
     virtual std::string getBackupBasePath() { return backup_base_path; };
     int backup(int slot, const std::string &tag = "");
+    bool backup_before_change(const std::string &tag, const char *failure_message);
     int restore(int slot);
     int wipe();
     int initialize();

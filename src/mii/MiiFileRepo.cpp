@@ -698,6 +698,7 @@ bool MiiFileRepo<MII, MIIDATA>::init_db_file() {
 
 cleanup_after_io_error:
     free(db_buffer);
+    db_buffer = nullptr;
     if (db_owner != 0)
         FSUtils::flushVol(db_filepath);
     return false;

@@ -14,12 +14,21 @@
 #include <utils/EscapeFAT32Utils.h>
 #include <utils/InputUtils.h>
 #include <utils/LanguageUtils.h>
+#include <utils/StringUtils.h>
 #include <utils/statDebug.h>
 
 // defaults to pass to titleTask
 static uint8_t slot = 0;
 static int8_t wiiu_user = -1, source_user = -1;
 static bool common = true;
+
+static bool canChangePermissions(const Title &title, const std::string &question) {
+    if (title.is_WiiUSysTitle) {
+        Console::showMessage(WARNING_CONFIRM, _("%s\n\nThe permissions of a system title cannot be changed: it may stop working."), title.shortName);
+        return false;
+    }
+    return Console::promptConfirm(ST_WARNING, StringUtils::stringFormat("%s\n\n", title.shortName) + question);
+}
 
 void TitleTaskState::render() {
     if (this->state == STATE_DO_SUBSTATE) {
@@ -247,12 +256,12 @@ ApplicationState::eSubState TitleTaskState::update(Input *input) {
             statDebugUtils::statSaves(title);
         }
         if (input->get(ButtonState::HOLD, Button::MINUS) && input->get(ButtonState::HOLD, Button::R)) {
-            Console::showMessage(WARNING_CONFIRM, "Setting 'savemii legacy' savedata permissions");
-            setLegacyOwnerAndModeForTitle(&title);
+            if (canChangePermissions(title, _("Set the permissions of older versions of SaveMii?")))
+                setLegacyOwnerAndModeForTitle(&title);
         }
         if (input->get(ButtonState::HOLD, Button::PLUS) && input->get(ButtonState::HOLD, Button::R)) {
-            Console::showMessage(WARNING_CONFIRM, "Setting WiiU default savedata permissions");
-            setOwnerAndModeForTitle(&title);
+            if (canChangePermissions(title, _("Set the default permissions?")))
+                setOwnerAndModeForTitle(&title);
         }
     } else if (this->state == STATE_DO_SUBSTATE) {
         auto retSubState = this->subState->update(input);

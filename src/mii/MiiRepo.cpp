@@ -139,6 +139,22 @@ int MiiRepo::backup(int slot, const std::string &tag /*= ""*/) {
     return errorCode;
 }
 
+/// @brief Offers a backup to the next empty slot. If there is none, asks whether to go on without it.
+/// @param tag
+/// @param failure_message shown if the backup fails
+/// @return false if the repo must not be changed
+bool MiiRepo::backup_before_change(const std::string &tag, const char *failure_message) {
+    int slotb = MiiSaveMng::getEmptySlot(this);
+    if (slotb < 0)
+        return Console::promptConfirm(ST_WARNING, _("There is no empty slot to back up the current savedata first.\n\nContinue without a backup?"));
+    if (!Console::promptConfirm(ST_YES_NO, _("Backup current savedata first to next empty slot?")))
+        return true;
+    if (this->backup(slotb, tag) == 0)
+        return true;
+    Console::showMessage(ERROR_SHOW, failure_message);
+    return false;
+}
+
 int MiiRepo::restore(int slot) {
 
     StatManager::disable_all_flags();
@@ -158,12 +174,8 @@ int MiiRepo::restore(int slot) {
     std::string dstPath = this->path_to_repo;
 
     if (repo_has_data()) {
-        int slotb = MiiSaveMng::getEmptySlot(this);
-        if ((slotb >= 0) && Console::promptConfirm(ST_YES_NO, _("Backup current savedata first to next empty slot?")))
-            if (!(this->backup(slotb, _("pre-Restore backup")) == 0)) {
-                Console::showMessage(ERROR_SHOW, _("Backup Failed - Restore aborted !!"));
-                return -1;
-            }
+        if (!backup_before_change(_("pre-Restore backup"), _("Backup Failed - Restore aborted !!")))
+            return -1;
     }
 
     switch (this->db_kind) {
@@ -244,12 +256,8 @@ int MiiRepo::wipe() {
     std::string path = this->path_to_repo;
 
     if (repo_has_data()) {
-        int slotb = MiiSaveMng::getEmptySlot(this);
-        if ((slotb >= 0) && Console::promptConfirm(ST_YES_NO, _("Backup current savedata first to next empty slot?")))
-            if (!(this->backup(slotb, _("pre-Wipe backup")) == 0)) {
-                Console::showMessage(ERROR_SHOW, _("Backup Failed - Wipe aborted !!"));
-                return -1;
-            }
+        if (!backup_before_change(_("pre-Wipe backup"), _("Backup Failed - Wipe aborted !!")))
+            return -1;
     }
 
     if (savemng::firstSDWrite)
@@ -313,12 +321,8 @@ int MiiRepo::initialize() {
     std::string path = this->path_to_repo;
 
     if (repo_has_data()) {
-        int slotb = MiiSaveMng::getEmptySlot(this);
-        if ((slotb >= 0) && Console::promptConfirm(ST_YES_NO, _("Backup current savedata first to next empty slot?")))
-            if (!(this->backup(slotb, _("pre-Initialize backup")) == 0)) {
-                Console::showMessage(ERROR_SHOW, _("Backup Failed - Initialize aborted !!"));
-                return -1;
-            }
+        if (!backup_before_change(_("pre-Initialize backup"), _("Backup Failed - Initialize aborted !!")))
+            return -1;
     }
 
     if (savemng::firstSDWrite)

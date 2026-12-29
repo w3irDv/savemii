@@ -167,23 +167,40 @@ bool getLoadiineGameSaveDir(char *out, const char *productCode, const char *titl
     std::string escapedTitleName{};
     const std::string titleNameStr{titleName};
     Escape::convertToFAT32ASCIICompliant(titleNameStr, escapedTitleName);
-    const char *escaped_title_name = escapedTitleName.c_str();
+    const std::string code{productCode};
+    const std::string titleID = StringUtils::stringFormat("[%08x%08x]", highID, lowID);
 
+    // the name of a title can be part of the name of another one
+    enum { NOT_FOUND, HAS_THE_NAME, SAME_NAME, HAS_THE_ID } best = NOT_FOUND;
+    std::string bestFolder{};
     struct dirent *data;
     while ((data = readdir(dir)) != nullptr) {
-        if (((data->d_type & DT_DIR) != 0) && ((strstr(data->d_name, productCode) != nullptr) ||
-                                               (strstr(data->d_name, StringUtils::stringFormat("[%08x%08x]", highID, lowID).c_str()) != nullptr) ||
-                                               (strstr(data->d_name, escaped_title_name) != nullptr))) {
-            snprintf(out, PATH_SIZE, "%s/%s", loadiineSavePath, data->d_name);
-            closedir(dir);
-            return true;
+        if ((data->d_type & DT_DIR) == 0)
+            continue;
+        const std::string folder{data->d_name};
+        auto has = [&folder](const std::string &text) { return folder.find(text) != std::string::npos; };
+        auto match = NOT_FOUND;
+        if (has(titleID) || (!code.empty() && has("[" + code)))
+            match = HAS_THE_ID;
+        else if (folder == escapedTitleName)
+            match = SAME_NAME;
+        else if ((!code.empty() && has(code)) || (!escapedTitleName.empty() && has(escapedTitleName)))
+            match = HAS_THE_NAME;
+        if (match > best) {
+            best = match;
+            bestFolder = folder;
         }
+    }
+    closedir(dir);
+
+    if (best != NOT_FOUND) {
+        snprintf(out, PATH_SIZE, "%s/%s", loadiineSavePath, bestFolder.c_str());
+        return true;
     }
 
     Console::showMessage(ERROR_SHOW, _("Loadiine game folder not found."));
-    closedir(dir);
 
-    snprintf(out, PATH_SIZE, "%s/%s [%s]", loadiineSavePath, escaped_title_name, productCode);
+    snprintf(out, PATH_SIZE, "%s/%s [%s]", loadiineSavePath, escapedTitleName.c_str(), productCode);
 
     return false;
 }
@@ -1013,13 +1030,21 @@ int backupSavedata(Title *title, uint8_t slot, int8_t source_user, bool common, 
         writeMetadata(title, slot, isUSB, _("BACKUP IN PROGRESS"), errorCode, backup_format);
 
     if (backup_format == DATA_BIN) {
-        dstPath = dstPath + "/data.bin";
+        const std::string dataBin = dstPath + "/data.bin";
+        const bool keepOldDataBin = slot_type == PRIVATE_SLOT;
+        const std::string newDataBin = keepOldDataBin ? dataBin + ".tmp" : dataBin;
         uint64_t title_id = ((uint64_t) highID << 32) | lowID;
         char *error_message = nullptr;
-        if (DataBin::pack(srcPath.c_str(), dstPath.c_str(), title_id, NULL, error_message) != DBIN_OK) {
+        if (DataBin::pack(srcPath.c_str(), newDataBin.c_str(), title_id, NULL, error_message) != DBIN_OK) {
             errorMessage.assign(error_message);
             errorCode = 1024;
-            unlink(dstPath.c_str());
+            unlink(newDataBin.c_str());
+        } else if (keepOldDataBin) {
+            unlink(dataBin.c_str());
+            if (rename(newDataBin.c_str(), dataBin.c_str()) != 0) {
+                errorMessage = StringUtils::stringFormat(_("Error renaming file \n%s\n\n%s"), newDataBin.c_str(), strerror(errno));
+                errorCode = 1024;
+            }
         }
         goto update_metadata_and_return;
     }
@@ -1419,6 +1444,26 @@ flush_volume:
 }
 
 
+/// @brief The folder of a vWii title also has its program, if it is installed as a channel
+/// @param title
+/// @return true if the folder of the title has nothing but savedata and metadata
+bool canWipeMetadata(const Title *title) {
+    if (!title->is_Wii && !title->noFwImg)
+        return true;
+    const std::string contentPath = StringUtils::stringFormat("storage_slcc01:/title/%08x/%08x/content", title->noFwImg ? title->vWiiHighID : title->highID, title->noFwImg ? title->vWiiLowID : title->lowID);
+    DIR *dir = opendir(contentPath.c_str());
+    if (dir == nullptr)
+        return FSUtils::checkEntry(contentPath.c_str()) == 0;
+    bool onlyMetadata = true;
+    struct dirent *data;
+    while (onlyMetadata && (data = readdir(dir)) != nullptr) {
+        const std::string name = data->d_name;
+        onlyMetadata = name == "." || name == ".." || name == "title.tmd";
+    }
+    closedir(dir);
+    return onlyMetadata;
+}
+
 int wipeSavedata(Title *title, int8_t source_user, bool common, bool interactive /*= true*/, eAccountSource accountSource /*= USE_WIIU_PROFILES*/) {
     // we assume that the caller has verified that source data (common / user / all ) already exists
     int errorCode = 0;
@@ -1552,8 +1597,6 @@ flush:
 }
 
 bool importFromLoadiine(Title *title, int8_t source_user, int8_t wiiu_user, bool common, int version, bool loadiine_mode) {
-    if (!Console::promptConfirm(ST_WARNING, _("Are you sure?")))
-        return false;
     uint32_t highID = title->highID;
     uint32_t lowID = title->lowID;
     bool isUSB = title->isTitleOnUSB;
@@ -1563,6 +1606,8 @@ bool importFromLoadiine(Title *title, int8_t source_user, int8_t wiiu_user, bool
         return false;
     if (version != 0)
         snprintf(srcPath + strlen(srcPath), PATH_SIZE - strlen(srcPath), "/v%i", version);
+    if (!Console::promptConfirm(ST_WARNING, std::string(_("Are you sure?")) + "\n\n" + srcPath))
+        return false;
 
     snprintf(dstPath, PATH_SIZE, "%s/usr/save/%08x/%08x/user", isUSB ? FSUtils::getUSB().c_str() : "storage_mlc01:", highID, lowID);
 
@@ -1629,8 +1674,6 @@ bool importFromLoadiine(Title *title, int8_t source_user, int8_t wiiu_user, bool
 }
 
 bool exportToLoadiine(Title *title, int8_t source_user, int8_t wiiu_user, bool common, int version, bool loadiine_mode, eAccountSource accountSource /*=USE_SD_OR_STORAGE_PROFILES*/) {
-    if (!Console::promptConfirm(ST_WARNING, _("Are you sure?")))
-        return false;
     InProgress::titleName.assign(title->shortName);
     InProgress::jobType = exportLoadiine;
     uint32_t highID = title->highID;
@@ -1642,6 +1685,8 @@ bool exportToLoadiine(Title *title, int8_t source_user, int8_t wiiu_user, bool c
         return false;
     if (version != 0)
         snprintf(dstPath + strlen(dstPath), PATH_SIZE - strlen(dstPath), "/v%u", version);
+    if (!Console::promptConfirm(ST_WARNING, std::string(_("Are you sure?")) + "\n\n" + dstPath))
+        return false;
 
     if (savemng::firstSDWrite)
         sdWriteDisclaimer();

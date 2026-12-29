@@ -87,17 +87,18 @@ bool testForceSaveInitFalse = true
         }
 
         if (!isWii) {
+            auto hasData = [this](const std::string &path) { return this->jobType == WIPE_PROFILE ? !FSUtils::folderEmpty(path.c_str()) : FSUtils::hasSavedataFiles(path); };
 
             if (source_user > -1) {
                 std::string usersavePath = srcPath + "/" + AccountUtils::getVolAcc()[source_user].persistentID;
 
-                if (!FSUtils::folderEmpty(usersavePath.c_str()))
+                if (hasData(usersavePath))
                     this->titles[i].currentDataSource.hasProfileSavedata = true;
             }
 
             if (source_user != -1) {
                 std::string commonSavePath = srcPath + "/common";
-                if (!FSUtils::folderEmpty(commonSavePath.c_str()))
+                if (hasData(commonSavePath))
                     this->titles[i].currentDataSource.hasCommonSavedata = true;
             }
 
