@@ -151,10 +151,16 @@ void BackupSetList::add(const std::string &entryPath, const std::string &serialI
         this->sort(false);
 }
 
+/// @brief The backup set in use stays, if it is still there
 void BackupSetList::initBackupSetList() {
+    auto newList = std::make_unique<BackupSetList>(SAVEMII);
     if (BackupSetList::currentBackupSetList != nullptr)
-        BackupSetList::currentBackupSetList.reset();
-    BackupSetList::currentBackupSetList = std::make_unique<BackupSetList>(SAVEMII);
+        for (const auto &backupSet : newList->backupSets)
+            if (backupSet.entryPath == BackupSetList::currentBackupSetList->backupSetEntry) {
+                newList->backupSetEntry = BackupSetList::currentBackupSetList->backupSetEntry;
+                newList->backupSetSubPath = BackupSetList::currentBackupSetList->backupSetSubPath;
+            }
+    BackupSetList::currentBackupSetList = std::move(newList);
 }
 
 void BackupSetList::initExportSetList() {

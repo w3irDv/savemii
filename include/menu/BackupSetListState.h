@@ -21,7 +21,8 @@ public:
     enum eSubstateCalled {
         NONE,
         STATE_BACKUPSET_FILTER,
-        STATE_KEYBOARD
+        STATE_KEYBOARD,
+        STATE_BATCH_RESTORE
     };
 
     void render() override;
@@ -41,6 +42,10 @@ private:
 
     std::string tag;
     std::string newTag;
+
+    // The one in use before a batch restore, which only uses its own for that task
+    std::string previousBackupSetEntry;
+    std::string previousBackupSetSubPath;
 
     Title *titles;
     int titlesCount;

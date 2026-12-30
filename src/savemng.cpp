@@ -56,7 +56,7 @@ std::string getSlotFormatType(Title *title, uint8_t slot) {
     uint32_t highID = title->highID;
     uint32_t lowID = title->lowID;
 
-    if (((highID & 0xFFFFFFF0) == 0x00010000) && (slot == 255))
+    if (isSGMGXSlot(title, slot))
         return "L"; // LegacyBackup
     else {
         std::string idBasedPath = StringUtils::stringFormat("%s%s%08x%08x", backupPath, BackupSetList::currentBackupSetList->getBackupSetSubPath().c_str(), highID, lowID);
@@ -67,11 +67,14 @@ std::string getSlotFormatType(Title *title, uint8_t slot) {
     }
 }
 
+/// @brief Slot 255 of a vWii title is the backup of SaveGame Manager GX, which is not in any backup set
+bool isSGMGXSlot(Title *title, uint8_t slot) {
+    return (title->highID & 0xFFFFFFF0) == 0x00010000 && slot == 255 && BackupSetList::currentBackupSetList->isRootBackupSet();
+}
+
 std::string getDynamicBackupPath(Title *title, uint8_t slot) {
 
-    uint32_t highID = title->highID;
-
-    if (((highID & 0xFFFFFFF0) == 0x00010000) && (slot == 255))
+    if (isSGMGXSlot(title, slot))
         return getDynamicBackupBasePathSGMGX(title);
     else {
         std::string game_backup_base_path = getDynamicBackupBasePath(title);
@@ -363,7 +366,7 @@ bool hasCommonSave(Title *title, bool inSD, bool iine, uint8_t slot, int version
     return false;
 }
 
-/// @brief check it there is content under the savedata root. If checking backups, it assumes that vWii titles in slot 255 follow SGMGX convention. Injects use their own slot 255
+/// @brief check it there is content under the savedata root. If checking backups, it assumes that vWii titles in slot 255 follow SGMGX convention, if no backup set is in use. Injects use their own slot 255
 /// @param title
 /// @param inSD
 /// @param slot
@@ -381,7 +384,7 @@ bool hasSavedata(Title *title, bool inSD, uint8_t slot, const char *game_backup_
         const std::string path = (isWii ? "storage_slcc01:/title" : (isUSB ? (FSUtils::getUSB() + "/usr/save").c_str() : "storage_mlc01:/usr/save"));
         srcPath = StringUtils::stringFormat("%s/%08x/%08x/%s", path.c_str(), highID, lowID, isWii ? "data" : "user");
     } else {
-        if (((title->highID & 0xFFFFFFF0) == 0x00010000) && slot == 255)
+        if (isSGMGXSlot(title, slot))
             srcPath = getDynamicBackupBasePathSGMGX(title);
         else
             srcPath = StringUtils::stringFormat("%s/%u", game_backup_base_path, slot);
@@ -1882,6 +1885,24 @@ bool isTitleUsingTitleNameBasedPath(Title *title) {
         return false;
 }
 
+/// @brief Whether the title-name based folder has free slots for all the ones of the id based one
+static bool slotsFitInTitleNameBasedPath(Title *title, const std::string &idBasedPath) {
+    DIR *dir = opendir(idBasedPath.c_str());
+    if (dir == nullptr)
+        return true; // mergeTitleFolders shows the error
+    int slotsToMove = 0;
+    while (struct dirent *data = readdir(dir)) {
+        uint32_t slot = 0;
+        if (str2uint(slot, data->d_name, 10) == SUCCESS && slot <= 255)
+            slotsToMove++;
+    }
+    closedir(dir);
+    for (int slot = 0; slot < 256 && slotsToMove > 0; slot++)
+        if (isSlotEmptyInTitleNameBasedPath(title, slot))
+            slotsToMove--;
+    return slotsToMove == 0;
+}
+
 bool renameTitleFolder(Title *title) {
 
     if (savemng::firstSDWrite)
@@ -1891,6 +1912,10 @@ bool renameTitleFolder(Title *title) {
     std::string titleNameBasedPath = StringUtils::stringFormat("%s%s%s", backupPath, BackupSetList::currentBackupSetList->getBackupSetSubPath().c_str(), title->titleNameBasedDirName);
 
     if (FSUtils::checkEntry(titleNameBasedPath.c_str()) == 2) {
+        if (!slotsFitInTitleNameBasedPath(title, idBasedPath)) {
+            Console::showMessage(ERROR_CONFIRM, _("The backups of folder '%08x%08x' do not fit in the free slots of\n'%s'\n\nNothing has been moved. Please delete some slots and try again.\n\nBackup/restore operations will still use old '%08x%08x' folder"), title->highID, title->lowID, title->titleNameBasedDirName, title->highID, title->lowID);
+            return false;
+        }
         if (!mergeTitleFolders(title)) {
             Console::showMessage(ERROR_CONFIRM, _("Unable to merge folder '%08x%08x' with existent folder\n'%s'\n\nSome backups may have been moved to this last folder. Please fix errors and try again, or manually move contents from one folder to the other.\n\nBackup/restore operations will still use old '%08x%08x' folder"), title->highID, title->lowID, title->titleNameBasedDirName, title->highID, title->lowID);
             return false;

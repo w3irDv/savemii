@@ -157,9 +157,12 @@ ApplicationState::eSubState BackupSetListState::update(Input *input) {
                     return SUBSTATE_RETURN;
                     break;
                 case RESTORE:
+                    previousBackupSetEntry = working_backupset_list->backupSetEntry;
+                    previousBackupSetSubPath = working_backupset_list->backupSetSubPath;
                     working_backupset_list->setBackupSetEntry(cursorPos + scroll);
                     working_backupset_list->setBackupSetSubPath();
                     this->state = STATE_DO_SUBSTATE;
+                    this->substateCalled = STATE_BATCH_RESTORE;
                     this->subState = std::make_unique<BatchJobOptions>(titles, titlesCount, titleType, RESTORE);
                     break;
                 case CEMU_DOLPHIN_EXPORT:
@@ -262,6 +265,8 @@ ApplicationState::eSubState BackupSetListState::update(Input *input) {
         if (input->get(ButtonState::TRIGGER, Button::PLUS)) {
             int entry = cursorPos + scroll;
             if (entry > 0) {
+                tag = working_backupset_list->getTagAt(entry);
+                newTag = tag;
                 this->state = STATE_DO_SUBSTATE;
                 this->substateCalled = STATE_KEYBOARD;
                 this->subState = std::make_unique<KeyboardState>(newTag);
@@ -295,6 +300,10 @@ ApplicationState::eSubState BackupSetListState::update(Input *input) {
                         newTag = tag;
                     delete metadataObj;
                 }
+            }
+            if (this->substateCalled == STATE_BATCH_RESTORE) {
+                working_backupset_list->backupSetEntry = previousBackupSetEntry;
+                working_backupset_list->backupSetSubPath = previousBackupSetSubPath;
             }
             if (working_backupset_list->getIsInitializationRequired()) {
                 BackupSetList::reInitXSetList(jobType);

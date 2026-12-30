@@ -142,7 +142,7 @@ void TitleOptionsState::render() {
         } else if ((task == BACKUP) || (task == RESTORE)) {
             Console::consolePrintPos(M_OFF, 4, _("Select %s [%s]%s:"), _("slot"), slotFormat.c_str(), emptySlot ? "" : (data_bin_found ? "[data.bin]" : "[F]"));
             DrawUtils::setFontColorByCursor(COLOR_TEXT, COLOR_TEXT_AT_CURSOR, cursorPos, 0);
-            if (((this->title.highID & 0xFFFFFFF0) == 0x00010000) && (slot == 255))
+            if (isSGMGXSlot(&this->title, slot))
                 Console::consolePrintPos(M_OFF, 5, "   < SaveGame Manager GX > (%s)",
                                          emptySlot ? _("Empty")
                                                    : _("Used"));

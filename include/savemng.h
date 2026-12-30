@@ -86,6 +86,7 @@ void showBatchStatusCounters(int titlesOK, int titlesAborted, int titlesWarning,
 std::string getDynamicBackupPath(Title *title, uint8_t slot);
 std::string getDynamicBackupBasePath(Title *title);
 std::string getDynamicBackupBasePathSGMGX(Title *title);
+bool isSGMGXSlot(Title *title, uint8_t slot);
 std::string getBatchBackupPath(Title *title, uint8_t slot, const std::string &datetime);
 std::string getBatchBackupPathRoot(const std::string &datetime);
 std::string getBatchBackupPathRoot(const std::string &backupSet_path_prefix, const std::string &datetime);
