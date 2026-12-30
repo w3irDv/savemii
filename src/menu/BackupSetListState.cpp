@@ -252,6 +252,10 @@ ApplicationState::eSubState BackupSetListState::update(Input *input) {
                 if (wipeBackupSet(working_backupset_list->at(entry), false, working_backupset_list->backup_layout)) {
                     BackupSetList::reInitXSetList(jobType);
                     cursorPos--;
+                } else {
+                    working_backupset_list->reloadMetadataAt(entry);
+                    tag = working_backupset_list->getTagAt(entry);
+                    newTag = tag;
                 }
             }
         }

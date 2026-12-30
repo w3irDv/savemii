@@ -978,7 +978,7 @@ void BatchJobTitleSelectState::executeBatchBackup(eBackupLayout backup_layout /*
 
     std::string tag;
     if (titles_ok_counter > 0 && titles_failed_counter == 0) {
-        tag = StringUtils::stringFormat(_("PARTIAL - %d %s title%s OK"),
+        tag = StringUtils::stringFormat(InProgress::abortTask ? _("STOPPED - %d %s title%s OK") : _("PARTIAL - %d %s title%s OK"),
                                         titles_ok_counter,
                                         (titleType == VWII ? "vWii" : (titleType == WIIU ? "Wii U" : "WiiU Sys")),
                                         (titles_ok_counter == 1) ? "" : "s");
@@ -994,7 +994,7 @@ void BatchJobTitleSelectState::executeBatchBackup(eBackupLayout backup_layout /*
     if (backup_layout == EMULATOR)
         tag = (titleType == VWII ? "Dolphin - " : "CEMU - ") + tag;
 
-    writeBackupAllMetadata(backupSet_path_prefix, batchDatetime, tag.c_str(), titles_failed_counter == 0 ? BACKUPSET_OK : BACKUPSET_CONTAIN_ERRORS);
+    writeBackupAllMetadata(backupSet_path_prefix, batchDatetime, tag.c_str(), titles_failed_counter == 0 && !InProgress::abortTask ? BACKUPSET_OK : BACKUPSET_CONTAIN_ERRORS);
 
 
     showBatchStatusCounters(titlesOK, titlesAborted, titlesWarning, titlesKO, titlesSkipped, titlesNotInitialized, failedTitles);

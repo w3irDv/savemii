@@ -163,7 +163,7 @@ void BatchBackupState::backup_all_saves() {
                                             wii_backup_ok_counter, wii_backup_failed_counter,
                                             wiiU_sys_backup_ok_counter, wiiU_sys_backup_failed_counter);
         else
-            tag = StringUtils::stringFormat(_("PARTIAL - WU:%d,vW:%d,S:%d OK"),
+            tag = StringUtils::stringFormat(_("STOPPED - WU:%d,vW:%d,S:%d OK"),
                                             wiiU_backup_ok_counter, wii_backup_ok_counter, wiiU_sys_backup_ok_counter);
         writeBackupAllMetadata(batchDatetime, tag.c_str(),BACKUPSET_CONTAIN_ERRORS);
     }

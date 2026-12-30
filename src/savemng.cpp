@@ -10,6 +10,7 @@
 #include <memory>
 #include <nn/act/client_cpp.h>
 #include <savemng.h>
+#include <set>
 #include <sys/stat.h>
 #include <unistd.h>
 #include <utils/AccountUtils.h>
@@ -810,6 +811,7 @@ int backupAllSave(Title *titles, int count, const std::string &batchDatetime, in
     InProgress::jobType = BACKUP;
 
     bool stat_manager_flag = (backup_layout == SAVEMII ? ENABLE_STAT_MANAGER : DISABLE_STAT_MANAGER);
+    std::set<std::string> exportedPaths;
 
     for (int sourceStorage = 0; sourceStorage < 2; sourceStorage++) {
         for (int i = 0; i < count; i++) {
@@ -846,7 +848,7 @@ int backupAllSave(Title *titles, int count, const std::string &batchDatetime, in
                     // we copy all content under the title's save folder
                     srcPath = StringUtils::stringFormat("%s/%08x/%08x", path.c_str(), highID, lowID);
                     dstPath = StringUtils::stringFormat("%s/%s/%s/%08x/%08x", backupPath, BackupSetList::get_backupSet_path_prefix(backup_layout).c_str(), batchDatetime.c_str(), highID, lowID);
-                    if (FSUtils::checkEntry(dstPath.c_str()) == 2) // for emulator, only the active savedata (<- USB, that goes first) is copied
+                    if (!exportedPaths.insert(dstPath).second) // for emulator, only the active savedata (<- USB, that goes first) is copied, also if it fails
                         continue;
                     break;
                 default:
@@ -1778,12 +1780,14 @@ bool wipeBackupSet(const std::string &backupSetEntry, bool force, eBackupLayout 
     path = StringUtils::stringFormat("%s/%s/%s", backupPath, BackupSetList::get_backupSet_path_prefix(backup_layout).c_str(), backupSetEntry.c_str());
 
     if (FSUtils::checkEntry(path.c_str()) == 2) {
-        if (FSUtils::removeDir(path)) {
-            if (unlink(path.c_str()) == -1) {
-                Console::showMessage(ERROR_SHOW, _("Failed to delete backupSet %s."), backupSetEntry.c_str());
-                return false;
-            }
-        } else {
+        // Marked before anything is deleted, and its metadata is the last file deleted: a set that is only partly deleted must not look like a good one
+        Metadata metadata(path);
+        metadata.read();
+        metadata.setTag(_("ERROR WIPING BACKUPSET"));
+        metadata.setBackupHealth(BACKUPSET_WIPE_ERROR);
+        metadata.write(false);
+        if (!emptySlot(path) || !FSUtils::removeDir(path) || unlink(path.c_str()) == -1) {
+            metadata.write(false);
             Console::showMessage(ERROR_SHOW, _("Failed to delete backupSet %s."), backupSetEntry.c_str());
             return false;
         }

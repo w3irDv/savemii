@@ -282,6 +282,21 @@ void BackupSetList::setTagBS(const std::string &entryPath, const std::string &ta
             backupSet.bsItemMetadata.tag = tag_;
 }
 
+/// @brief A wipe that could not end changes the metadata of the backup set
+void BackupSetList::reloadMetadataAt(int i) {
+    BackupSetItemView &view = backupSetsView.at(i);
+    Metadata metadata(getBatchBackupPathRoot(backupSet_path_prefix, view.entryPath));
+    if (!metadata.read())
+        return;
+    view.tag = metadata.getTag();
+    view.backupset_health = metadata.getBackupHealth();
+    for (auto &backupSet : backupSets)
+        if (backupSet.entryPath == view.entryPath) {
+            backupSet.bsItemMetadata.tag = view.tag;
+            backupSet.bsItemMetadata.backupset_health = view.backupset_health;
+        }
+}
+
 template<typename T>
 void BSMetadataValues::Right(T &metadataAttr) {
     metadataAttr.iterator++;

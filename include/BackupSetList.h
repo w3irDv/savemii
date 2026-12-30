@@ -100,6 +100,7 @@ public:
     int get_backupset_health_at(int i);
     void setTagBSVAt(int i, const std::string &tag);
     void setTagBS(const std::string &entryPath, const std::string &tag);
+    void reloadMetadataAt(int i);
     void add(const std::string &entryPath, const std::string &serialId, const std::string &tag, const int backupset_health);
 
     int getSizeView() { return this->entriesView; };

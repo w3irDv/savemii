@@ -282,7 +282,11 @@ int MiiRepo::wipe() {
             if (unlink(path.c_str()) == 0) {
                 if (this->stadio_sav != nullptr) {
                     std::string path_to_stadio = this->stadio_sav->path_to_stadio;
-                    unlink(path_to_stadio.c_str());
+                    if (FSUtils::checkEntry(path_to_stadio.c_str()) != 0 && unlink(path_to_stadio.c_str()) != 0) {
+                        errorMessage.append("\n" + (std::string) _("Error deleting file."));
+                        Console::showMessage(ERROR_CONFIRM, _("%s \n Failed to delete file:\n%s\n%s"), this->repo_name.c_str(), path_to_stadio.c_str(), strerror(errno));
+                        errorCode += 4;
+                    }
                 }
             } else {
                 errorMessage.append("\n" + (std::string) _("Error deleting file."));

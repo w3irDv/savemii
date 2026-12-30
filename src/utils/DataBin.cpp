@@ -71,11 +71,12 @@ error_state DataBin::get_keys_from_otp(const char *otp_bin_file, char *&error_me
     return DBIN_OK;
 }
 
-error_state get_value(char *key_val, u8 *byte, size_t number_of_bytes) {
+/// @param key_name for the messages: the line has the value of the key, that must not be shown
+error_state get_value(char *key_val, const char *key_name, u8 *byte, size_t number_of_bytes) {
 
     char *eq_value = strchr(key_val, '=');
     if (eq_value == nullptr) {
-        fatal(_("Error: missing '=' in key line:\n%s"), key_val);
+        fatal(_("Error: missing '=' in key line:\n%s"), key_name);
         return DBIN_ERR;
     }
     int i = 1;
@@ -85,7 +86,7 @@ error_state get_value(char *key_val, u8 *byte, size_t number_of_bytes) {
 
     const char *value = &eq_value[i];
     if (strlen(value) != number_of_bytes * 2) {
-        fatal(_("Error: wrong  key length: expected %d - found %d\n%s"), (int) number_of_bytes * 2, (int) strlen(value), key_val);
+        fatal(_("Error: wrong  key length: expected %d - found %d\n%s"), (int) number_of_bytes * 2, (int) strlen(value), key_name);
         return DBIN_ERR;
     }
     char cbyte[3];
@@ -134,19 +135,19 @@ error_state DataBin::get_shared_keys(const char *keys_file, char *&error_message
     while (fgets(line, sizeof(line), fp)) {
         line[strcspn(line, "\r\n")] = '\0';
         if (strncmp("sd_key", line, 6) == 0) {
-            ret = get_value(line, sd_key, 16);
+            ret = get_value(line, "sd_key", sd_key, 16);
             if (ret != DBIN_OK)
                 goto close_and_return;
             read_sd_key = true;
         }
         if (strncmp("sd_iv", line, 5) == 0) {
-            ret = get_value(line, sd_iv, 16);
+            ret = get_value(line, "sd_iv", sd_iv, 16);
             if (ret != DBIN_OK)
                 goto close_and_return;
             read_sd_iv = true;
         }
         if (strncmp("md5_blanker", line, 11) == 0) {
-            ret = get_value(line, md5_blanker, 16);
+            ret = get_value(line, "md5_blanker", md5_blanker, 16);
             if (ret != DBIN_OK)
                 goto close_and_return;
             read_md5_blanker = true;
@@ -196,7 +197,7 @@ error_state DataBin::get_mac(const char *keys_file, char *&error_message) {
     while (fgets(line, sizeof(line), fp)) {
         line[strcspn(line, "\r\n")] = '\0';
         if (strncmp("mac_address", line, 11) == 0) {
-            ret = get_value(line, ng_mac, 6);
+            ret = get_value(line, "mac_address", ng_mac, 6);
             if (ret != DBIN_OK) {
                 fclose(fp);
                 return ret;
@@ -247,7 +248,7 @@ error_state DataBin::get_private_keys(const char *keys_file, char *&error_messag
     while (fgets(line, sizeof(line), fp)) {
         line[strcspn(line, "\r\n")] = '\0';
         if (strncmp("console_id", line, 10) == 0) {
-            ret = get_value(line, tmp_ng_id, 4);
+            ret = get_value(line, "console_id", tmp_ng_id, 4);
             if (ret != DBIN_OK)
                 goto close_and_return;
             memcpy(&ng_id, tmp_ng_id, 4);
@@ -257,7 +258,7 @@ error_state DataBin::get_private_keys(const char *keys_file, char *&error_messag
             read_ng_id = true;
         }
         if (strncmp("ng_key_id", line, 9) == 0) {
-            ret = get_value(line, tmp_ng_key_id, 4);
+            ret = get_value(line, "ng_key_id", tmp_ng_key_id, 4);
             if (ret != DBIN_OK)
                 goto close_and_return;
             memcpy(&ng_key_id, tmp_ng_key_id, 4);
@@ -267,13 +268,13 @@ error_state DataBin::get_private_keys(const char *keys_file, char *&error_messag
             read_ng_key_id = true;
         }
         if (strncmp("ecc_private_key", line, 15) == 0) {
-            ret = get_value(line, ng_priv, 30);
+            ret = get_value(line, "ecc_private_key", ng_priv, 30);
             if (ret != DBIN_OK)
                 goto close_and_return;
             read_ng_priv = true;
         }
         if (strncmp("ng_signature", line, 12) == 0) {
-            ret = get_value(line, ng_sig, 60);
+            ret = get_value(line, "ng_signature", ng_sig, 60);
             if (ret != DBIN_OK)
                 goto close_and_return;
             read_ng_sig = true;
