@@ -66,6 +66,7 @@ void writeMetadata(Title *title, uint8_t slot, const std::string &source, const 
 void writeMetadata(uint32_t highID, uint32_t lowID, const std::string title_name, const std::string path, const std::string &source, const std::string serialId, const std::string &batchDatetime, const std::string &tag, int backup_health, eBackupFormat backup_format);
 void writeBackupAllMetadata(const std::string &Date, const std::string &tag, int backup_health);
 void writeBackupAllMetadata(const std::string &backupSet_path_prefix, const std::string &Date, const std::string &tag, int backup_health);
+void markBackupSetInProgress(const std::string &backupSet_path_prefix, const std::string &batchDatetime);
 int backupAllSave(Title *titles, int count, const std::string &batchDatetime, int &titlesOK, bool onlySelectedTitles, eBackupLayout backup_layout = SAVEMII) __attribute__((hot));
 int countTitlesToSave(Title *titles, int count, bool onlySelectedTitles = false) __attribute__((hot));
 int backupSavedata(Title *title, uint8_t slot, int8_t source_user, bool common, eBackupFormat backup_format, eSlotType slot_type, eAccountSource accountSource = USE_WIIU_PROFILES, const std::string &tag = "") __attribute__((hot));

@@ -49,6 +49,7 @@ int MiiRepo::backup(int slot, const std::string &tag /*= ""*/) {
     std::string errorMessage{};
     int errorCode = 0;
     InProgress::copyErrorsCounter = 0;
+    InProgress::promptedErrorsCounter = 0;
     InProgress::abortCopy = false;
     InProgress::abortTask = false;
     InProgress::immediateAbort = true;
@@ -162,6 +163,7 @@ int MiiRepo::restore(int slot) {
     std::string errorMessage{};
     int errorCode = 0;
     InProgress::copyErrorsCounter = 0;
+    InProgress::promptedErrorsCounter = 0;
     InProgress::abortCopy = false;
     InProgress::abortTask = false;
     if (this->db_kind == FOLDER)
@@ -245,6 +247,7 @@ int MiiRepo::wipe() {
     std::string errorMessage{};
     int errorCode = 0;
     InProgress::copyErrorsCounter = 0;
+    InProgress::promptedErrorsCounter = 0;
     InProgress::abortCopy = false;
     InProgress::abortTask = false;
     if (this->db_kind == FOLDER)
@@ -309,6 +312,7 @@ int MiiRepo::initialize() {
     std::string errorMessage{};
     int errorCode = 0;
     InProgress::copyErrorsCounter = 0;
+    InProgress::promptedErrorsCounter = 0;
     InProgress::abortCopy = false;
     InProgress::abortTask = false;
     if (this->db_kind == FOLDER)

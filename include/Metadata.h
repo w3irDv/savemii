@@ -63,7 +63,7 @@ public:
                                                 serialId(AmbientConfig::thisConsoleSerialId), repo_name(mii_repo->repo_name) {};
 
     bool read();
-    bool write();
+    bool write(bool show_errors = true);
     std::string simpleFormat();
     std::string get();
     bool set(const std::string &date, bool isUSB);

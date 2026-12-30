@@ -1,6 +1,8 @@
 #include <Metadata.h>
+#include <cerrno>
 #include <cstdlib>
 #include <cstring>
+#include <utils/ConsoleUtils.h>
 #include <utils/FSUtils.h>
 #include <utils/LanguageUtils.h>
 
@@ -147,7 +149,26 @@ bool Metadata::set(const std::string &date, const std::string &source) {
     return write();
 }
 
-bool Metadata::write() {
+/// @brief Writes the file with the date and the tag, and frees config
+static bool write_config(json_t *config, const std::string &path, bool show_errors) {
+    char *configString = json_dumps(config, JSON_INDENT(2));
+    json_decref(config);
+
+    FILE *fp = configString == nullptr ? nullptr : fopen(path.c_str(), "wb");
+    bool written = fp != nullptr && fwrite(configString, strlen(configString), 1, fp) == 1;
+    int error = errno;
+    if (fp != nullptr && fclose(fp) != 0 && written) {
+        error = errno;
+        written = false;
+    }
+    free(configString);
+
+    if (!written && show_errors)
+        Console::showMessage(ERROR_CONFIRM, _("The date and the tag of this backup could not be saved\n\n%s\n\n%s"), path.c_str(), strerror(error));
+    return written;
+}
+
+bool Metadata::write(bool show_errors /*= true*/) {
     json_t *config = json_object();
     if (config == nullptr)
         return false;
@@ -170,23 +191,7 @@ bool Metadata::write() {
     json_object_set_new(config, "backupFormat", json_string(this->backupFormat.c_str()));
     json_object_set_new(config, "backupHealth", json_string(std::to_string(this->backupHealth).c_str()));
 
-    char *configString = json_dumps(config, JSON_INDENT(2));
-    if (configString == nullptr)
-        return false;
-
-    json_decref(config);
-
-    FILE *fp = fopen(this->path.c_str(), "wb");
-    if (fp == nullptr)
-        return false;
-
-    fwrite(configString, strlen(configString), 1, fp);
-
-    fclose(fp);
-
-    free(configString);
-
-    return true;
+    return write_config(config, this->path, show_errors);
 }
 
 
@@ -202,23 +207,7 @@ bool Metadata::write_mii() {
     json_object_set_new(config, "repoName", json_string(this->repo_name.c_str()));
     json_object_set_new(config, "backupHealth", json_string(std::to_string(this->backupHealth).c_str()));
 
-    char *configString = json_dumps(config, JSON_INDENT(2));
-    if (configString == nullptr)
-        return false;
-
-    json_decref(config);
-
-    FILE *fp = fopen(this->path.c_str(), "wb");
-    if (fp == nullptr)
-        return false;
-
-    fwrite(configString, strlen(configString), 1, fp);
-
-    fclose(fp);
-
-    free(configString);
-    
-    return true;
+    return write_config(config, this->path, true);
 }
 
 

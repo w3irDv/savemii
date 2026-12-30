@@ -402,6 +402,7 @@ int MiiAccountRepo<WiiUMii, WiiUMiiData>::restore_account(const std::string &src
     std::string errorMessage{};
     int errorCode = 0;
     InProgress::copyErrorsCounter = 0;
+    InProgress::promptedErrorsCounter = 0;
     InProgress::abortCopy = false;
     InProgress::immediateAbort = false;
     InProgress::titleName.assign(this->repo_name);
@@ -452,6 +453,7 @@ int MiiAccountRepo<WiiUMii, WiiUMiiData>::restore_mii_account_from_repo(int targ
     std::string errorMessage{};
     int errorCode = 0;
     InProgress::copyErrorsCounter = 0;
+    InProgress::promptedErrorsCounter = 0;
     InProgress::abortCopy = false;
     InProgress::immediateAbort = false;
     InProgress::titleName.assign(this->repo_name);

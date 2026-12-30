@@ -117,6 +117,7 @@ bool FSUtils::removeDir(const std::string &pPath) {
     if (dir == nullptr)
         return false;
 
+    bool deleted = true;
     struct dirent *data;
 
     while ((data = readdir(dir)) != nullptr) {
@@ -127,7 +128,13 @@ bool FSUtils::removeDir(const std::string &pPath) {
 
         if (data->d_type & DT_DIR) {
             const std::string &origPath = tempPath;
-            removeDir(tempPath);
+            if (!removeDir(tempPath)) {
+                deleted = false;
+                if (InProgress::abortTask && InProgress::immediateAbort) {
+                    closedir(dir);
+                    return false;
+                }
+            }
 
             DrawUtils::beginDraw();
             DrawUtils::clear(COLOR_BLACK);
@@ -135,6 +142,7 @@ bool FSUtils::removeDir(const std::string &pPath) {
             DrawUtils::endDraw();
             if (unlink(origPath.c_str()) == -1) {
                 Console::showMessage(ERROR_CONFIRM, _("Failed to delete folder\n\n%s\n\n%s"), origPath.c_str(), strerror(errno));
+                deleted = false;
             }
         } else {
             DrawUtils::beginDraw();
@@ -143,6 +151,7 @@ bool FSUtils::removeDir(const std::string &pPath) {
             DrawUtils::endDraw();
             if (unlink(tempPath.c_str()) == -1) {
                 Console::showMessage(ERROR_CONFIRM, _("Failed to delete file\n\n%s\n\n%s"), tempPath.c_str(), strerror(errno));
+                deleted = false;
             }
             if (InProgress::totalSteps > 1 || InProgress::immediateAbort == true) {
                 InProgress::input->read();
@@ -161,7 +170,7 @@ bool FSUtils::removeDir(const std::string &pPath) {
         Console::showMessage(ERROR_CONFIRM, _("Error while reading folder content\n\n%s\n\n%s"), pPath.c_str(), strerror(errno));
         return false;
     }
-    return true;
+    return deleted;
 }
 
 bool FSUtils::createFolderUnlocked(const std::string &path) {
@@ -384,6 +393,14 @@ bool FSUtils::copyFileThreaded(FILE *srcFile, FILE *dstFile, size_t totalSize, c
 }
 
 
+/// @brief Files that the console may need to start, such as the Mii databases and the accounts
+static bool isSystemFile(const std::string &path) {
+    for (const char *folder : {"/shared2/", "/usr/save/system/", "/usr/save/00050010/", "/usr/save/00050030/"})
+        if (path.find(folder) != std::string::npos)
+            return true;
+    return false;
+}
+
 bool FSUtils::copyFile(const std::string &sPath, const std::string &initial_tPath, bool if_generate_FAT32_translation_file /*= false*/, bool enable_stat_manager /*=false*/) {
 
     std::string tPath(initial_tPath);
@@ -458,6 +475,18 @@ copy_file:
         }
     }
 
+    if (!success) {
+        if (!isSystemFile(tPath))
+            unlink(tPath.c_str());
+        if (readError > 0) {
+            Console::showMessage(ERROR_CONFIRM, _("Read error\n\n%s\n\n reading from %s"), strerror(readError), sPath.c_str());
+        }
+        if (writeError > 0) {
+            Console::showMessage(ERROR_CONFIRM, _("Write error\n\n%s\n\n copying to %s"), writeErrorStr.c_str(), sPath.c_str());
+        }
+        return false;
+    }
+
     if (enable_stat_manager) {
         // backup
         if (StatManager::enable_get_stat) {
@@ -478,16 +507,7 @@ copy_file:
         FSAChangeMode(handle, FSUtils::newlibtoFSA(tPath).c_str(), (FSMode) 0x666);
     }
 
-    if (!success) {
-        if (readError > 0) {
-            Console::showMessage(ERROR_CONFIRM, _("Read error\n\n%s\n\n reading from %s"), strerror(readError), sPath.c_str());
-        }
-        if (writeError > 0) {
-            Console::showMessage(ERROR_CONFIRM, _("Write error\n\n%s\n\n copying to %s"), writeErrorStr.c_str(), sPath.c_str());
-        }
-    }
-
-    return success;
+    return true;
 }
 
 #ifndef MOCK

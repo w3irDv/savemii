@@ -260,7 +260,9 @@ ApplicationState::eSubState TitleTaskState::update(Input *input) {
                 setLegacyOwnerAndModeForTitle(&title);
         }
         if (input->get(ButtonState::HOLD, Button::PLUS) && input->get(ButtonState::HOLD, Button::R)) {
-            if (canChangePermissions(title, _("Set the default permissions?")))
+            if (title.is_Wii || title.noFwImg)
+                Console::showMessage(WARNING_CONFIRM, _("%s\n\nThis option is only for Wii U titles: in vWii, each title has its own owner."), title.shortName);
+            else if (canChangePermissions(title, _("Set the default permissions?")))
                 setOwnerAndModeForTitle(&title);
         }
     } else if (this->state == STATE_DO_SUBSTATE) {

@@ -1077,9 +1077,11 @@ ApplicationState::eSubState TitleOptionsState::update(Input *input) {
                     Metadata *metadataObj = new Metadata(&this->title, slot);
                     metadataObj->read();
                     metadataObj->setTag(newTag);
-                    metadataObj->write();
+                    if (metadataObj->write())
+                        tag = newTag;
+                    else
+                        newTag = tag;
                     delete metadataObj;
-                    tag = newTag;
                 }
             }
             if (this->substateCalled == STATE_BACKUPSET_MENU) {

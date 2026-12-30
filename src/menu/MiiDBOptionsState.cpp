@@ -348,9 +348,11 @@ ApplicationState::eSubState MiiDBOptionsState::update(Input *input) {
                     Metadata *metadataObj = new Metadata(mii_repo, slot);
                     metadataObj->read();
                     metadataObj->setTag(newTag);
-                    metadataObj->write();
+                    if (metadataObj->write())
+                        tag = newTag;
+                    else
+                        newTag = tag;
                     delete metadataObj;
-                    tag = newTag;
                 }
             }
             this->subState.reset();

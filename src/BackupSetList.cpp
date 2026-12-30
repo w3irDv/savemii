@@ -70,7 +70,7 @@ BackupSetList::BackupSetList(eBackupLayout backup_layout) : backup_layout(backup
 
             Metadata metadata(backupSetListRoot + "/" + data->d_name);
             if (!metadata.read()) {
-                metadata.write();
+                metadata.write(false);
             }
             bsm = BSMetadata(metadata.getDate().substr(0, 4), metadata.getDate().size() > 6 ? metadata.getDate().substr(5, 2) : "",
                              metadata.getSerialId(), metadata.getTag(), metadata.getBackupHealth());
@@ -325,6 +325,7 @@ int BackupSetList::emulator_2_savemii(int i, int &titlesOK, int &titlesKO, std::
     batchDatetime = getNowDateForFolder();
 
     InProgress::copyErrorsCounter = 0;
+    InProgress::promptedErrorsCounter = 0;
     InProgress::abortCopy = false;
     InProgress::immediateAbort = false;
     InProgress::abortTask = false;
@@ -484,6 +485,7 @@ int BackupSetList::emulator_2_savemii(int i, int &titlesOK, int &titlesKO, std::
         InProgress::promptedErrorsCounter = 0;
 
         if (FSUtils::createFolder(cand.dstPath.c_str())) {
+            markBackupSetInProgress(get_backupSet_path_prefix(SAVEMII), batchDatetime);
             if (FSUtils::copyDir(cand.srcPath, cand.dstPath, NOFAT32_TRANSLATION, stat_manager_flag)) {
                 if (!cand.isWii && FSUtils::checkEntry((cand.metaSavePath + "/saveinfo.xml").c_str()))
                     FSUtils::copyFile(cand.metaSavePath + "/saveinfo.xml", cand.dstPath + "/savemii_saveinfo.xml");

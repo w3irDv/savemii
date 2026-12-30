@@ -395,6 +395,7 @@ bool hasSavedata(Title *title, bool inSD, uint8_t slot, const char *game_backup_
 int copySavedataToOtherDevice(Title *title, Title *titleb, int8_t source_user, int8_t wiiu_user, bool common, bool interactive /*= true*/, eAccountSource accountSource /*= USE_WIIU_PROFILES*/) {
     int errorCode = 0;
     InProgress::copyErrorsCounter = 0;
+    InProgress::promptedErrorsCounter = 0;
     InProgress::abortCopy = false;
     InProgress::immediateAbort = false;
     InProgress::titleName.assign(title->shortName);
@@ -529,6 +530,7 @@ static bool isSameProfile(int8_t source_user, int8_t wiiu_user, eAccountSource a
 int copySavedataToOtherProfile(Title *title, int8_t source_user, int8_t wiiu_user, bool interactive /*= true*/, eAccountSource accountSource /*= USE_WIIU_PROFILES*/) {
     int errorCode = 0;
     InProgress::copyErrorsCounter = 0;
+    InProgress::promptedErrorsCounter = 0;
     InProgress::abortCopy = false;
     InProgress::immediateAbort = false;
     InProgress::titleName.assign(title->shortName);
@@ -603,6 +605,7 @@ flush_volume:
 int moveSavedataToOtherProfile(Title *title, int8_t source_user, int8_t wiiu_user, bool interactive /*= true*/, eAccountSource accountSource /*= USE_WIIU_PROFILES*/) {
     int errorCode = 0;
     InProgress::copyErrorsCounter = 0;
+    InProgress::promptedErrorsCounter = 0;
     InProgress::abortCopy = false;
     InProgress::immediateAbort = false;
     InProgress::titleName.assign(title->shortName);
@@ -753,19 +756,23 @@ void writeMetadata(Title *title, uint8_t slot, bool isUSB, const std::string &ba
 }
 
 void writeBackupAllMetadata(const std::string &batchDatetime, const std::string &tag, int backup_health) {
-    Metadata *metadataObj = new Metadata(batchDatetime, "", AmbientConfig::thisConsoleSerialId, tag);
-    metadataObj->setBackupHealth(backup_health);
-    metadataObj->write();
-    delete metadataObj;
+    writeBackupAllMetadata(BackupSetList::get_backupSet_path_prefix(SAVEMII), batchDatetime, tag, backup_health);
 }
 
 void writeBackupAllMetadata(const std::string &backupSet_path_prefix, const std::string &batchDatetime, const std::string &tag, int backup_health) {
+    if (FSUtils::checkEntry(getBatchBackupPathRoot(backupSet_path_prefix, batchDatetime).c_str()) != 2) // no title has been copied
+        return;
     Metadata *metadataObj = new Metadata(backupSet_path_prefix, batchDatetime, "", AmbientConfig::thisConsoleSerialId, tag);
     metadataObj->setBackupHealth(backup_health);
     metadataObj->write();
     delete metadataObj;
 }
 
+/// @brief If the console is switched off before the end, the tag says that the backup set is incomplete
+void markBackupSetInProgress(const std::string &backupSet_path_prefix, const std::string &batchDatetime) {
+    if (FSUtils::checkEntry((getBatchBackupPathRoot(backupSet_path_prefix, batchDatetime) + "/savemiiMeta.json").c_str()) == 0)
+        writeBackupAllMetadata(backupSet_path_prefix, batchDatetime, _("BACKUP IN PROGRESS"), BACKUPSET_CONTAIN_ERRORS);
+}
 
 /// @brief "Not Init" only means that meta.xml or title.tmd is missing. The title can have savedata anyway
 /// @param title
@@ -794,6 +801,7 @@ int backupAllSave(Title *titles, int count, const std::string &batchDatetime, in
         sdWriteDisclaimer();
 
     InProgress::copyErrorsCounter = 0;
+    InProgress::promptedErrorsCounter = 0;
     InProgress::abortCopy = false;
     InProgress::immediateAbort = false;
     int titlesKO = 0;
@@ -853,6 +861,7 @@ int backupAllSave(Title *titles, int count, const std::string &batchDatetime, in
             InProgress::copyErrorsCounter = 0; // per-title, so copyDir's result reflects THIS title only
             InProgress::promptedErrorsCounter = 0;
             if (FSUtils::createFolder(dstPath.c_str())) {
+                markBackupSetInProgress(BackupSetList::get_backupSet_path_prefix(backup_layout), batchDatetime);
                 StatManager::enable_flags_for_backup();
                 if (StatManager::open_stat_file_for_write(dstPath)) {
                     if (isWii)
@@ -984,6 +993,7 @@ int backupSavedata(Title *title, uint8_t slot, int8_t source_user, bool common, 
     // we assume that the caller has verified that source data (common / user / all ) already exists
     int errorCode = 0;
     InProgress::copyErrorsCounter = 0;
+    InProgress::promptedErrorsCounter = 0;
     InProgress::abortCopy = false;
     InProgress::immediateAbort = false;
     if (!isSlotEmpty(title, slot, slot_type) &&
@@ -1215,6 +1225,7 @@ int restoreSavedata(Title *title, uint8_t slot, int8_t source_user, int8_t wiiu_
     // we assume that the caller has verified that source data (common / user / all ) already exists
     int errorCode = 0;
     InProgress::copyErrorsCounter = 0;
+    InProgress::promptedErrorsCounter = 0;
     InProgress::abortCopy = false;
     InProgress::immediateAbort = false;
     // THIS NOW CANNOT HAPPEN CHECK IF THIS IS STILL NEEEDED!!!!
@@ -1468,6 +1479,7 @@ int wipeSavedata(Title *title, int8_t source_user, bool common, bool interactive
     // we assume that the caller has verified that source data (common / user / all ) already exists
     int errorCode = 0;
     InProgress::copyErrorsCounter = 0;
+    InProgress::promptedErrorsCounter = 0;
     InProgress::abortCopy = false;
     InProgress::immediateAbort = false;
     InProgress::titleName.assign(title->shortName);
@@ -2435,6 +2447,7 @@ bool setOwnerAndModeForTitle(Title *title) {
     FSMode mode = (FSMode) 0x660;
 
     InProgress::copyErrorsCounter = 0;
+    InProgress::promptedErrorsCounter = 0;
     InProgress::abortCopy = false;
     InProgress::immediateAbort = false;
     InProgress::titleName.assign(title->shortName);
@@ -2481,6 +2494,7 @@ bool setLegacyOwnerAndModeForTitle(Title *title) {
     FSMode mode = (FSMode) 0x666;
 
     InProgress::copyErrorsCounter = 0;
+    InProgress::promptedErrorsCounter = 0;
     InProgress::abortCopy = false;
     InProgress::immediateAbort = false;
     InProgress::titleName.assign(title->shortName);

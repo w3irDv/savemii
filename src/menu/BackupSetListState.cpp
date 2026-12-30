@@ -247,10 +247,6 @@ ApplicationState::eSubState BackupSetListState::update(Input *input) {
         if (input->get(ButtonState::TRIGGER, Button::MINUS)) {
             int entry = cursorPos + scroll;
             if (entry > 0) {
-                if (working_backupset_list->getBackupSetSubPath() == working_backupset_list->getBackupSetSubPath(entry)) {
-                    working_backupset_list->setBackupSetEntry(entry - 1);
-                    working_backupset_list->setBackupSetSubPath();
-                }
                 InProgress::totalSteps = InProgress::currentStep = 1;
                 InProgress::titleName.assign(working_backupset_list->at(entry));
                 if (wipeBackupSet(working_backupset_list->at(entry), false, working_backupset_list->backup_layout)) {
@@ -286,11 +282,13 @@ ApplicationState::eSubState BackupSetListState::update(Input *input) {
                     Metadata *metadataObj = new Metadata(getBatchBackupPathRoot(working_backupset_list->backupSet_path_prefix, entryPath));
                     metadataObj->read();
                     metadataObj->setTag(newTag);
-                    metadataObj->write();
-                    working_backupset_list->setTagBSVAt(cursorPos + scroll, newTag);
-                    working_backupset_list->setTagBS(entryPath, newTag);
-                    if (newTag != "")
-                        working_backupset_list->resetTagRange();
+                    if (metadataObj->write()) {
+                        working_backupset_list->setTagBSVAt(cursorPos + scroll, newTag);
+                        working_backupset_list->setTagBS(entryPath, newTag);
+                        if (newTag != "")
+                            working_backupset_list->resetTagRange();
+                    } else
+                        newTag = tag;
                     delete metadataObj;
                 }
             }

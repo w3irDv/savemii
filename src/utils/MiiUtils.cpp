@@ -188,17 +188,17 @@ set_temp_FFL:
     return true;
 }
 
-void MiiUtils::checkpointFFL(const std::string &checkpointDir) {
-    if (MiiRepos.count("FFL")) {
-        std::string srcPath = MiiRepos["FFL"]->path_to_repo;
+void MiiUtils::checkpointFFL(const std::string &repo_name, const std::string &checkpointDir) {
+    if (MiiRepos.count(repo_name)) {
+        std::string srcPath = MiiRepos[repo_name]->path_to_repo;
         std::string dstPath = checkpointDir + "/FFL_ODB.dat";
         if (FSUtils::checkEntry(srcPath.c_str()) == 1)
             FSUtils::copyFile(srcPath, dstPath);
-        srcPath = MiiRepos["FFL"]->stadio_sav->path_to_stadio;
+        srcPath = srcPath.substr(0, srcPath.find("/db/FFL_ODB.dat")) + "/stadio.sav";
         dstPath = checkpointDir + "/stadio.sav";
         if (FSUtils::checkEntry(srcPath.c_str()) == 1)
             FSUtils::copyFile(srcPath, dstPath);
-        srcPath = MiiRepos["FFL"]->path_to_repo;
+        srcPath = MiiRepos[repo_name]->path_to_repo;
         std::string savedataPath = srcPath.substr(0, srcPath.find("/FFL_ODB.dat"));
         dstPath = checkpointDir + "/db";
         FSUtils::createFolder(dstPath.c_str());
@@ -211,16 +211,24 @@ bool MiiUtils::initial_checkpoint() {
     std::string checkpointDirSD = "SD:/wiiu/backups/mii_db_checkpoint/" + AmbientConfig::thisConsoleSerialId;
     std::string checkpointFFLDir = checkpointDir + "/FFL_ODB.dat";
 
-    if (FSUtils::checkEntry(checkpointFFLDir.c_str()) == 1)
+    const std::string checkpointFFLUSBDir = checkpointDir + "/FFL_USB";
+    const bool copyFFLUSB = MiiRepos.count("FFL_USB") && FSUtils::checkEntry(MiiRepos["FFL_USB"]->path_to_repo.c_str()) == 1 &&
+                            FSUtils::checkEntry((checkpointFFLUSBDir + "/FFL_ODB.dat").c_str()) == 0;
+
+    if (FSUtils::checkEntry(checkpointFFLDir.c_str()) == 1 && !copyFFLUSB)
         return true;
-        
+
+    InProgress::copyErrorsCounter = 0;
+    InProgress::promptedErrorsCounter = 0;
+    InProgress::abortCopy = false;
+
     Console::showMessage(OK_SHOW, "AUTOMATIC BACKUP OF MII DBs in Progress");
 
     if (FSUtils::checkEntry(checkpointDir.c_str()) == 0) {
         if (savemng::firstSDWrite)
             sdWriteDisclaimer(COLOR_BACKGROUND);
         FSUtils::createFolder(checkpointDir.c_str());
-        checkpointFFL(checkpointDir);
+        checkpointFFL("FFL", checkpointDir);
         {
             std::string srcPath = MiiRepos["RFL"]->path_to_repo;
             std::string dstPath = checkpointDir + "/RFL_DB.dat";
@@ -242,8 +250,15 @@ bool MiiUtils::initial_checkpoint() {
         if (FSUtils::checkEntry(checkpointFFLDir.c_str()) == 0) {
             if (savemng::firstSDWrite)
                 sdWriteDisclaimer(COLOR_BACKGROUND);
-            checkpointFFL(checkpointDir);
+            checkpointFFL("FFL", checkpointDir);
         }
+    }
+
+    if (copyFFLUSB) {
+        if (savemng::firstSDWrite)
+            sdWriteDisclaimer(COLOR_BACKGROUND);
+        FSUtils::createFolder(checkpointFFLUSBDir.c_str());
+        checkpointFFL("FFL_USB", checkpointFFLUSBDir);
     }
 
     Console::showMessage(OK_CONFIRM, _("In case you need these files in the future, you will find them here:\n%s"), checkpointDirSD.c_str());
