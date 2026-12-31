@@ -159,8 +159,6 @@ static error_state find_files_recursive(const char *path) {
             continue;
         if (strcmp(de->d_name, "..") == 0)
             continue;
-        if (strncmp(de->d_name, "###", 3) == 0)
-            continue;
 
         if (path == 0)
             len = snprintf(name, sizeof name, "%s", de->d_name);

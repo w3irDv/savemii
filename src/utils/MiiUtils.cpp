@@ -8,6 +8,7 @@
 #include <mii/WiiUMii.h>
 #include <miisavemng.h>
 #include <savemng.h>
+#include <sysapp/title.h>
 #include <unistd.h>
 #include <utils/AmbientConfig.h>
 #include <utils/Colors.h>
@@ -21,61 +22,31 @@
 
 //#define BYTE_ORDER__LITTLE_ENDIAN
 
+static constexpr uint32_t MII_MAKER_IDS[] = {0x1004a100, 0x1004a200, 0x1004a000};
+
+static std::string getMiiMakerPath(const std::string &storage, const char *folder, uint32_t mii_maker_id) {
+    return StringUtils::stringFormat("%s/%s/00050010/%08x", storage.c_str(), folder, mii_maker_id);
+}
+
+/// @brief Mii Maker whose savedata has the Miis that the console and the games use. It is always the one in the NAND.
+/// @return 0 if there is none
+static uint32_t getMiiMakerID() {
+    const uint32_t system_id = (uint32_t) _SYSGetSystemApplicationTitleId(SYSTEM_APP_ID_MII_MAKER);
+    if (system_id >> 12 == 0x1004a)
+        return system_id;
+
+    for (const char *folder : {"sys/title", "usr/save"})
+        for (uint32_t id : MII_MAKER_IDS)
+            if (FSUtils::checkEntry(getMiiMakerPath("storage_mlc01:", folder, id).c_str()) == 2)
+                return id;
+    return 0;
+}
+
 bool MiiUtils::initMiiRepos() {
-    bool enable_ffl = true;
-
-    uint32_t mii_maker_owner = TitleUtils::getMiiMakerOwner();
-    std::string MiiMakerTitleId = StringUtils::stringFormat("%08x", mii_maker_owner);
-    bool isUSB = TitleUtils::getMiiMakerisTitleOnUSB();
-    std::string path = (isUSB ? (FSUtils::getUSB() + "/sys/title/00050010/").c_str() : "storage_mlc01:/sys/title/00050010/");
-    std::string mii_maker_path = path + MiiMakerTitleId;
-    if (FSUtils::checkEntry(mii_maker_path.c_str()) == 2) {
-        path = (isUSB ? (FSUtils::getUSB() + "/usr/save/00050010/").c_str() : "storage_mlc01:/usr/save/00050010/");
-        mii_maker_path = path + MiiMakerTitleId; // save path
-        goto set_repos;
-    }
-
-    Console::showMessage(WARNING_CONFIRM, _("Unable to obtain MiiMaker title information. Let's try to find it..."));
-
-    // let's try the id corresponding to the console region
-    switch (AmbientConfig::thisConsoleRegion) {
-        case MCPRegion::MCP_REGION_EUROPE:
-            mii_maker_owner = 0x1004a200;
-            break;
-        case MCPRegion::MCP_REGION_JAPAN:
-            mii_maker_owner = 0x1004a000;
-            break;
-        case MCPRegion::MCP_REGION_USA:
-            mii_maker_owner = 0x1004a100;
-            break;
-        default:;
-    }
-
-    MiiMakerTitleId = StringUtils::stringFormat("%08x", mii_maker_owner);
-    mii_maker_path = "storage_mlc01:/sys/title/00050010/" + MiiMakerTitleId;
-    if (FSUtils::checkEntry(mii_maker_path.c_str()) == 2) {
-        mii_maker_path = "storage_mlc01:/usr/save/00050010/" + MiiMakerTitleId;
-        ; // save path
-        goto set_repos;
-    }
-
-    { // I'm using game_region in MLCSysProd prod, but we have no access to korean wii u's ... game_region? product_area in sysProd?
-        // directly look for the save folder
-        mii_maker_path = "storage_mlc01:/usr/save/00050010/1004a100";
-        if (FSUtils::checkEntry(mii_maker_path.c_str()) == 2)
-            goto set_repos;
-        mii_maker_path = "storage_mlc01:/usr/save/00050010/1004a200";
-        if (FSUtils::checkEntry(mii_maker_path.c_str()) == 2)
-            goto set_repos;
-        mii_maker_path = "storage_mlc01:/usr/save/00050010/1004a000";
-        if (FSUtils::checkEntry(mii_maker_path.c_str()) == 2)
-            goto set_repos;
-    }
-
-    Console::showMessage(ERROR_CONFIRM, _("Unable to obtain MiiMaker region. Disabling Internal WII U MiiDB"));
-    enable_ffl = false;
-
-set_repos:
+    const uint32_t mii_maker_id = getMiiMakerID();
+    const std::string mii_maker_path = getMiiMakerPath("storage_mlc01:", "usr/save", mii_maker_id);
+    if (mii_maker_id == 0)
+        Console::showMessage(ERROR_CONFIRM, _("Unable to obtain MiiMaker region. Disabling Internal WII U MiiDB"));
 
     const std::string pathffl = mii_maker_path + "/user/common/db/FFL_ODB.dat";
     const std::string pathfflc_folder("fs:/vol/external01/wiiu/backups/mii_repos/mii_repo_FFL_C");
@@ -139,11 +110,11 @@ set_repos:
     MiiStadios["FFL_C_ACCOUNT_C"]->setAccountRepo(MiiRepos["ACCOUNT_C"]);
 
     // Owners
-    ((MiiFileRepo<WiiUMii, WiiUMiiData> *) MiiRepos["FFL"])->set_db_owner(mii_maker_owner);
-    MiiStadios["FFL_ACCOUNT"]->set_stadio_owner(mii_maker_owner);
+    ((MiiFileRepo<WiiUMii, WiiUMiiData> *) MiiRepos["FFL"])->set_db_owner(mii_maker_id);
+    MiiStadios["FFL_ACCOUNT"]->set_stadio_owner(mii_maker_id);
 
     // q&d
-    if (enable_ffl)
+    if (mii_maker_id != 0)
         mii_repos = {MiiRepos["FFL"], MiiRepos["FFL_STAGE"], MiiRepos["FFL_C"],
                      MiiRepos["RFL"], MiiRepos["RFL_STAGE"], MiiRepos["RFL_C"],
                      MiiRepos["SGMGX"],
@@ -158,32 +129,23 @@ set_repos:
         mii_repos.push_back(MiiRepos["ACCOUNT_C"]);
 
     // Look for temporary MiiMaker on USB due to a NAND mounted as USB (after ISFSHax recovery)
-    if (mii_maker_path.find("storage_usb") == std::string::npos) {
-        mii_maker_owner = TitleUtils::getMiiMakerOwner();
-        mii_maker_path = StringUtils::stringFormat("storage_usb01:/usr/save/00050010/%08x",mii_maker_owner);
-        if (FSUtils::checkEntry(mii_maker_path.c_str()) == 2)
-            goto set_temp_FFL;
-        mii_maker_path = "storage_usb01:/usr/save/00050010/1004a100";
-        if (mii_maker_path.find(mii_maker_owner) == std::string::npos)
-            if (FSUtils::checkEntry(mii_maker_path.c_str()) == 2)
-                goto set_temp_FFL;
-        mii_maker_path = "storage_usb01:/usr/save/00050010/1004a200";
-        if (mii_maker_path.find(mii_maker_owner) == std::string::npos)
-            if (FSUtils::checkEntry(mii_maker_path.c_str()) == 2)
-                goto set_temp_FFL;
-        mii_maker_path = "storage_usb01:/usr/save/00050010/1004a000";
-        if (mii_maker_path.find(mii_maker_owner) == std::string::npos)
-            if (FSUtils::checkEntry(mii_maker_path.c_str()) == 2)
-                goto set_temp_FFL;
+    const std::string usb = FSUtils::getUSB();
+    for (uint32_t id : {mii_maker_id, MII_MAKER_IDS[0], MII_MAKER_IDS[1], MII_MAKER_IDS[2]}) {
+        const std::string usb_path = getMiiMakerPath(usb, "usr/save", id);
+        if (usb.empty() || FSUtils::checkEntry(usb_path.c_str()) != 2)
+            continue;
+        MiiRepos["FFL_USB"] = new MiiFileRepo<WiiUMii, WiiUMiiData>("FFL_USB", usb_path + "/user/common/db/FFL_ODB.dat", "mii_bckp_ffl", _("Wii U Mii Database mounted on USB"), MiiRepo::INTERNAL);
+        // Not in the list of repos: stadio.sav also has the Miis of the accounts of its storage
+        MiiRepos["ACCOUNT_USB"] = new MiiAccountRepo<WiiUMii, WiiUMiiData>("ACCOUNT_USB", usb + "/usr/save/system/act", "mii_bckp_account", _("Miis from the Account DB mounted on USB"), MiiRepo::INTERNAL);
+        MiiStadios["FFL_USB_ACCOUNT_USB"] = new MiiStadioSav("FFL_USB_ACCOUNT_USB", usb_path + "/user/common/stadio.sav", "mii_bckp_ffl", _("Stadio save DB mounted on USB"));
+        MiiRepos["FFL_USB"]->setStadioSav(MiiStadios["FFL_USB_ACCOUNT_USB"]);
+        MiiStadios["FFL_USB_ACCOUNT_USB"]->setFileRepo(MiiRepos["FFL_USB"]);
+        MiiStadios["FFL_USB_ACCOUNT_USB"]->setAccountRepo(MiiRepos["ACCOUNT_USB"]);
+        ((MiiFileRepo<WiiUMii, WiiUMiiData> *) MiiRepos["FFL_USB"])->set_db_owner(id);
+        MiiStadios["FFL_USB_ACCOUNT_USB"]->set_stadio_owner(id);
+        mii_repos.push_back(MiiRepos["FFL_USB"]);
+        break;
     }
-    // Not found, we can return
-    return true;
-
-    //Found, add it to repos
-set_temp_FFL:
-    const std::string pathffl_tmp = mii_maker_path + "/user/common/db/FFL_ODB.dat";
-    MiiRepos["FFL_USB"] = new MiiFileRepo<WiiUMii, WiiUMiiData>("FFL_USB", pathffl_tmp, "mii_bckp_ffl", _("Wii U Mii Database mounted on USB"), MiiRepo::INTERNAL);
-    mii_repos.push_back(MiiRepos["FFL_USB"]);
 
     return true;
 }
@@ -276,7 +238,10 @@ void MiiUtils::deinitMiiRepos() {
     delete MiiUtils::MiiRepos["ACCOUNT"];
     delete MiiUtils::MiiRepos["ACCOUNT_STAGE"];
     delete MiiUtils::MiiRepos["ACCOUNT_C"];
+    delete MiiUtils::MiiRepos["FFL_USB"];
+    delete MiiUtils::MiiRepos["ACCOUNT_USB"];
     delete MiiUtils::MiiStadios["FFL_ACCOUNT"];
+    delete MiiUtils::MiiStadios["FFL_USB_ACCOUNT_USB"];
 }
 
 std::string MiiUtils::epoch_to_utc(int temp) {
@@ -850,6 +815,12 @@ void MiiUtils::get_compatible_repos(std::vector<bool> &mii_repos_candidates, Mii
 /// @param mii_repo
 /// @return true if the db file has been initialized, false otherwise
 bool MiiUtils::ask_if_to_initialize_db(MiiRepo *mii_repo, bool not_found) {
+    const std::string db_folder = mii_repo->path_to_repo.substr(0, mii_repo->path_to_repo.find_last_of('/'));
+    if (mii_repo->db_type == MiiRepo::FFL && mii_repo->db_category == MiiRepo::INTERNAL && FSUtils::checkEntry(db_folder.c_str()) != 2) {
+        Console::showMessage(WARNING_CONFIRM, _("Mii Maker has not created its savedata on the console yet.\n\nOpen Mii Maker once, and come back."));
+        return false;
+    }
+
     std::string errorMessage;
     if (not_found)
         errorMessage = StringUtils::stringFormat(_("DB file for %s not found. Do you want to initialize it?"), mii_repo->repo_name.c_str());

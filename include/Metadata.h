@@ -88,6 +88,8 @@ public:
     void setBackupHealth(int backupHealth) { this->backupHealth = backupHealth; }
 
 
+    /// @brief Repo that the slot is a backup of. Empty after read_mii() if it is not known
+    std::string getRepoName() { return this->repo_name; };
     bool read_mii();
     bool write_mii();
 

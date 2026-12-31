@@ -204,7 +204,8 @@ bool Metadata::write_mii() {
     json_object_set_new(config, "serialId", json_string(this->serialId.c_str()));
     json_object_set_new(config, "storage", json_string(this->storage.c_str()));
     json_object_set_new(config, "tag", json_string(this->tag.c_str()));
-    json_object_set_new(config, "repoName", json_string(this->repo_name.c_str()));
+    if (!this->repo_name.empty())
+        json_object_set_new(config, "repoName", json_string(this->repo_name.c_str()));
     json_object_set_new(config, "backupHealth", json_string(std::to_string(this->backupHealth).c_str()));
 
     return write_config(config, this->path, true);
@@ -212,6 +213,7 @@ bool Metadata::write_mii() {
 
 
 bool Metadata::read_mii() {
+    this->repo_name.clear();
     if (FSUtils::checkEntry(this->path.c_str()) != 0) {
         FILE *f = fopen(this->path.c_str(), "rb");
         if (f == nullptr)
@@ -259,7 +261,7 @@ bool Metadata::read_mii() {
             if (tag != nullptr) {
                 this->tag.assign(tag);
             }
-            const char *repo_name = json_string_value(json_object_get(root, "repo_name"));
+            const char *repo_name = json_string_value(json_object_get(root, "repoName"));
             if (repo_name != nullptr) {
                 this->repo_name.assign(repo_name);
             }

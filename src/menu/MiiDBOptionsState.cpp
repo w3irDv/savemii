@@ -83,6 +83,8 @@ void MiiDBOptionsState::render() {
                 DrawUtils::setFontColor(COLOR_INFO);
                 Console::consolePrintPosAligned(15, 4, 1, _("Slot -> Date: %s"),
                                                 slotInfo.c_str());
+                if (!slotRepoName.empty())
+                    Console::consolePrintPosAligned(14, 4, 1, _("Slot -> Backup of: %s"), slotRepoName.c_str());
                 if (tag != "") {
                     DrawUtils::setFontColorByCursor(COLOR_TEXT, COLOR_TEXT_AT_CURSOR, cursorPos, 0);
                     Console::consolePrintPos(TAG_OFF, 5, "[%s]", tag.c_str());
@@ -270,10 +272,14 @@ ApplicationState::eSubState MiiDBOptionsState::update(Input *input) {
                         this->state = STATE_DO_SUBSTATE;
                         return SUBSTATE_RUNNING;
                     } else {
-                        if (mii_repo->db_kind == MiiRepo::eDBKind::FILE)
-                            if (repoHasData)
-                                if (!Console::promptConfirm(ST_WARNING, _("Are you sure?\n\nEXISTING MIIS WILL BE OVERWRITTEN")))
-                                    return SUBSTATE_RUNNING;
+                        const bool isFromOtherRepo = !slotRepoName.empty() && slotRepoName != mii_repo->repo_name;
+                        if (mii_repo->db_kind == MiiRepo::eDBKind::FILE && (repoHasData || isFromOtherRepo)) {
+                            std::string question = repoHasData ? _("Are you sure?\n\nEXISTING MIIS WILL BE OVERWRITTEN") : _("Are you sure?");
+                            if (isFromOtherRepo)
+                                question.append("\n\n").append(StringUtils::stringFormat(_("This slot is a backup of %s, and not of %s."), slotRepoName.c_str(), mii_repo->repo_name.c_str()));
+                            if (!Console::promptConfirm(ST_WARNING, question))
+                                return SUBSTATE_RUNNING;
+                        }
                         if (mii_repo->restore(slot) == 0) {
                             Console::showMessage(OK_SHOW, _("Data succesfully restored!"));
                         }
@@ -346,9 +352,9 @@ ApplicationState::eSubState MiiDBOptionsState::update(Input *input) {
             if (this->substateCalled == STATE_KEYBOARD) {
                 if (newTag != tag) {
                     Metadata *metadataObj = new Metadata(mii_repo, slot);
-                    metadataObj->read();
+                    metadataObj->read_mii();
                     metadataObj->setTag(newTag);
-                    if (metadataObj->write())
+                    if (metadataObj->write_mii())
                         tag = newTag;
                     else
                         newTag = tag;
@@ -372,12 +378,14 @@ void MiiDBOptionsState::updateSlotMetadata() {
         Metadata *metadataObj = new Metadata(mii_repo, slot);
         if (metadataObj->read_mii()) {
             slotInfo = metadataObj->simpleFormat();
+            slotRepoName = metadataObj->getRepoName();
             tag = metadataObj->getTag();
             newTag = tag;
             if (AmbientConfig::thisConsoleSerialId == metadataObj->getSerialId())
                 backupRestoreFromSameConsole = true;
         } else {
             slotInfo = "";
+            slotRepoName = "";
             tag = "";
             newTag = "";
             backupRestoreFromSameConsole = false;

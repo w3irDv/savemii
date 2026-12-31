@@ -997,26 +997,6 @@ void TitleUtils::reset_backup_state(Title *titles, int title_count) {
     }
 }
 
-
-uint32_t TitleUtils::getMiiMakerOwner() {
-    for (int i = 0; i < wiiuSysTitlesCount; i++) {
-        if (wiiusystitles[i].lowID >> 12 == 0x1004a) {
-            return wiiusystitles[i].lowID;
-        }
-    }
-    return 0;
-}
-
-
-bool TitleUtils::getMiiMakerisTitleOnUSB() {
-    for (int i = 0; i < wiiuSysTitlesCount; i++) {
-        if (wiiusystitles[i].lowID >> 12 == 0x1004a) {
-            return wiiusystitles[i].isTitleOnUSB;
-        }
-    }
-    return 0;
-}
-
 /// @brief Minimal checks to verify that iconBuf contains a compliant TGA file.
 /// @param title
 /// @return

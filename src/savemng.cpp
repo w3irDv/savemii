@@ -1702,7 +1702,13 @@ bool exportToLoadiine(Title *title, int8_t source_user, int8_t wiiu_user, bool c
         return false;
     if (version != 0)
         snprintf(dstPath + strlen(dstPath), PATH_SIZE - strlen(dstPath), "/v%u", version);
-    if (!Console::promptConfirm(ST_WARNING, std::string(_("Are you sure?")) + "\n\n" + dstPath))
+
+    const std::string dstUserPath = source_user > -1 ? std::string(dstPath) + "/" + AccountUtils::getVolAccPID(wiiu_user) : "";
+    const std::string dstCommonPath = common ? std::string(dstPath) + (loadiine_mode == LOADIINE_SHARED_SAVEDATA ? "/c" : "/common") : "";
+    std::string question = std::string(_("Are you sure?")) + "\n\n" + dstPath;
+    if ((!dstUserPath.empty() && !FSUtils::folderEmpty(dstUserPath.c_str())) || (!dstCommonPath.empty() && !FSUtils::folderEmpty(dstCommonPath.c_str())))
+        question.append("\n\n").append(_("Loadiine already has this savedata here. It will be replaced."));
+    if (!Console::promptConfirm(ST_WARNING, question))
         return false;
 
     if (savemng::firstSDWrite)
@@ -1716,29 +1722,23 @@ bool exportToLoadiine(Title *title, int8_t source_user, int8_t wiiu_user, bool c
     snprintf(srcPath, PATH_SIZE, "%s/usr/save/%08x/%08x/user", isUSB ? FSUtils::getUSB().c_str() : "storage_mlc01:", highID, lowID);
 
     uint32_t srcOffset = strlen(srcPath);
-    uint32_t dstOffset = strlen(dstPath);
 
     if (source_user > -1) {
-        snprintf(dstPath + dstOffset, PATH_SIZE - dstOffset, "/%s", AccountUtils::getVolAccPID(wiiu_user));
         if (accountSource == USE_SD_OR_STORAGE_PROFILES)
             snprintf(srcPath + srcOffset, PATH_SIZE - srcOffset, "/%s", AccountUtils::getVolAccPID(source_user));
         else
             snprintf(srcPath + srcOffset, PATH_SIZE - srcOffset, "/%s", AccountUtils::getWiiUAccPID(source_user)); // this option would need changes in TitleOptionsState, that assumes that source uses is from getVolAcc.
 
         if (FSUtils::checkEntry(srcPath) == 2) {
-            if (!FSUtils::copyDir(srcPath, dstPath)) {
+            if (!FSUtils::removeEntry(dstUserPath) || !FSUtils::copyDir(srcPath, dstUserPath)) {
                 Console::showMessage(ERROR_SHOW, _("Failed to export savedata to loadiine."));
                 return false;
             }
         }
     }
     if (common) {
-        if (loadiine_mode == LOADIINE_SHARED_SAVEDATA)
-            strlcpy(dstPath + dstOffset, "/c", PATH_SIZE - dstOffset);
-        else
-            strlcpy(dstPath + dstOffset, "/common", PATH_SIZE - dstOffset);
         strlcpy(srcPath + srcOffset, "/common", PATH_SIZE - srcOffset);
-        if (!FSUtils::copyDir(srcPath, dstPath)) {
+        if ((FSUtils::checkEntry(srcPath) == 2 && !FSUtils::removeEntry(dstCommonPath)) || !FSUtils::copyDir(srcPath, dstCommonPath)) {
             Console::showMessage(ERROR_SHOW, _("Error copying common savedata."));
             return false;
         }

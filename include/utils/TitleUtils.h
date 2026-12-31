@@ -92,9 +92,6 @@ namespace TitleUtils {
 
     void unloadTitles(Title *titles, int count);
 
-    uint32_t getMiiMakerOwner();
-    bool getMiiMakerisTitleOnUSB();
-
     template<class It>
     void sortTitle(It titles, It last, int tsort = 1, bool sortAscending = true);
 

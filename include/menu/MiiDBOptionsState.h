@@ -49,6 +49,7 @@ private:
     bool emptySlot = false;
     bool backupRestoreFromSameConsole = false;
     std::string slotInfo{};
+    std::string slotRepoName{};
     void updateSlotMetadata();
 
     bool repoHasData = false;
