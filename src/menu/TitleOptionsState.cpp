@@ -15,6 +15,7 @@
 #include <utils/FSUtils.h>
 #include <utils/InputUtils.h>
 #include <utils/LanguageUtils.h>
+#include <utils/SaveMeta.h>
 #include <utils/StringUtils.h>
 #include <utils/statDebug.h>
 
