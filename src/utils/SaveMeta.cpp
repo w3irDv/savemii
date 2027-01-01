@@ -43,8 +43,8 @@ std::string getWarningOfMetadataWipe(const Title *title) {
     if (title->is_Wii || title->noFwImg || FSUtils::checkEntry((getTitleMetaPath(title, title->isTitleOnUSB, title->highID) + "/meta.xml").c_str()) == 1)
         return "";
     return StringUtils::stringFormat(_("This game is not installed in %s."), title->isTitleOnUSB ? "USB" : "NAND") + "\n\n" +
-           (findMetaTitlePath(title).empty() ? _("The next time that you open savemii, the title will not be in the list, not even after a restore, until you start the game once.")
-                                             : _("After the wipe, restore a backup before you close savemii, or start the game once. If not, the title will not be in the list the next time.")) +
+           (findMetaTitlePath(title).empty() ? _("The next time that you open SaveMii, the title will not be in the list, not even after a restore, until you start the game once.")
+                                             : _("After the wipe, restore a backup before you close SaveMii, or start the game once. If not, the title will not be in the list the next time.")) +
            "\n\n" + _("Continue?");
 }
 

@@ -931,7 +931,7 @@ int backupAllSave(Title *titles, int count, const std::string &batchDatetime, in
                                         }
                                         continue;
                                     }
-                                    Console::showMessage(ERROR_CONFIRM, _("%s\n\nIt cannot be exported: some file names\nare not allowed in the SD card."), titles[i].shortName);
+                                    Console::showMessage(ERROR_CONFIRM, _("%s\n\nIt cannot be exported: some file names\nare not allowed on the SD card."), titles[i].shortName);
                                 }
                             } else {
                                 FAT32EscapeFileManager::active_fat32_escape_file_manager.reset();
@@ -1220,7 +1220,7 @@ update_metadata_and_return:
 /// @return
 bool canRestoreDataBin(Title *title, uint8_t slot, eSlotType slot_type, bool interactive) {
     if (!DataBin::shared_keys_initialized) {
-        Console::showMessage(ERROR_CONFIRM, _("%s\n\nThe data.bin has not been restored: there are no shared keys to decrypt it. Savedata in the console has not been changed.\n\n%s"), title->shortName, DataBin::errors_initializing_keys.c_str());
+        Console::showMessage(ERROR_CONFIRM, _("%s\n\nThe data.bin has not been restored: there are no shared keys to decrypt it. Savedata on the console has not been changed.\n\n%s"), title->shortName, DataBin::errors_initializing_keys.c_str());
         return false;
     }
 
@@ -1233,7 +1233,7 @@ bool canRestoreDataBin(Title *title, uint8_t slot, eSlotType slot_type, bool int
     bool validSignature = false;
     char *error_message = nullptr;
     if (DataBin::verify(dataBinPath.c_str(), &validSignature, error_message) != DBIN_OK) {
-        Console::showMessage(ERROR_CONFIRM, _("%s\n\nThe data.bin has not been restored: it is damaged, or the keys are wrong. Savedata in the console has not been changed.\n\n%s"), title->shortName, error_message);
+        Console::showMessage(ERROR_CONFIRM, _("%s\n\nThe data.bin has not been restored: it is damaged, or the keys are wrong. Savedata on the console has not been changed.\n\n%s"), title->shortName, error_message);
         return false;
     }
 
@@ -1243,7 +1243,7 @@ bool canRestoreDataBin(Title *title, uint8_t slot, eSlotType slot_type, bool int
     if (interactive)
         return Console::promptConfirm(ST_WARNING, _("The signature of this data.bin is not valid. The file can be damaged, or it was changed with a tool that does not sign it.\n\nRestore it anyway?"));
 
-    Console::showMessage(ERROR_CONFIRM, _("%s\n\nThe data.bin has not been restored: its signature is not valid and it can be damaged. Savedata in the console has not been changed.\n\nTo restore it anyway, use the Restore task of the title."), title->shortName);
+    Console::showMessage(ERROR_CONFIRM, _("%s\n\nThe data.bin has not been restored: its signature is not valid and it can be damaged. Savedata on the console has not been changed.\n\nTo restore it anyway, use the Restore task of the title."), title->shortName);
     return false;
 }
 

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: json 2po\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-01 12:32+0100\n"
+"POT-Creation-Date: 2027-01-01 17:14+0100\n"
 "PO-Revision-Date: 2026-02-12 16:46+0100\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -37,145 +37,158 @@ msgstr "Хран+Имя"
 msgid "Storage+Name"
 msgstr "Хран+Имя"
 
-#: src/utils/DataBinUnpack.cpp:67 src/utils/DataBinUnpack.cpp:102
-#: src/utils/DataBinUnpack.cpp:208
+#: src/utils/DataBinUnpack.cpp:77 src/utils/DataBinUnpack.cpp:155
+#: src/utils/DataBinUnpack.cpp:304 src/utils/DataBinUnpack.cpp:329
+#: src/utils/DataBinUnpack.cpp:398 src/utils/DataBinUnpack.cpp:409
 #, c-format
 msgid "Error reading file header: %s"
 msgstr "Ошибка чтения заголовка файла: %s"
 
-#: src/utils/DataBinUnpack.cpp:67 src/utils/DataBinUnpack.cpp:331
-#: src/utils/DataBinUnpack.cpp:398 src/utils/DataBinUnpack.cpp:415
+#: src/utils/DataBinUnpack.cpp:77 src/utils/DataBinUnpack.cpp:377
+#: src/utils/DataBinUnpack.cpp:409 src/utils/DataBinUnpack.cpp:421
+#: src/utils/DataBinUnpack.cpp:536 src/utils/DataBinUnpack.cpp:553
 msgid "Probably trying to read beyond file size"
 msgstr "Возможная попытка чтения за пределами размера файла"
 
-#: src/utils/DataBinUnpack.cpp:78 src/utils/DataBinUnpack.cpp:114
+#: src/utils/DataBinUnpack.cpp:88 src/utils/DataBinUnpack.cpp:167
 msgid "Error: MD5 mismatch"
 msgstr "Ошибка: MD5 не совпадает"
 
-#: src/utils/DataBinUnpack.cpp:82 src/utils/DataBinUnpack.cpp:119
+#: src/utils/DataBinUnpack.cpp:92 src/utils/DataBinUnpack.cpp:172
 msgid "Error: bad file header size"
 msgstr "Ошибка: неверный размер заголовка файла"
 
-#: src/utils/DataBinUnpack.cpp:127 src/utils/DataBinUnpack.cpp:280
-#, c-format
-msgid "Error creating folder %s: %s"
-msgstr "Ошибка при создании папки %s: %s"
-
-#: src/utils/DataBinUnpack.cpp:144 src/utils/DataBinUnpack.cpp:255
-#: src/utils/DataBinUnpack.cpp:356 src/utils/DataBinUnpack.cpp:386
-#: src/utils/DataBinUnpack.cpp:451 src/utils/DataBinPack.cpp:106
-#: src/utils/DataBinPack.cpp:395 src/utils/DataBinPack.cpp:527
-#: src/utils/DataBinPack.cpp:534 src/utils/DataBin.cpp:31
-#: src/utils/DataBin.cpp:122 src/utils/DataBin.cpp:187
-#: src/utils/DataBin.cpp:231
-#, c-format
-msgid "Error opening file %s: %s"
-msgstr "Ошибка при открытии файла %s: %s"
-
-#: src/utils/DataBinUnpack.cpp:148
-#, c-format
-msgid "Error writing file %s: %s"
-msgstr "Ошибка при записи файла %s: %s"
-
-#: src/utils/DataBinUnpack.cpp:153 src/utils/DataBinUnpack.cpp:266
-#: src/utils/DataBinPack.cpp:582 src/utils/DataBinPack.cpp:591
-#, c-format
-msgid "Error closing file %s: %s"
-msgstr "Ошибка при закрытии файла %s: %s"
-
-#: src/utils/DataBinUnpack.cpp:160 src/utils/DataBinUnpack.cpp:291
-#: src/utils/DataBinUnpack.cpp:475
+#: src/utils/DataBinUnpack.cpp:113
 #, c-format
 msgid "Error setting permissions for file %s: %s"
 msgstr "Ошибка при установке прав для файла %s: %s"
 
-#: src/utils/DataBinUnpack.cpp:172 src/utils/DataBinUnpack.cpp:398
+#: src/utils/DataBinUnpack.cpp:127 src/utils/DataBinUnpack.cpp:476
+#: src/utils/DataBinUnpack.cpp:494 src/utils/DataBinUnpack.cpp:524
+#: src/utils/DataBinUnpack.cpp:592 src/utils/DataBinPack.cpp:111
+#: src/utils/DataBinPack.cpp:399 src/utils/DataBinPack.cpp:532
+#: src/utils/DataBinPack.cpp:539 src/utils/DataBin.cpp:31
+#: src/utils/DataBin.cpp:123 src/utils/DataBin.cpp:188
+#: src/utils/DataBin.cpp:232
+#, c-format
+msgid "Error opening file %s: %s"
+msgstr "Ошибка при открытии файла %s: %s"
+
+#: src/utils/DataBinUnpack.cpp:132
+#, c-format
+msgid "Error writing file %s: %s"
+msgstr "Ошибка при записи файла %s: %s"
+
+#: src/utils/DataBinUnpack.cpp:134 src/utils/DataBinPack.cpp:587
+#: src/utils/DataBinPack.cpp:596
+#, c-format
+msgid "Error closing file %s: %s"
+msgstr "Ошибка при закрытии файла %s: %s"
+
+#: src/utils/DataBinUnpack.cpp:180 src/utils/DataBinUnpack.cpp:287
+#, c-format
+msgid "Error creating folder %s: %s"
+msgstr "Ошибка при создании папки %s: %s"
+
+#: src/utils/DataBinUnpack.cpp:205 src/utils/DataBinUnpack.cpp:536
 #, c-format
 msgid "Error reading Bk header: %s"
 msgstr "Ошибка чтения заголовка Bk: %s"
 
-#: src/utils/DataBinUnpack.cpp:177 src/utils/DataBinUnpack.cpp:403
+#: src/utils/DataBinUnpack.cpp:210 src/utils/DataBinUnpack.cpp:541
 msgid "Error: no Bk header"
 msgstr "Ошибка: заголовок Bk отсутствует"
 
-#: src/utils/DataBinUnpack.cpp:179 src/utils/DataBinUnpack.cpp:408
+#: src/utils/DataBinUnpack.cpp:212 src/utils/DataBinUnpack.cpp:546
 msgid "Error: wrong Bk header size"
 msgstr "Ошибка: неверный размер заголовка Bk"
 
-#: src/utils/DataBinUnpack.cpp:190
+#: src/utils/DataBinUnpack.cpp:223
 msgid "Error: bad backup header (total_size too small)"
 msgstr "Ошибка: неверный заголовок резервной копии (total_size слишком мал)"
 
-#: src/utils/DataBinUnpack.cpp:213
+#: src/utils/DataBinUnpack.cpp:248
 msgid "Error: bad file header magic number"
 msgstr "Ошибка: неверное магическое число заголовка файла"
 
-#: src/utils/DataBinUnpack.cpp:226
+#: src/utils/DataBinUnpack.cpp:255
 msgid "Error: bad file header (unterminated name)"
 msgstr "Ошибка: неверный заголовок файла (незавершённое имя)"
 
-#: src/utils/DataBinUnpack.cpp:228
+#: src/utils/DataBinUnpack.cpp:257
 msgid "Error: unsafe entry name in data.bin"
 msgstr "Ошибка: небезопасное имя записи в data.bin"
 
-#: src/utils/DataBinUnpack.cpp:241 src/utils/DataBinUnpack.cpp:325
-#: src/utils/DataBinPack.cpp:389 src/utils/DataBinPack.cpp:467
+#: src/utils/DataBinUnpack.cpp:260
+msgid "Error: unhandled file type"
+msgstr "Ошибка: необрабатываемый тип файла"
+
+#: src/utils/DataBinUnpack.cpp:268 src/utils/DataBinUnpack.cpp:371
+#: src/utils/DataBinPack.cpp:393 src/utils/DataBinPack.cpp:471
 msgid "Error: cannot malloc"
 msgstr "Ошибка: не удалось выделить память (malloc)"
 
-#: src/utils/DataBinUnpack.cpp:245 src/utils/DataBinPack.cpp:110
-#: src/utils/DataBinPack.cpp:400 src/utils/DataBin.cpp:38
+#: src/utils/DataBinUnpack.cpp:272 src/utils/DataBinUnpack.cpp:421
+#: src/utils/DataBinPack.cpp:115 src/utils/DataBinPack.cpp:404
+#: src/utils/DataBin.cpp:38
 #, c-format
 msgid "Error reading file %s: %s"
 msgstr "Ошибка чтения файла %s: %s"
 
-#: src/utils/DataBinUnpack.cpp:287
-msgid "Error: unhandled file type"
-msgstr "Ошибка: необрабатываемый тип файла"
-
-#: src/utils/DataBinUnpack.cpp:309
+#: src/utils/DataBinUnpack.cpp:353 src/utils/DataBinUnpack.cpp:357
 #, c-format
 msgid "Error reading signature: %s"
 msgstr "Ошибка чтения подписи: %s"
 
-#: src/utils/DataBinUnpack.cpp:313
+#: src/utils/DataBinUnpack.cpp:361
 #, c-format
 msgid "Error reading NG cert: %s"
 msgstr "Ошибка чтения сертификата NG: %s"
 
-#: src/utils/DataBinUnpack.cpp:317
+#: src/utils/DataBinUnpack.cpp:365
 #, c-format
 msgid "Error reading AP cert: %s"
 msgstr "Ошибка чтения сертификата AP: %s"
 
-#: src/utils/DataBinUnpack.cpp:331
+#: src/utils/DataBinUnpack.cpp:377
 #, c-format
 msgid "Error reading data for sig check: %s"
 msgstr "Ошибка чтения данных для проверки подписи: %s"
 
-#: src/utils/DataBinUnpack.cpp:341 src/utils/DataBinPack.cpp:496
-msgid "Signature OK"
-msgstr "Подпись верна"
-
-#: src/utils/DataBinUnpack.cpp:343
-msgid "Error computing signature"
-msgstr "Ошибка при вычислении подписи"
-
-#: src/utils/DataBinUnpack.cpp:391
+#: src/utils/DataBinUnpack.cpp:529
 #, c-format
 msgid "Error seeking Bk header: %s"
 msgstr "Ошибка поиска заголовка Bk: %s"
 
-#: src/utils/DataBinUnpack.cpp:415
+#: src/utils/DataBinUnpack.cpp:553
 #, c-format
 msgid "Error reading file magic id: %s"
 msgstr "Ошибка чтения magic ID файла: %s"
 
-#: src/utils/DataBinUnpack.cpp:420
+#: src/utils/DataBinUnpack.cpp:558
 msgid "Error: no file magic id"
 msgstr "Ошибка: магический ID файла отсутствует"
 
-#: src/utils/DataBinUnpack.cpp:487
+#: src/utils/DataBinUnpack.cpp:623
+#, c-format
+msgid ""
+"%s\n"
+"\n"
+"Files with errors: %d"
+msgstr ""
+"%s\n"
+"\n"
+"Файлы с ошибками: %d"
+
+#: src/utils/DataBinUnpack.cpp:627 src/utils/DataBinPack.cpp:500
+msgid "Signature OK"
+msgstr "Подпись верна"
+
+#: src/utils/DataBinUnpack.cpp:627
+msgid "The signature is not valid"
+msgstr "Подпись недействительна"
+
+#: src/utils/DataBinUnpack.cpp:629
 msgid ""
 "\n"
 " >>>> Extraction OK"
@@ -183,7 +196,7 @@ msgstr ""
 "\n"
 " >>>> Извлечение завершено успешно"
 
-#: src/utils/DataBinUnpack.cpp:488 src/utils/DataBinPack.cpp:598
+#: src/utils/DataBinUnpack.cpp:630 src/utils/DataBinPack.cpp:603
 msgid ""
 "\n"
 " Press any button to continue"
@@ -192,43 +205,43 @@ msgstr ""
 " Нажмите любую кнопку для продолжения"
 
 #: src/utils/TitleUtils.cpp:82 src/utils/TitleUtils.cpp:106
-#: src/utils/TitleUtils.cpp:149 src/utils/TitleUtils.cpp:194
-#: src/utils/TitleUtils.cpp:456 src/utils/TitleUtils.cpp:626
-#: src/utils/TitleUtils.cpp:650 src/utils/TitleUtils.cpp:693
-#: src/utils/TitleUtils.cpp:738
+#: src/utils/TitleUtils.cpp:149 src/utils/TitleUtils.cpp:198
+#: src/utils/TitleUtils.cpp:462 src/utils/TitleUtils.cpp:653
+#: src/utils/TitleUtils.cpp:682 src/utils/TitleUtils.cpp:725
+#: src/utils/TitleUtils.cpp:777
 msgid "Out of memory."
 msgstr "Недостаточно памяти."
 
-#: src/utils/TitleUtils.cpp:285 src/utils/TitleUtils.cpp:824
+#: src/utils/TitleUtils.cpp:292 src/utils/TitleUtils.cpp:867
 msgid "CORRUPTED METADATA"
 msgstr "ПОВРЕЖДЁННЫЕ МЕТАДАННЫЕ"
 
-#: src/utils/TitleUtils.cpp:378 src/utils/TitleUtils.cpp:591
-#: src/utils/TitleUtils.cpp:889
+#: src/utils/TitleUtils.cpp:384 src/utils/TitleUtils.cpp:598
+#: src/utils/TitleUtils.cpp:930
 #, c-format
 msgid "Loaded %i Wii U titles."
 msgstr "Загружено %i тайтлов Wii U."
 
-#: src/utils/TitleUtils.cpp:549
+#: src/utils/TitleUtils.cpp:557
 #, c-format
 msgid "%s [%s%s] (No banner.bin)"
 msgstr "%s [%s%s] (Нет banner.bin)"
 
-#: src/utils/TitleUtils.cpp:592 src/utils/TitleUtils.cpp:890
+#: src/utils/TitleUtils.cpp:599 src/utils/TitleUtils.cpp:931
 #, c-format
 msgid "Loaded %i Wii titles."
 msgstr "Загружено %i тайтлов Wii."
 
-#: src/utils/TitleUtils.cpp:891
+#: src/utils/TitleUtils.cpp:932
 #, c-format
 msgid "Loaded %i Wii U Sys titles."
 msgstr "Загружено %i игр Wii U Sys."
 
-#: src/utils/TitleUtils.cpp:1122 src/utils/DataBinPack.cpp:148
-#: src/BackupSetList.cpp:449 src/BackupSetList.cpp:455
+#: src/utils/TitleUtils.cpp:1167 src/utils/DataBinPack.cpp:153
+#: src/BackupSetList.cpp:469 src/BackupSetList.cpp:475
 #: src/menu/BackupSetContentListState.cpp:223
-#: src/menu/BackupSetContentListState.cpp:440
-#: src/menu/BackupSetContentListState.cpp:447
+#: src/menu/BackupSetContentListState.cpp:449
+#: src/menu/BackupSetContentListState.cpp:456
 #, c-format
 msgid "Error opening dir %s: %s"
 msgstr "Ошибка открытия папки %s: %s"
@@ -295,67 +308,122 @@ msgstr ""
 "\n"
 "Все остальные функции savemii не затронуты"
 
-#: src/utils/MiiUtils.cpp:38
-msgid "Unable to obtain MiiMaker title information. Let's try to find it..."
-msgstr "Не удалось получить информацию о названии MiiMaker. Давайте попробуем найти ее..."
+#: src/utils/SaveSpace.cpp:122
+#, c-format
+msgid ""
+"\n"
+"\n"
+"Needed: %s\n"
+"Free: %s"
+msgstr ""
+"\n"
+"\n"
+"Нужно: %s\n"
+"Свободно: %s"
 
-#: src/utils/MiiUtils.cpp:75
+#: src/utils/SaveSpace.cpp:133 src/utils/SaveSpace.cpp:281
+#, c-format
+msgid "There is not enough space in %s."
+msgstr "В %s недостаточно места."
+
+#: src/utils/SaveSpace.cpp:191
+#, c-format
+msgid "There is not enough space in the folder '%s' of this title. The console gives it a fixed size."
+msgstr "В папке '%s' этого тайтла недостаточно места. Консоль выделяет ей фиксированный размер."
+
+#: src/utils/SaveSpace.cpp:218 src/utils/FSUtils.cpp:487
+msgid ""
+"\n"
+"\n"
+"beware: if you haven't done it, try to wipe savedata before restoring"
+msgstr ""
+"\n"
+"\n"
+"будьте осторожны: если вы этого не сделали, попробуйте стереть данные \n"
+"сохранения перед восстановлением"
+
+#: src/utils/SaveSpace.cpp:254
+msgid "There is not enough space on the SD."
+msgstr "На SD недостаточно места."
+
+#: src/utils/MiiUtils.cpp:49
 msgid "Unable to obtain MiiMaker region. Disabling Internal WII U MiiDB"
 msgstr "Не удалось получить регион MiiMaker. Отключение внутренней базы данных MiiDB для WII U"
 
-#: src/utils/MiiUtils.cpp:106
+#: src/utils/MiiUtils.cpp:77
 msgid "Internal Wii U Mii Database"
 msgstr "Внутренняя база данных Mii Wii U"
 
-#: src/utils/MiiUtils.cpp:107
+#: src/utils/MiiUtils.cpp:78
 msgid "Custom Wii U Mii Database on SD"
 msgstr "Пользовательская база данных Mii Wii U на SD"
 
-#: src/utils/MiiUtils.cpp:108
+#: src/utils/MiiUtils.cpp:79
 msgid "Stage Folder for Wii U Miis on SD"
 msgstr "Папка Stage для Miis Wii U на SD"
 
-#: src/utils/MiiUtils.cpp:109
+#: src/utils/MiiUtils.cpp:80
 msgid "Internal vWii Mii Database"
 msgstr "Внутренняя база данных Mii vWii"
 
-#: src/utils/MiiUtils.cpp:110
+#: src/utils/MiiUtils.cpp:81
 msgid "Custom vWii Mii Database on SD"
 msgstr "Пользовательская база данных Mii vWii на SD"
 
-#: src/utils/MiiUtils.cpp:111
+#: src/utils/MiiUtils.cpp:82
 msgid "Stage Folder for vWii Miis on SD"
 msgstr "Папка Stage для Miis vWii на SD"
 
-#: src/utils/MiiUtils.cpp:112
+#: src/utils/MiiUtils.cpp:83
 msgid "Miis from Internal Account DB"
 msgstr "Mii из внутренней базы данных учетных записей"
 
-#: src/utils/MiiUtils.cpp:113
+#: src/utils/MiiUtils.cpp:84
 msgid "Miis from Custom Account DB on SD"
 msgstr "Mii из базы данных пользовательских учетных записей на SD-карте"
 
-#: src/utils/MiiUtils.cpp:114
+#: src/utils/MiiUtils.cpp:85
 msgid "Stage folder for Account Miis on SD"
 msgstr "Папка Stage для Miis учетной записи на SD"
 
-#: src/utils/MiiUtils.cpp:115
+#: src/utils/MiiUtils.cpp:86
 msgid "SaveGameManager GX Miis stage folder on SD"
 msgstr "Папка этапов Miis SaveGameManager GX на SD-карте"
 
-#: src/utils/MiiUtils.cpp:118
+#: src/utils/MiiUtils.cpp:89
 msgid "Internal Stadio save DB"
 msgstr "Внутренняя база данных сохранений Stadio"
 
-#: src/utils/MiiUtils.cpp:119
+#: src/utils/MiiUtils.cpp:90
 msgid "Custom Stadio save DB"
 msgstr "Пользовательская база сохранений Stadio"
 
-#: src/utils/MiiUtils.cpp:185
+#: src/utils/MiiUtils.cpp:137
 msgid "Wii U Mii Database mounted on USB"
 msgstr "База данных Mii Wii U смонтирована на USB"
 
-#: src/utils/MiiUtils.cpp:249
+#: src/utils/MiiUtils.cpp:139
+msgid "Miis from the Account DB mounted on USB"
+msgstr "Mii из базы данных учётных записей на USB"
+
+#: src/utils/MiiUtils.cpp:140
+msgid "Stadio save DB mounted on USB"
+msgstr "База данных сохранений Stadio на USB"
+
+#: src/utils/MiiUtils.cpp:213
+#, c-format
+msgid ""
+"The automatic backup of the Mii databases is not complete. What is missing will be copied the next time you open Mii Management.\n"
+"\n"
+"You will find the rest here:\n"
+"%s"
+msgstr ""
+"Автоматическая резервная копия баз данных Mii неполная. Недостающее будет скопировано, когда вы в следующий раз откроете «Управление Mii».\n"
+"\n"
+"Остальное вы найдёте здесь:\n"
+"%s"
+
+#: src/utils/MiiUtils.cpp:217
 #, c-format
 msgid ""
 "In case you need these files in the future, you will find them here:\n"
@@ -364,27 +432,27 @@ msgstr ""
 "Если вам понадобятся эти файлы в будущем, вы найдете их здесь:\n"
 "%s"
 
-#: src/utils/MiiUtils.cpp:330 src/utils/MiiUtils.cpp:433
-#: src/utils/MiiUtils.cpp:555 src/utils/MiiUtils.cpp:824
+#: src/utils/MiiUtils.cpp:301 src/utils/MiiUtils.cpp:399
+#: src/utils/MiiUtils.cpp:521 src/utils/MiiUtils.cpp:791
 msgid "Aborting Task - MiiProcesSharedState is not completely initialized"
 msgstr "Прерывание задачи - MiiProcesSharedState не полностью инициализирован"
 
-#: src/utils/MiiUtils.cpp:337 src/utils/MiiUtils.cpp:440
+#: src/utils/MiiUtils.cpp:308 src/utils/MiiUtils.cpp:406
 msgid "Aborting Task - Target Repo is null"
 msgstr "Прерывание задачи - Целевой репозиторий равен null"
 
-#: src/utils/MiiUtils.cpp:343
+#: src/utils/MiiUtils.cpp:314
 #, c-format
 msgid "Aborting Task - Unable to open repo %s"
 msgstr "Прерывание задачи - Невозможно открыть репозиторий %s"
 
-#: src/utils/MiiUtils.cpp:351 src/utils/MiiUtils.cpp:448
-#: src/utils/MiiUtils.cpp:457
+#: src/utils/MiiUtils.cpp:322 src/utils/MiiUtils.cpp:414
+#: src/utils/MiiUtils.cpp:423
 #, c-format
 msgid "Aborting Task - Unable to open and populate repo %s"
 msgstr "Прерывание задачи - Невозможно открыть и заполнить репозиторий %s"
 
-#: src/utils/MiiUtils.cpp:359
+#: src/utils/MiiUtils.cpp:330
 msgid ""
 "You are exporting duplicated Miis. They are marked with DUP or D in the listings.\n"
 "\n"
@@ -398,13 +466,13 @@ msgstr ""
 "\n"
 "Пожалуйста, исправьте это, обновив информацию о miiid или normal/special/temp или device для одного из них."
 
-#: src/utils/MiiUtils.cpp:382 src/utils/MiiUtils.cpp:503
-#: src/utils/MiiUtils.cpp:783 src/menu/MiiSelectState.cpp:587
+#: src/utils/MiiUtils.cpp:353 src/utils/MiiUtils.cpp:469
+#: src/utils/MiiUtils.cpp:750 src/menu/MiiSelectState.cpp:587
 #, c-format
 msgid "Error extracting MiiData for %s (by %s)"
 msgstr "Ошибка извлечения MiiData для %s (от %s)"
 
-#: src/utils/MiiUtils.cpp:396
+#: src/utils/MiiUtils.cpp:367
 msgid ""
 "Errors detected during export.\n"
 "Do you want to save the database?"
@@ -412,7 +480,7 @@ msgstr ""
 "Обнаружены ошибки во время экспорта.\n"
 "Вы хотите сохранить базу данных?"
 
-#: src/utils/MiiUtils.cpp:465
+#: src/utils/MiiUtils.cpp:431
 msgid ""
 "You are importing duplicated Miis. They are marked with DUP or D in the listings.\n"
 "\n"
@@ -426,7 +494,7 @@ msgstr ""
 "\n"
 "Пожалуйста, исправьте это, обновив информацию о miiid или normal/special/temp или device для одного из них."
 
-#: src/utils/MiiUtils.cpp:519
+#: src/utils/MiiUtils.cpp:485
 msgid ""
 "Errors detected during import.\n"
 "Do you want to save the database?"
@@ -434,7 +502,7 @@ msgstr ""
 "Обнаружены ошибки во время импорта.\n"
 "Вы хотите сохранить базу данных?"
 
-#: src/utils/MiiUtils.cpp:528 src/utils/MiiUtils.cpp:808
+#: src/utils/MiiUtils.cpp:494 src/utils/MiiUtils.cpp:775
 msgid ""
 "Duplicated Miis found in the repo. They are marked with DUP or D in the listings.\n"
 "\n"
@@ -448,17 +516,17 @@ msgstr ""
 "\n"
 "Пожалуйста, исправьте это, обновив его MiiId, или переключив флаг normal/special/temp, или обновив информацию об устройстве для одного из них."
 
-#: src/utils/MiiUtils.cpp:584
+#: src/utils/MiiUtils.cpp:550
 #, c-format
 msgid "Unable to remove %s (by %s) from favorites section. Error extracting MiiData"
 msgstr "Не удалось удалить %s (по %s) из раздела избранного. Ошибка извлечения MiiData"
 
-#: src/utils/MiiUtils.cpp:588
+#: src/utils/MiiUtils.cpp:554
 #, c-format
 msgid "Error wiping MiiData for %s (by %s)"
 msgstr "Ошибка очистки MiiData для %s (от %s)"
 
-#: src/utils/MiiUtils.cpp:605
+#: src/utils/MiiUtils.cpp:571
 msgid ""
 "Errors detected during wipe.\n"
 "Do you want to save the database?"
@@ -466,50 +534,54 @@ msgstr ""
 "Обнаружены ошибки во время очистки.\n"
 "Вы хотите сохранить базу данных?"
 
-#: src/utils/MiiUtils.cpp:660 src/utils/DataBin.cpp:357 src/savemng.cpp:1589
+#: src/utils/MiiUtils.cpp:626 src/utils/DataBin.cpp:358 src/savemng.cpp:1846
 msgid "Please wait. First write to (some) SDs can take several seconds."
 msgstr "Пожалуйста, подождите. Первая запись на (некоторые) SD может занять несколько секунд."
 
-#: src/utils/MiiUtils.cpp:673
+#: src/utils/MiiUtils.cpp:639
 msgid "Transforming mii"
 msgstr "Преобразование mii"
 
-#: src/utils/MiiUtils.cpp:676
+#: src/utils/MiiUtils.cpp:642
 msgid "Wiping mii"
 msgstr "Очистка Mii"
 
-#: src/utils/MiiUtils.cpp:679
+#: src/utils/MiiUtils.cpp:645
 #, c-format
 msgid "Copying from: %s"
 msgstr "Копирование из: %s"
 
-#: src/utils/MiiUtils.cpp:680 src/utils/DataBin.cpp:369
-#: src/utils/DataBin.cpp:372 src/utils/FSUtils.cpp:614 src/savemng.cpp:1745
+#: src/utils/MiiUtils.cpp:646 src/utils/DataBin.cpp:370
+#: src/utils/DataBin.cpp:373 src/utils/FSUtils.cpp:667 src/savemng.cpp:2024
 #, c-format
 msgid "To: %s"
 msgstr "В %s"
 
-#: src/utils/MiiUtils.cpp:686 src/utils/DataBin.cpp:387
-#: src/utils/FSUtils.cpp:618 src/utils/FSUtils.cpp:637
+#: src/utils/MiiUtils.cpp:652 src/utils/DataBin.cpp:388
+#: src/utils/FSUtils.cpp:671 src/utils/FSUtils.cpp:690
 msgid "Will abort..."
 msgstr "Будет прервано..."
 
-#: src/utils/MiiUtils.cpp:689 src/utils/DataBin.cpp:390
-#: src/utils/FSUtils.cpp:621 src/utils/FSUtils.cpp:640
+#: src/utils/MiiUtils.cpp:655 src/utils/DataBin.cpp:391
+#: src/utils/FSUtils.cpp:674 src/utils/FSUtils.cpp:693
 msgid "Abort:\\ue083+\\ue046"
 msgstr "Abort:\\ue083+\\ue046"
 
-#: src/utils/MiiUtils.cpp:730
+#: src/utils/MiiUtils.cpp:698
 #, c-format
 msgid "Mii %s is Special and will be deleted by the Mii editor if it has the the Share flag on. Please first convert it to a Normal one."
 msgstr "Mii %s является специальным и будет удален редактором Mii, если у него включен флаг Share. Пожалуйста, сначала преобразуйте его в обычный."
 
-#: src/utils/MiiUtils.cpp:757
+#: src/utils/MiiUtils.cpp:698
+msgid "Nothing has been changed in this Mii."
+msgstr "В этом Mii ничего не изменено."
+
+#: src/utils/MiiUtils.cpp:725
 #, c-format
 msgid "Share attribute will be disabled for Mii %s as it will be transformed to a Special one."
 msgstr "Атрибут Share будет отключен для Mii %s, так как он будет преобразован в Special."
 
-#: src/utils/MiiUtils.cpp:800
+#: src/utils/MiiUtils.cpp:767
 msgid ""
 "Errors detected during transform.\n"
 "Do you want to save the database?"
@@ -517,60 +589,62 @@ msgstr ""
 "Обнаружены ошибки во время преобразования.\n"
 "Вы хотите сохранить базу данных?"
 
-#: src/utils/MiiUtils.cpp:845
+#: src/utils/MiiUtils.cpp:812
+msgid ""
+"Mii Maker has not created its savedata on the console yet.\n"
+"\n"
+"Open Mii Maker once, and come back."
+msgstr ""
+"Mii Maker ещё не создал свои сохранения на консоли.\n"
+"\n"
+"Откройте Mii Maker один раз и вернитесь."
+
+#: src/utils/MiiUtils.cpp:818
 #, c-format
 msgid "DB file for %s not found. Do you want to initialize it?"
 msgstr "Файл базы данных для %s не найден. Хотите ли вы его инициализировать?"
 
-#: src/utils/MiiUtils.cpp:847
+#: src/utils/MiiUtils.cpp:820
 #, c-format
 msgid "Do you want to initialize db file %s? (ALL MIIS WILL BE WIPED!!!)"
 msgstr "Вы хотите инициализировать файл базы данных %s? (ВСЕ MIIS БУДУТ УДАЛЕНЫ!!!)"
 
-#: src/utils/MiiUtils.cpp:853
+#: src/utils/MiiUtils.cpp:826
 #, c-format
 msgid "Db file %s initialized"
 msgstr "Файл базы данных %s инициализирован"
 
-#: src/utils/MiiUtils.cpp:856
+#: src/utils/MiiUtils.cpp:829
 #, c-format
 msgid "Error initializing db file %s"
 msgstr "Ошибка инициализации файла базы данных %s"
 
-#: src/utils/MiiUtils.cpp:858
+#: src/utils/MiiUtils.cpp:831
 #, c-format
 msgid "Initialize task for %s aborted"
 msgstr "Задача инициализации для %s прервана"
 
-#: src/utils/MiiUtils.cpp:872 src/menu/MiiDBOptionsState.cpp:59
+#: src/utils/MiiUtils.cpp:845 src/menu/MiiDBOptionsState.cpp:62
 msgid "This action is not supported on the selected repo."
 msgstr "Это действие не поддерживается для выбранного репозитория."
 
-#: src/utils/MiiUtils.cpp:898 src/mii/MiiAccountRepo.cpp:410
-#: src/mii/MiiRepo.cpp:130 src/mii/MiiRepo.cpp:216 src/mii/MiiRepo.cpp:285
-#: src/savemng.cpp:408 src/savemng.cpp:525 src/savemng.cpp:589
-#: src/savemng.cpp:1126
-msgid "Backup current savedata first to next empty slot?"
-msgstr "Сохранить текущее сохранение в следующий пустой слот?"
-
-#: src/utils/MiiUtils.cpp:899
+#: src/utils/MiiUtils.cpp:870
 msgid "pre-XRestore backup"
 msgstr "pre-XRestore backup"
 
-#: src/utils/MiiUtils.cpp:900
+#: src/utils/MiiUtils.cpp:870
 msgid "Backup Failed - XRestore aborted !!"
 msgstr "Резервное копирование не удалось — XRestore прервано!!"
 
-#: src/utils/MiiUtils.cpp:926 src/utils/MiiUtils.cpp:938
-#: src/mii/MiiStadioSav.cpp:334 src/mii/MiiStadioSav.cpp:343
-#: src/mii/MiiAccountRepo.cpp:278 src/mii/MiiAccountRepo.cpp:287
-#: src/mii/MiiFileRepo.cpp:387 src/mii/MiiFileRepo.cpp:396
+#: src/utils/MiiUtils.cpp:895 src/utils/MiiUtils.cpp:907
+#: src/utils/SafeFile.cpp:140 src/mii/MiiAccountRepo.cpp:288
+#: src/mii/MiiAccountRepo.cpp:297
 msgid "Unrecoverable Error - Please restore db from a Backup"
 msgstr "Неустранимая ошибка - пожалуйста, восстановите базу данных из резервной копии"
 
-#: src/utils/MiiUtils.cpp:929 src/utils/MiiUtils.cpp:941
-#: src/mii/MiiStadioSav.cpp:333 src/mii/MiiAccountRepo.cpp:277
-#: src/mii/MiiAccountRepo.cpp:292 src/mii/MiiFileRepo.cpp:386
+#: src/utils/MiiUtils.cpp:898 src/utils/MiiUtils.cpp:910
+#: src/utils/SafeFile.cpp:67 src/mii/MiiAccountRepo.cpp:287
+#: src/mii/MiiAccountRepo.cpp:302 src/savemng.cpp:1083
 #, c-format
 msgid ""
 "Error renaming file \n"
@@ -583,7 +657,7 @@ msgstr ""
 "\n"
 "%s"
 
-#: src/utils/MiiUtils.cpp:930 src/utils/MiiUtils.cpp:934
+#: src/utils/MiiUtils.cpp:899 src/utils/MiiUtils.cpp:903
 #, c-format
 msgid ""
 "Restored full account %s on %s account. \n"
@@ -594,10 +668,8 @@ msgstr ""
 "\n"
 "При необходимости восстановите резервную копию базы данных."
 
-#: src/utils/MiiUtils.cpp:933 src/mii/MiiStadioSav.cpp:339
-#: src/mii/MiiStadioSav.cpp:342 src/mii/MiiAccountRepo.cpp:283
-#: src/mii/MiiAccountRepo.cpp:286 src/mii/MiiFileRepo.cpp:392
-#: src/mii/MiiFileRepo.cpp:395
+#: src/utils/MiiUtils.cpp:902 src/utils/SafeFile.cpp:62
+#: src/mii/MiiAccountRepo.cpp:293 src/mii/MiiAccountRepo.cpp:296
 #, c-format
 msgid ""
 "Error removing db file %s\n"
@@ -610,7 +682,7 @@ msgstr ""
 "%s\n"
 "\n"
 
-#: src/utils/MiiUtils.cpp:937
+#: src/utils/MiiUtils.cpp:906
 #, c-format
 msgid ""
 "Error restoring db file %s\n"
@@ -623,97 +695,102 @@ msgstr ""
 "%s\n"
 "\n"
 
-#: src/utils/MiiUtils.cpp:992 src/utils/MiiUtils.cpp:1008
+#: src/utils/MiiUtils.cpp:961 src/utils/MiiUtils.cpp:977
 #, c-format
 msgid "Account %s does not exist in primary Account DB %s"
 msgstr "Учетная запись %s не существует в основной базе данных учетных записей %s"
 
 #: src/utils/DataBinPack.cpp:49 src/utils/DataBinPack.cpp:97
-#: src/utils/DataBinPack.cpp:192 src/utils/DataBinPack.cpp:298
-#: src/utils/StatManager.cpp:263
+#: src/utils/DataBinPack.cpp:196 src/utils/DataBinPack.cpp:302
+#: src/utils/StatManager.cpp:312
 #, c-format
 msgid "Error getting stat for %s: %s"
 msgstr "Ошибка получения стат. данных для %s: %s"
 
-#: src/utils/DataBinPack.cpp:78 src/utils/DataBinPack.cpp:325
+#: src/utils/DataBinPack.cpp:78 src/utils/DataBinPack.cpp:329
 #, c-format
 msgid "Error reading toc: %s"
 msgstr "Ошибка чтения оглавления (toc): %s"
 
-#: src/utils/DataBinPack.cpp:129
+#: src/utils/DataBinPack.cpp:103
+#, c-format
+msgid "Error: wrong size of banner.bin: %u bytes"
+msgstr "Ошибка: неверный размер banner.bin: %u байт"
+
+#: src/utils/DataBinPack.cpp:134
 #, c-format
 msgid "Error writing main header: %s"
 msgstr "Ошибка записи основного заголовка: %s"
 
-#: src/utils/DataBinPack.cpp:169
+#: src/utils/DataBinPack.cpp:170
 #, c-format
 msgid "Error: path too long: %s"
 msgstr "Ошибка: слишком длинный путь: %s"
 
-#: src/utils/DataBinPack.cpp:175
+#: src/utils/DataBinPack.cpp:179
 #, c-format
 msgid "Error: file name too long for arxiving: %s"
 msgstr "Ошибка: имя файла слишком длинное для архивации: %s"
 
-#: src/utils/DataBinPack.cpp:181
+#: src/utils/DataBinPack.cpp:185
 #, c-format
 msgid "Error: not a regular file or a directory: %s"
 msgstr "Ошибка: не является обычным файлом или папкой: %s"
 
-#: src/utils/DataBinPack.cpp:200 src/utils/DataBinPack.cpp:307
+#: src/utils/DataBinPack.cpp:204 src/utils/DataBinPack.cpp:311
 #, c-format
 msgid "Error: too many files to archive (max %d)"
 msgstr "Ошибка: слишком много файлов для архивации (макс. %d)"
 
-#: src/utils/DataBinPack.cpp:228
+#: src/utils/DataBinPack.cpp:232
 #, c-format
 msgid "Error closing dir %s: %s"
 msgstr "Ошибка закрытия папки %s: %s"
 
-#: src/utils/DataBinPack.cpp:287
+#: src/utils/DataBinPack.cpp:291
 msgid "Error: no space in TOC line"
 msgstr "Ошибка: нет места в строке TOC"
 
-#: src/utils/DataBinPack.cpp:293
+#: src/utils/DataBinPack.cpp:297
 #, c-format
 msgid "Error: wiggle - path too long: %s"
 msgstr "Ошибка: wiggle — путь слишком длинный: %s"
 
-#: src/utils/DataBinPack.cpp:348
+#: src/utils/DataBinPack.cpp:352
 #, c-format
 msgid "Error writing Bk header: %s"
 msgstr "Ошибка записи заголовка Bk: %s"
 
-#: src/utils/DataBinPack.cpp:378
+#: src/utils/DataBinPack.cpp:382
 #, c-format
 msgid "Error writing file header %d: %s"
 msgstr "Ошибка записи заголовка файла %d: %s"
 
-#: src/utils/DataBinPack.cpp:412
+#: src/utils/DataBinPack.cpp:416
 #, c-format
 msgid "Error writing file data %d: %s"
 msgstr "Ошибка записи данных файла %d: %s"
 
-#: src/utils/DataBinPack.cpp:472
+#: src/utils/DataBinPack.cpp:476
 msgid "Error reading data for sig check"
 msgstr "Ошибка чтения данных для проверки подписи"
 
-#: src/utils/DataBinPack.cpp:484
+#: src/utils/DataBinPack.cpp:488
 #, c-format
 msgid "Error writing sig: %s"
 msgstr "Ошибка записи подписи: %s"
 
-#: src/utils/DataBinPack.cpp:488
+#: src/utils/DataBinPack.cpp:492
 #, c-format
 msgid "Error writing NG cert: %s"
 msgstr "Ошибка записи сертификата NG: %s"
 
-#: src/utils/DataBinPack.cpp:492
+#: src/utils/DataBinPack.cpp:496
 #, c-format
 msgid "Error writing AP cert: %s"
 msgstr "Ошибка записи сертификата AP: %s"
 
-#: src/utils/DataBinPack.cpp:597
+#: src/utils/DataBinPack.cpp:602
 msgid ""
 "\n"
 " >>>> Archiving OK"
@@ -721,7 +798,7 @@ msgstr ""
 "\n"
 " >>>> Архивация завершена успешно"
 
-#: src/utils/DataBin.cpp:78
+#: src/utils/DataBin.cpp:79
 #, c-format
 msgid ""
 "Error: missing '=' in key line:\n"
@@ -730,7 +807,7 @@ msgstr ""
 "Ошибка: отсутствует '=' в строке ключа:\n"
 "%s"
 
-#: src/utils/DataBin.cpp:88
+#: src/utils/DataBin.cpp:89
 #, c-format
 msgid ""
 "Error: wrong  key length: expected %d - found %d\n"
@@ -739,41 +816,41 @@ msgstr ""
 "Ошибка: неверная длина ключа: ожидалось %d — найдено %d\n"
 "%s"
 
-#: src/utils/DataBin.cpp:99
+#: src/utils/DataBin.cpp:100
 msgid "Error: No digits were found.\n"
 msgstr "Ошибка: Цифры не найдены.\n"
 
-#: src/utils/DataBin.cpp:102
+#: src/utils/DataBin.cpp:103
 #, c-format
 msgid "Error: Invalid character: %c\n"
 msgstr "Ошибка: Недопустимый символ: %c\n"
 
-#: src/utils/DataBin.cpp:163 src/utils/DataBin.cpp:292
+#: src/utils/DataBin.cpp:164 src/utils/DataBin.cpp:293
 #, c-format
 msgid "Cannot find keys%s in %s"
 msgstr "Не удалось найти ключи %s в %s"
 
-#: src/utils/DataBin.cpp:211
+#: src/utils/DataBin.cpp:212
 #, c-format
 msgid "MAC not found in %s"
 msgstr "MAC не найден в %s"
 
-#: src/utils/DataBin.cpp:363 src/menu/MiiDBOptionsState.cpp:112
-#: src/menu/TitleOptionsState.cpp:420
+#: src/utils/DataBin.cpp:364 src/menu/MiiDBOptionsState.cpp:117
+#: src/menu/TitleOptionsState.cpp:424
 msgid "Backup"
 msgstr "Резервное копирование"
 
-#: src/utils/DataBin.cpp:363 src/menu/MiiDBOptionsState.cpp:120
-#: src/menu/TitleOptionsState.cpp:435
+#: src/utils/DataBin.cpp:364 src/menu/MiiDBOptionsState.cpp:125
+#: src/menu/TitleOptionsState.cpp:439
 msgid "Restore"
 msgstr "Восстановить"
 
-#: src/utils/DataBin.cpp:368
+#: src/utils/DataBin.cpp:369
 #, c-format
 msgid "Extracting from: %s"
 msgstr "Извлечение из: %s"
 
-#: src/utils/DataBin.cpp:371
+#: src/utils/DataBin.cpp:372
 #, c-format
 msgid "Archiving from: %s"
 msgstr "Архивация из: %s"
@@ -830,8 +907,8 @@ msgstr "ASDFGHJKL:\""
 msgid "KB_S_3"
 msgstr "ZXCVBNM <>"
 
-#: src/utils/FSUtils.cpp:101 src/utils/FSUtils.cpp:107
-#: src/utils/FSUtils.cpp:176 src/savemng.cpp:1707 src/cfg/BaseCfg.cpp:23
+#: src/utils/FSUtils.cpp:102 src/utils/FSUtils.cpp:108
+#: src/utils/FSUtils.cpp:186 src/savemng.cpp:1986 src/cfg/BaseCfg.cpp:23
 #, c-format
 msgid ""
 "Error while creating folder:\n"
@@ -846,7 +923,7 @@ msgstr ""
 "\n"
 "%s"
 
-#: src/utils/FSUtils.cpp:136
+#: src/utils/FSUtils.cpp:144
 #, c-format
 msgid ""
 "Failed to delete folder\n"
@@ -861,7 +938,7 @@ msgstr ""
 "\n"
 "%s"
 
-#: src/utils/FSUtils.cpp:144
+#: src/utils/FSUtils.cpp:153 src/savemng.cpp:1062
 #, c-format
 msgid ""
 "Failed to delete file\n"
@@ -876,7 +953,7 @@ msgstr ""
 "\n"
 "%s"
 
-#: src/utils/FSUtils.cpp:160 src/savemng.cpp:1936
+#: src/utils/FSUtils.cpp:170 src/utils/SaveMeta.cpp:84
 #, c-format
 msgid ""
 "Error while reading folder content\n"
@@ -891,7 +968,7 @@ msgstr ""
 "\n"
 "%s"
 
-#: src/utils/FSUtils.cpp:182
+#: src/utils/FSUtils.cpp:192
 #, c-format
 msgid ""
 "Error while creating final folder:\n"
@@ -906,7 +983,7 @@ msgstr ""
 "\n"
 "%s"
 
-#: src/utils/FSUtils.cpp:231
+#: src/utils/FSUtils.cpp:242 src/utils/StatManager.cpp:33
 #, c-format
 msgid ""
 "Error\n"
@@ -919,7 +996,7 @@ msgstr ""
 "установка прав доступа для\n"
 "%s"
 
-#: src/utils/FSUtils.cpp:238
+#: src/utils/FSUtils.cpp:250
 #, c-format
 msgid ""
 "Path too long to set owner\n"
@@ -930,7 +1007,7 @@ msgstr ""
 "\n"
 "%s"
 
-#: src/utils/FSUtils.cpp:245
+#: src/utils/FSUtils.cpp:258
 #, c-format
 msgid ""
 "Error creating shim for change perms\n"
@@ -941,7 +1018,7 @@ msgstr ""
 "\n"
 "%s"
 
-#: src/utils/FSUtils.cpp:259
+#: src/utils/FSUtils.cpp:273
 #, c-format
 msgid ""
 "Error\n"
@@ -954,12 +1031,12 @@ msgstr ""
 "установка владельца %08x /группы %08x для\n"
 "%s"
 
-#: src/utils/FSUtils.cpp:336
+#: src/utils/FSUtils.cpp:365
 msgid "Cannot allocate copy buffers"
 msgstr "Не удалось выделить буферы копирования"
 
-#: src/utils/FSUtils.cpp:380 src/savemng.cpp:1960 src/savemng.cpp:2014
-#: src/cfg/BaseCfg.cpp:84
+#: src/utils/FSUtils.cpp:417 src/utils/SaveMeta.cpp:108
+#: src/utils/SaveMeta.cpp:164 src/mii/MiiRepo.cpp:211 src/cfg/BaseCfg.cpp:84
 #, c-format
 msgid ""
 "Cannot open file for read\n"
@@ -974,8 +1051,8 @@ msgstr ""
 "\n"
 "%s"
 
-#: src/utils/FSUtils.cpp:402 src/utils/FSUtils.cpp:408 src/savemng.cpp:2045
-#: src/cfg/BaseCfg.cpp:46
+#: src/utils/FSUtils.cpp:439 src/utils/FSUtils.cpp:445
+#: src/utils/FSUtils.cpp:458 src/utils/SaveMeta.cpp:195 src/cfg/BaseCfg.cpp:46
 #, c-format
 msgid ""
 "Cannot open file for write\n"
@@ -990,22 +1067,7 @@ msgstr ""
 "\n"
 "%s"
 
-#: src/utils/FSUtils.cpp:437
-msgid ""
-"\n"
-"\n"
-"beware: if you haven't done it, try to wipe savedata before restoring"
-msgstr ""
-"\n"
-"\n"
-"будьте осторожны: если вы этого не сделали, попробуйте стереть данные \n"
-"сохранения перед восстановлением"
-
-#: src/utils/FSUtils.cpp:445
-msgid "Error creating permission file - Backup/Restore is not reliable"
-msgstr "Ошибка создания файла разрешений - Резервное копирование/восстановление ненадежно"
-
-#: src/utils/FSUtils.cpp:463
+#: src/utils/FSUtils.cpp:495
 #, c-format
 msgid ""
 "Read error\n"
@@ -1020,7 +1082,7 @@ msgstr ""
 "\n"
 " чтение из %s"
 
-#: src/utils/FSUtils.cpp:466
+#: src/utils/FSUtils.cpp:498
 #, c-format
 msgid ""
 "Write error\n"
@@ -1035,8 +1097,13 @@ msgstr ""
 "\n"
 " копирование в %s"
 
-#: src/utils/FSUtils.cpp:480 src/utils/FSUtils.cpp:752
-#: src/menu/BatchJobOptions.cpp:136 src/savemng.cpp:161 src/savemng.cpp:199
+#: src/utils/FSUtils.cpp:507
+msgid "Error creating permission file - Backup/Restore is not reliable"
+msgstr "Ошибка создания файла разрешений - Резервное копирование/восстановление ненадежно"
+
+#: src/utils/FSUtils.cpp:533 src/utils/FSUtils.cpp:836
+#: src/menu/BatchJobOptions.cpp:153 src/savemng.cpp:164 src/savemng.cpp:221
+#: src/savemng.cpp:673
 #, c-format
 msgid ""
 "Error opening source dir\n"
@@ -1051,7 +1118,7 @@ msgstr ""
 "\n"
 "%s"
 
-#: src/utils/FSUtils.cpp:505
+#: src/utils/FSUtils.cpp:558
 #, c-format
 msgid ""
 "Error creating folder\n"
@@ -1066,7 +1133,7 @@ msgstr ""
 "\n"
 "%s"
 
-#: src/utils/FSUtils.cpp:521
+#: src/utils/FSUtils.cpp:574
 #, c-format
 msgid ""
 "Error creating permission file - Backup/Restore is not reliable\n"
@@ -1077,8 +1144,8 @@ msgstr ""
 "Ошибки на данный момент: %d\n"
 "Вы хотите продолжить?"
 
-#: src/utils/FSUtils.cpp:547 src/utils/FSUtils.cpp:579
-#: src/utils/FSUtils.cpp:589
+#: src/utils/FSUtils.cpp:600 src/utils/FSUtils.cpp:632
+#: src/utils/FSUtils.cpp:642
 #, c-format
 msgid ""
 "Error copying directory - Backup/Restore is not reliable\n"
@@ -1089,7 +1156,7 @@ msgstr ""
 "Ошибок на данный момент: %d\n"
 "Продолжить?"
 
-#: src/utils/FSUtils.cpp:556
+#: src/utils/FSUtils.cpp:609
 #, c-format
 msgid ""
 "Error copying file - Backup/Restore is not reliable\n"
@@ -1100,7 +1167,7 @@ msgstr ""
 "Ошибок на данный момент: %d\n"
 "Продолжить?"
 
-#: src/utils/FSUtils.cpp:578 src/utils/FSUtils.cpp:794
+#: src/utils/FSUtils.cpp:631 src/utils/FSUtils.cpp:878
 #, c-format
 msgid ""
 "Error while parsing folder content\n"
@@ -1119,7 +1186,7 @@ msgstr ""
 "\n"
 "Копирование может быть неполным"
 
-#: src/utils/FSUtils.cpp:588 src/utils/FSUtils.cpp:804 src/savemng.cpp:1829
+#: src/utils/FSUtils.cpp:641 src/utils/FSUtils.cpp:888 src/savemng.cpp:2108
 #, c-format
 msgid ""
 "Error while closing folder\n"
@@ -1134,35 +1201,35 @@ msgstr ""
 "\n"
 "%s"
 
-#: src/utils/FSUtils.cpp:612
+#: src/utils/FSUtils.cpp:665 src/mii/MiiRepo.cpp:206
 #, c-format
 msgid "Copying file: %s"
 msgstr "Копируемый файл: %s"
 
-#: src/utils/FSUtils.cpp:613
+#: src/utils/FSUtils.cpp:666
 #, c-format
 msgid "From: %s"
 msgstr "Из %s"
 
-#: src/utils/FSUtils.cpp:632
+#: src/utils/FSUtils.cpp:685
 #, c-format
 msgid "Deleting folder %s"
 msgstr "Удаление папки %s"
 
-#: src/utils/FSUtils.cpp:632
+#: src/utils/FSUtils.cpp:685
 #, c-format
 msgid "Deleting file %s"
 msgstr "Удаление файла %s"
 
-#: src/utils/FSUtils.cpp:633
+#: src/utils/FSUtils.cpp:686
 #, c-format
 msgid ""
 "From: \n"
 "%s"
 msgstr "Из %s"
 
-#: src/utils/FSUtils.cpp:767 src/utils/FSUtils.cpp:776
-#: src/utils/FSUtils.cpp:795 src/utils/FSUtils.cpp:805
+#: src/utils/FSUtils.cpp:851 src/utils/FSUtils.cpp:860
+#: src/utils/FSUtils.cpp:879 src/utils/FSUtils.cpp:889
 #, c-format
 msgid ""
 "Error setting permissions - Restore is not reliable\n"
@@ -1185,7 +1252,7 @@ msgstr "Всегда есть шанс брикнуть консоль."
 msgid "Everything you do with this software is your own responsibility"
 msgstr "Всё что вы делаете в программе вы делаете на свой страх и риск"
 
-#: src/utils/EscapeFAT32Utils.cpp:16 src/utils/EscapeFAT32Utils.cpp:66
+#: src/utils/EscapeFAT32Utils.cpp:26 src/utils/EscapeFAT32Utils.cpp:86
 #, c-format
 msgid ""
 "Error opening FAT32 chars translation file \n"
@@ -1198,7 +1265,7 @@ msgstr ""
 "\n"
 "%s"
 
-#: src/utils/EscapeFAT32Utils.cpp:32
+#: src/utils/EscapeFAT32Utils.cpp:43
 #, c-format
 msgid ""
 "Error updating FAT32 chars translation file for file\n"
@@ -1211,7 +1278,7 @@ msgstr ""
 "\n"
 "%s"
 
-#: src/utils/EscapeFAT32Utils.cpp:39 src/utils/EscapeFAT32Utils.cpp:117
+#: src/utils/EscapeFAT32Utils.cpp:50 src/utils/EscapeFAT32Utils.cpp:139
 #, c-format
 msgid ""
 "Error closing FAT32 chars translation file \n"
@@ -1224,7 +1291,7 @@ msgstr ""
 "\n"
 "%s"
 
-#: src/utils/EscapeFAT32Utils.cpp:79
+#: src/utils/EscapeFAT32Utils.cpp:99
 #, c-format
 msgid ""
 "Unexpected format for target in FAT32 translation file:\n"
@@ -1233,7 +1300,7 @@ msgstr ""
 "Неожиданный формат для цели в файле перевода FAT32:\n"
 "%s"
 
-#: src/utils/EscapeFAT32Utils.cpp:88
+#: src/utils/EscapeFAT32Utils.cpp:108
 #, c-format
 msgid ""
 "Unexpected format for taget in FAT32 translation file:\n"
@@ -1242,7 +1309,7 @@ msgstr ""
 "Неожиданный формат для цели в файле перевода FAT32:\n"
 "%s"
 
-#: src/utils/EscapeFAT32Utils.cpp:92
+#: src/utils/EscapeFAT32Utils.cpp:112
 #, c-format
 msgid ""
 "Unexpected format for source in FAT32 translation file:\n"
@@ -1251,7 +1318,7 @@ msgstr ""
 "Неожиданный формат для источника в файле перевода FAT32:\n"
 "%s"
 
-#: src/utils/EscapeFAT32Utils.cpp:96
+#: src/utils/EscapeFAT32Utils.cpp:116
 #, c-format
 msgid ""
 "Incomplete/truncated FAT32 chars translation file:\n"
@@ -1260,7 +1327,7 @@ msgstr ""
 "Неполный/усечённый файл перевода символов FAT32:\n"
 "%s"
 
-#: src/utils/EscapeFAT32Utils.cpp:112
+#: src/utils/EscapeFAT32Utils.cpp:133
 #, c-format
 msgid ""
 "Error parsing FAT32 chars translation file \n"
@@ -1273,20 +1340,7 @@ msgstr ""
 "\n"
 "%s"
 
-#: src/utils/EscapeFAT32Utils.cpp:122
-#, c-format
-msgid ""
-"FAT32 chars translation file is empty\n"
-"%s\n"
-"\n"
-"%s"
-msgstr ""
-"Файл перевода символов FAT32 пуст\n"
-"%s\n"
-"\n"
-"%s"
-
-#: src/utils/EscapeFAT32Utils.cpp:132
+#: src/utils/EscapeFAT32Utils.cpp:149
 #, c-format
 msgid ""
 "FAT32 rename entry points outside the save folder (corrupt or malicious backup):\n"
@@ -1299,7 +1353,7 @@ msgstr ""
 "->\n"
 "%s"
 
-#: src/utils/EscapeFAT32Utils.cpp:140 src/utils/EscapeFAT32Utils.cpp:156
+#: src/utils/EscapeFAT32Utils.cpp:159
 #, c-format
 msgid ""
 "Cannot rename folder \n"
@@ -1312,7 +1366,7 @@ msgstr ""
 "\n"
 "%s"
 
-#: src/utils/EscapeFAT32Utils.cpp:149
+#: src/utils/EscapeFAT32Utils.cpp:168 src/utils/EscapeFAT32Utils.cpp:175
 #, c-format
 msgid ""
 "Cannot rename file \n"
@@ -1325,12 +1379,12 @@ msgstr ""
 "\n"
 "%s"
 
-#: src/utils/AccountUtils.cpp:169
+#: src/utils/AccountUtils.cpp:161
 #, c-format
 msgid "The file %s contains save data in data.bin format. If you have copied it to this slot in order to restore it, it must be renamed to 'data.bin'. It's that the case? If so, confirm it and I will rename the file."
 msgstr "Файл %s содержит данные сохранения в формате data.bin. Если вы скопировали его в этот слот для восстановления, его необходимо переименовать в «data.bin». Это ваш случай? Если да, подтвердите, и я переименую файл."
 
-#: src/utils/AccountUtils.cpp:176
+#: src/utils/AccountUtils.cpp:168
 #, c-format
 msgid ""
 "Error renaming %s to data.bin\n"
@@ -1341,101 +1395,17 @@ msgstr ""
 "\n"
 "%s"
 
-#: src/utils/AccountUtils.cpp:178
+#: src/utils/AccountUtils.cpp:170
 #, c-format
 msgid "data.bin file already exists in slot %d. Please remove it and try again"
 msgstr "Файл data.bin уже существует в слоте %d. Пожалуйста, удалите его и попробуйте снова"
 
-#: src/utils/AccountUtils.cpp:204
-#, c-format
-msgid ""
-"Error converting loadiine 'u' profile\n"
-"\n"
-"%s"
-msgstr ""
-"Ошибка преобразования профиля loadiine 'u'\n"
-"\n"
-"%s"
-
-#: src/utils/AccountUtils.cpp:227
-#, c-format
-msgid ""
-"Error converting loadiine 'c' profile\n"
-"\n"
-"%s"
-msgstr ""
-"Ошибка преобразования профиля loadiine 'c'\n"
-"\n"
-"%s"
-
-#: src/utils/AccountUtils.cpp:244
-msgid "UNABLE TO CONVERT FROM LOADIINE"
-msgstr "НЕВОЗМОЖНО ПРЕОБРАЗОВАТЬ ИЗ LOADIINE"
-
-#: src/utils/AccountUtils.cpp:247
-msgid "CONVERTED FROM LOADIINE"
-msgstr "ПРЕОБРАЗОВАНИЕ ИЗ LOADIINE"
-
-#: src/utils/StatManager.cpp:61 src/utils/StatManager.cpp:95
-#, c-format
-msgid ""
-"Error setting permissions - Backup/Restore is not reliable\n"
-"Errors so far: %d\n"
-"Do you want to continue?"
-msgstr ""
-"Ошибка установки разрешений - Резервное копирование/восстановление ненадежно\n"
-"Ошибки на данный момент: %d\n"
-"Вы хотите продолжить?"
-
-#: src/utils/StatManager.cpp:75
-#, c-format
-msgid ""
-"Stat file entry points outside the save folder and was skipped (corrupt or malicious backup):\n"
-"%s\n"
-"\n"
-"Errors so far: %d\n"
-"Do you want to continue?"
-msgstr ""
-"Запись файла stat указывает за пределы папки сохранения и была пропущена (повреждённая или вредоносная резервная копия):\n"
-"%s\n"
-"\n"
-"Ошибки на данный момент: %d\n"
-"Хотите продолжить?"
-
-#: src/utils/StatManager.cpp:105
-#, c-format
-msgid ""
-"Error reading stat file\n"
-"\n"
-"%s\n"
-"\n"
-"%s"
-msgstr ""
-"Ошибка чтения файла статистики\n"
-"\n"
-"%s\n"
-"\n"
-"%s"
-
-#: src/utils/StatManager.cpp:124 src/utils/StatManager.cpp:313
-#, c-format
-msgid ""
-"Error setting permissions for file: %s\n"
-"\n"
-"%s"
-msgstr ""
-"Ошибка установки прав доступа к файлу: %s\n"
-"\n"
-"%s"
-
-#: src/utils/StatManager.cpp:150 src/utils/StatManager.cpp:170
-#: src/utils/StatManager.cpp:198 src/mii/MiiStadioSav.cpp:179
-#: src/mii/MiiStadioSav.cpp:305 src/mii/MiiStadioSav.cpp:535
-#: src/mii/MiiAccountRepo.cpp:87 src/mii/MiiAccountRepo.cpp:195
-#: src/mii/MiiAccountRepo.cpp:207 src/mii/MiiFolderRepo.cpp:60
+#: src/utils/SafeFile.cpp:26 src/utils/StatManager.cpp:212
+#: src/utils/StatManager.cpp:241 src/mii/MiiStadioSav.cpp:180
+#: src/mii/MiiAccountRepo.cpp:87 src/mii/MiiAccountRepo.cpp:205
+#: src/mii/MiiAccountRepo.cpp:217 src/mii/MiiFolderRepo.cpp:60
 #: src/mii/MiiFolderRepo.cpp:164 src/mii/MiiFolderRepo.cpp:169
-#: src/mii/MiiFileRepo.cpp:274 src/mii/MiiFileRepo.cpp:355
-#: src/mii/MiiFileRepo.cpp:672
+#: src/mii/MiiFileRepo.cpp:275
 #, c-format
 msgid ""
 "Error opening file \n"
@@ -1448,19 +1418,60 @@ msgstr ""
 "\n"
 "%s"
 
-#: src/utils/StatManager.cpp:209
+#: src/utils/SafeFile.cpp:30 src/utils/SafeFile.cpp:42 src/cfg/BaseCfg.cpp:51
 #, c-format
 msgid ""
-"Invalid or corrupt permission file (bad header). Permissions will not be restored:\n"
+"Error writing file\n"
+"\n"
+"%s\n"
 "\n"
 "%s"
 msgstr ""
-"Недействительный или повреждённый файл разрешений (неверный заголовок). Разрешения не будут восстановлены:\n"
+"Ошибка записи файла\n"
+"\n"
+"%s\n"
 "\n"
 "%s"
 
-#: src/utils/StatManager.cpp:221 src/utils/StatManager.cpp:231
-#: src/savemng.cpp:2054 src/cfg/BaseCfg.cpp:57 src/cfg/BaseCfg.cpp:115
+#: src/utils/SafeFile.cpp:35 src/mii/MiiStadioSav.cpp:213
+#: src/mii/MiiAccountRepo.cpp:103 src/mii/MiiAccountRepo.cpp:257
+#: src/mii/MiiAccountRepo.cpp:264 src/mii/MiiFolderRepo.cpp:89
+#: src/mii/MiiFolderRepo.cpp:175 src/mii/MiiFileRepo.cpp:308
+#, c-format
+msgid ""
+"Error closing file \n"
+"%s\n"
+"\n"
+"%s"
+msgstr ""
+"Ошибка закрытия файла \n"
+"%s\n"
+"\n"
+"%s"
+
+#: src/utils/SafeFile.cpp:111 src/utils/SafeFile.cpp:143 src/savemng.cpp:406
+msgid "Nothing has been changed."
+msgstr "Ничего не изменено."
+
+#: src/utils/SaveMeta.cpp:45
+#, c-format
+msgid "This game is not installed in %s."
+msgstr "Эта игра не установлена в %s."
+
+#: src/utils/SaveMeta.cpp:46
+msgid "The next time that you open SaveMii, the title will not be in the list, not even after a restore, until you start the game once."
+msgstr "Когда вы откроете SaveMii в следующий раз, тайтла не будет в списке, даже после восстановления, пока вы не запустите игру один раз."
+
+#: src/utils/SaveMeta.cpp:47
+msgid "After the wipe, restore a backup before you close SaveMii, or start the game once. If not, the title will not be in the list the next time."
+msgstr "После стирания восстановите резервную копию, прежде чем закрыть SaveMii, или запустите игру один раз. Иначе в следующий раз тайтла не будет в списке."
+
+#: src/utils/SaveMeta.cpp:48
+msgid "Continue?"
+msgstr "Продолжить?"
+
+#: src/utils/SaveMeta.cpp:204 src/utils/StatManager.cpp:267
+#: src/utils/StatManager.cpp:280 src/cfg/BaseCfg.cpp:57 src/cfg/BaseCfg.cpp:115
 #, c-format
 msgid ""
 "Error closing file\n"
@@ -1475,7 +1486,108 @@ msgstr ""
 "\n"
 "%s"
 
-#: src/utils/StatManager.cpp:294
+#: src/utils/SaveMeta.cpp:224
+#, c-format
+msgid "Error setting quota for %s"
+msgstr "Ошибка установки квоты для %s"
+
+#: src/utils/SaveMeta.cpp:230
+msgid ""
+"Neither the game nor its update is installed.\n"
+"Start the game once before using this title again."
+msgstr ""
+"Не установлены ни игра, ни её обновление.\n"
+"Запустите игру один раз, прежде чем снова использовать этот тайтл."
+
+#: src/utils/SaveMeta.cpp:261
+msgid "Error creating init data"
+msgstr "Ошибка создания инициализационных данных"
+
+#: src/utils/SaveMeta.cpp:317
+msgid "Error creating vWii init data"
+msgstr "Ошибка создания данных инициализации vWii"
+
+#: src/utils/SaveMeta.cpp:351
+#, c-format
+msgid ""
+"Sourcce saveinfo\n"
+"%s\n"
+" not found."
+msgstr ""
+"Источник saveinfo\n"
+"%s\n"
+" не найден."
+
+#: src/utils/SaveMeta.cpp:384
+msgid "Warning - Error copying metadata saveinfo.xml. Not critical.\n"
+msgstr "Предупреждение - Ошибка копирования метаданных saveinfo.xml. Не критично.\n"
+
+#: src/utils/SaveMeta.cpp:428 src/savemng.cpp:1176
+msgid "Warning - Error copying metadata saveinfo.xml. Not critical."
+msgstr "Предупреждение - Ошибка копирования метаданных saveinfo.xml. Не критично."
+
+#: src/utils/StatManager.cpp:80 src/utils/StatManager.cpp:117
+#, c-format
+msgid ""
+"Error setting permissions - Backup/Restore is not reliable\n"
+"Errors so far: %d\n"
+"Do you want to continue?"
+msgstr ""
+"Ошибка установки разрешений - Резервное копирование/восстановление ненадежно\n"
+"Ошибки на данный момент: %d\n"
+"Вы хотите продолжить?"
+
+#: src/utils/StatManager.cpp:94
+#, c-format
+msgid ""
+"Stat file entry points outside the save folder and was skipped (corrupt or malicious backup):\n"
+"%s\n"
+"\n"
+"Errors so far: %d\n"
+"Do you want to continue?"
+msgstr ""
+"Запись файла stat указывает за пределы папки сохранения и была пропущена (повреждённая или вредоносная резервная копия):\n"
+"%s\n"
+"\n"
+"Ошибки на данный момент: %d\n"
+"Хотите продолжить?"
+
+#: src/utils/StatManager.cpp:127
+#, c-format
+msgid ""
+"Error reading stat file\n"
+"\n"
+"%s\n"
+"\n"
+"%s"
+msgstr ""
+"Ошибка чтения файла статистики\n"
+"\n"
+"%s\n"
+"\n"
+"%s"
+
+#: src/utils/StatManager.cpp:148
+msgid "Error setting permissions"
+msgstr "Ошибка установки разрешений"
+
+#: src/utils/StatManager.cpp:150
+#, c-format
+msgid "Files with 666 instead of their own permissions: %d"
+msgstr "Файлы с 666 вместо собственных разрешений: %d"
+
+#: src/utils/StatManager.cpp:252
+#, c-format
+msgid ""
+"Invalid or corrupt permission file (bad header). Permissions will not be restored:\n"
+"\n"
+"%s"
+msgstr ""
+"Недействительный или повреждённый файл разрешений (неверный заголовок). Разрешения не будут восстановлены:\n"
+"\n"
+"%s"
+
+#: src/utils/StatManager.cpp:343
 #, c-format
 msgid ""
 "Error writing stat file\n"
@@ -1503,44 +1615,40 @@ msgid "initFS failed. Please make sure your MochaPayload is up-to-date"
 msgstr "initFS завершился с ошибкой. Пожалуйста, убедитесь, что ваш MochaPayload обновлен"
 
 #: src/main.cpp:119
-msgid "Initializing Random seed"
-msgstr "Инициализация генератора случайных чисел"
-
-#: src/main.cpp:122
 msgid "Reading Encryption Keys"
 msgstr "Чтение ключей шифрования"
 
-#: src/main.cpp:141
+#: src/main.cpp:138
 msgid "Initializing BackupSets metadata."
 msgstr "Инициализация метаданных BackupSets"
 
-#: src/main.cpp:146
+#: src/main.cpp:143
 msgid "Initializing Excludes config."
 msgstr "Инициализация конфигурации исключений"
 
-#: src/main.cpp:153
+#: src/main.cpp:152
 msgid "Initializing Mii repos."
 msgstr "Инициализация репозиториев Mii."
 
-#: src/main.cpp:188
+#: src/main.cpp:187
 msgid "\\ue044: Exit"
 msgstr "\\ue044 выхода."
 
-#: src/BackupSetList.cpp:321
+#: src/BackupSetList.cpp:340
 #, c-format
 msgid "BackupSet %s has already SAVEMII format"
 msgstr "BackupSet %s уже имеет формат SAVEMII"
 
-#: src/BackupSetList.cpp:496 src/savemng.cpp:842
+#: src/BackupSetList.cpp:526 src/savemng.cpp:927
 msgid "Do you want to cancel batch backup?"
 msgstr "Хотите отменить пакетное резервное копирование?"
 
-#: src/BackupSetList.cpp:506 src/mii/MiiRepo.cpp:104 src/savemng.cpp:869
-#: src/savemng.cpp:1060
+#: src/BackupSetList.cpp:536 src/mii/MiiRepo.cpp:136 src/savemng.cpp:955
+#: src/savemng.cpp:1210
 msgid "UNUSABLE SLOT - BACKUP FAILED"
 msgstr "НЕИСПОЛЬЗУЕМЫЙ СЛОТ - СБОЙ РЕЗЕРВНОГО КОПИРОВАНИЯ"
 
-#: src/BackupSetList.cpp:507 src/savemng.cpp:878
+#: src/BackupSetList.cpp:537 src/savemng.cpp:965
 #, c-format
 msgid ""
 "%s\n"
@@ -1555,26 +1663,26 @@ msgstr ""
 "Ошибки на данный момент: %d\n"
 "Продолжить?"
 
-#: src/BackupSetList.cpp:528
+#: src/BackupSetList.cpp:558
 #, c-format
 msgid "FROM %s - %d title%s OK"
 msgstr "ИЗ %s - %d тайтл%s OK"
 
-#: src/BackupSetList.cpp:533
+#: src/BackupSetList.cpp:563
 #, c-format
 msgid "%s FAILED - No titles"
 msgstr "%s НЕ УДАЛОСЬ - Нет тайтлов"
 
-#: src/BackupSetList.cpp:536
+#: src/BackupSetList.cpp:566
 #, c-format
 msgid "%s FAILED - OK/KO > %d/%d"
 msgstr "%s НЕ УДАЛОСЬ - OK/KO > %d/%d"
 
-#: src/mii/MiiStadioSav.cpp:169
+#: src/mii/MiiStadioSav.cpp:170
 msgid "stadio.sav DB not found. Do you want to create one from existing associated FFL and ACCOUNT repos?"
 msgstr "БД stadio.sav не найдена. Хотите создать её из существующих связанных репозиториев FFL и ACCOUNT?"
 
-#: src/mii/MiiStadioSav.cpp:185 src/mii/MiiFileRepo.cpp:280
+#: src/mii/MiiStadioSav.cpp:186 src/mii/MiiFileRepo.cpp:281
 #, c-format
 msgid ""
 "%s\n"
@@ -1585,7 +1693,7 @@ msgstr ""
 "\n"
 "Неожиданный размер файла базы данных: %d. Ожидалось %d байт или больше."
 
-#: src/mii/MiiStadioSav.cpp:193 src/mii/MiiFileRepo.cpp:288
+#: src/mii/MiiStadioSav.cpp:194 src/mii/MiiFileRepo.cpp:289
 #, c-format
 msgid ""
 "%s\n"
@@ -1596,8 +1704,8 @@ msgstr ""
 "\n"
 "Невозможно создать буфер памяти для инициализации данных базы данных"
 
-#: src/mii/MiiStadioSav.cpp:199 src/mii/MiiAccountRepo.cpp:238
-#: src/mii/MiiFolderRepo.cpp:83 src/mii/MiiFileRepo.cpp:294
+#: src/mii/MiiStadioSav.cpp:200 src/mii/MiiAccountRepo.cpp:248
+#: src/mii/MiiFolderRepo.cpp:83 src/mii/MiiFileRepo.cpp:295
 #, c-format
 msgid ""
 "Error reading file \n"
@@ -1610,7 +1718,7 @@ msgstr ""
 "\n"
 "%s"
 
-#: src/mii/MiiStadioSav.cpp:205 src/mii/MiiFileRepo.cpp:300
+#: src/mii/MiiStadioSav.cpp:206 src/mii/MiiFileRepo.cpp:301
 #, c-format
 msgid ""
 "Error reading db\n"
@@ -1621,76 +1729,29 @@ msgstr ""
 "%s\n"
 "Неверное магическое число."
 
-#: src/mii/MiiStadioSav.cpp:212 src/mii/MiiStadioSav.cpp:317
-#: src/mii/MiiStadioSav.cpp:547 src/mii/MiiAccountRepo.cpp:103
-#: src/mii/MiiAccountRepo.cpp:247 src/mii/MiiAccountRepo.cpp:254
-#: src/mii/MiiFolderRepo.cpp:89 src/mii/MiiFolderRepo.cpp:175
-#: src/mii/MiiFileRepo.cpp:307 src/mii/MiiFileRepo.cpp:367
-#: src/mii/MiiFileRepo.cpp:684
-#, c-format
-msgid ""
-"Error closing file \n"
-"%s\n"
-"\n"
-"%s"
-msgstr ""
-"Ошибка закрытия файла \n"
-"%s\n"
-"\n"
-"%s"
-
-#: src/mii/MiiStadioSav.cpp:310 src/mii/MiiStadioSav.cpp:540
-#: src/mii/MiiFileRepo.cpp:360 src/mii/MiiFileRepo.cpp:677
-#: src/cfg/BaseCfg.cpp:51
-#, c-format
-msgid ""
-"Error writing file\n"
-"\n"
-"%s\n"
-"\n"
-"%s"
-msgstr ""
-"Ошибка записи файла\n"
-"\n"
-"%s\n"
-"\n"
-"%s"
-
-#: src/mii/MiiStadioSav.cpp:349 src/mii/MiiAccountRepo.cpp:295
-#: src/mii/MiiFileRepo.cpp:402
-#, c-format
-msgid ""
-"Error managing temporal db %s\n"
-"\n"
-"No action has been made over real mii db."
-msgstr ""
-"Ошибка управления временной базой данных %s\n"
-"\n"
-"Никаких действий с реальной базой данных Mii не производилось."
-
-#: src/mii/MiiStadioSav.cpp:400
+#: src/mii/MiiStadioSav.cpp:349
 msgid "Cannot find an EMPTY location for the mii in the STADIO db"
 msgstr "Не удается найти ПУСТОЕ местоположение для mii в базе данных STADIO"
 
-#: src/mii/MiiStadioSav.cpp:406
+#: src/mii/MiiStadioSav.cpp:355
 msgid "Cannot find an EMPTY frame for the mii in the STADIO db"
 msgstr "Не удается найти ПУСТОЙ фрейм для mii в базе данных STADIO"
 
-#: src/mii/MiiStadioSav.cpp:480
+#: src/mii/MiiStadioSav.cpp:429
 msgid "Warning: unable to populate Account repo. Non-critical error, you can continue"
 msgstr "Предупреждение: не удалось заполнить репозиторий учетных записей. Некритическая ошибка, вы можете продолжить"
 
-#: src/mii/MiiStadioSav.cpp:491 src/mii/MiiStadioSav.cpp:593
+#: src/mii/MiiStadioSav.cpp:440 src/mii/MiiStadioSav.cpp:516
 #, c-format
 msgid "Warning: unable to import mii %s in STADIO. Non-critical error, you can continue"
 msgstr "Предупреждение: не удалось импортировать mii %s в STADIO. Некритическая ошибка, вы можете продолжить"
 
-#: src/mii/MiiStadioSav.cpp:494 src/mii/MiiStadioSav.cpp:596
+#: src/mii/MiiStadioSav.cpp:443 src/mii/MiiStadioSav.cpp:519
 #, c-format
 msgid "Warning: unable to extract MiiData for %s (by %s). Non-critical error, you can continue"
 msgstr "Предупреждение: не удалось извлечь MiiData для %s (от %s). Некритическая ошибка, вы можете продолжить"
 
-#: src/mii/MiiStadioSav.cpp:509 src/mii/MiiFileRepo.cpp:653
+#: src/mii/MiiStadioSav.cpp:459 src/mii/MiiFileRepo.cpp:601
 #, c-format
 msgid ""
 "%s\n"
@@ -1701,12 +1762,12 @@ msgstr ""
 "\n"
 "Невозможно создать буфер памяти для чтения данных mii"
 
-#: src/mii/MiiStadioSav.cpp:582
+#: src/mii/MiiStadioSav.cpp:505
 msgid "Warning: unable to populate FFL repo. Non-critical error, you can continue"
 msgstr "Предупреждение: не удалось заполнить репозиторий FFL. Некритическая ошибка, можно продолжать"
 
 #: src/mii/MiiAccountRepo.cpp:111 src/mii/MiiFolderRepo.cpp:67
-#: src/mii/MiiFileRepo.cpp:442
+#: src/mii/MiiFileRepo.cpp:390
 #, c-format
 msgid ""
 "%s\n"
@@ -1720,7 +1781,7 @@ msgstr ""
 "Файл будет пропущен."
 
 #: src/mii/MiiAccountRepo.cpp:118 src/mii/MiiFolderRepo.cpp:76
-#: src/mii/MiiFileRepo.cpp:418
+#: src/mii/MiiFileRepo.cpp:366
 #, c-format
 msgid ""
 "%s\n"
@@ -1740,16 +1801,16 @@ msgstr "Ошибка сериализации WiiU MiiData"
 msgid "Error switching le/be MiiData representation"
 msgstr "Ошибка переключения представления MiiData le/be"
 
-#: src/mii/MiiAccountRepo.cpp:143 src/mii/MiiFolderRepo.cpp:116
-#: src/mii/MiiFileRepo.cpp:436
+#: src/mii/MiiAccountRepo.cpp:152 src/mii/MiiFolderRepo.cpp:116
+#: src/mii/MiiFileRepo.cpp:384
 msgid "Trying to import from null mii data"
 msgstr "Попытка импорта из нулевых данных mii"
 
-#: src/mii/MiiAccountRepo.cpp:148
+#: src/mii/MiiAccountRepo.cpp:157
 msgid "Only in_place is allowed for account miidata"
 msgstr "Для miidata учетной записи разрешено только сохранение на месте"
 
-#: src/mii/MiiAccountRepo.cpp:155 src/mii/MiiFolderRepo.cpp:149
+#: src/mii/MiiAccountRepo.cpp:164 src/mii/MiiFolderRepo.cpp:149
 #, c-format
 msgid ""
 "MiiData buffer is not big enough\n"
@@ -1758,21 +1819,32 @@ msgstr ""
 "Буфер MiiData недостаточно велик\n"
 "%s"
 
-#: src/mii/MiiAccountRepo.cpp:169 src/mii/MiiAccountRepo.cpp:185
-#: src/mii/MiiAccountRepo.cpp:197 src/mii/MiiAccountRepo.cpp:210
-#: src/mii/MiiAccountRepo.cpp:269 src/mii/MiiAccountRepo.cpp:301
+#: src/mii/MiiAccountRepo.cpp:179 src/mii/MiiAccountRepo.cpp:195
+#: src/mii/MiiAccountRepo.cpp:207 src/mii/MiiAccountRepo.cpp:220
+#: src/mii/MiiAccountRepo.cpp:279 src/mii/MiiAccountRepo.cpp:311
 msgid "Error transforming WiiU MiiData to Account MiiData"
 msgstr "Ошибка преобразования MiiData WiiU в MiiData учетной записи"
 
-#: src/mii/MiiAccountRepo.cpp:183
+#: src/mii/MiiAccountRepo.cpp:193
 msgid "Error deserializing WiiU MiiData"
 msgstr "Ошибка десериализации WiiU MiiData"
 
-#: src/mii/MiiAccountRepo.cpp:309
+#: src/mii/MiiAccountRepo.cpp:305
+#, c-format
+msgid ""
+"Error managing temporal db %s\n"
+"\n"
+"No action has been made over real mii db."
+msgstr ""
+"Ошибка управления временной базой данных %s\n"
+"\n"
+"Никаких действий с реальной базой данных Mii не производилось."
+
+#: src/mii/MiiAccountRepo.cpp:319
 msgid "Wipe Mii Operation not supported for Account Data Miis"
 msgstr "Операция очистки Mii не поддерживается для Mii из данных учетной записи"
 
-#: src/mii/MiiAccountRepo.cpp:339
+#: src/mii/MiiAccountRepo.cpp:349
 #, c-format
 msgid ""
 "Error parsing file \n"
@@ -1781,32 +1853,32 @@ msgstr ""
 "Ошибка анализа файла\n"
 "%s"
 
-#: src/mii/MiiAccountRepo.cpp:354 src/mii/MiiFolderRepo.cpp:236
+#: src/mii/MiiAccountRepo.cpp:364 src/mii/MiiFolderRepo.cpp:236
 #, c-format
 msgid "Reading Miis: %d"
 msgstr "Чтение Miis: %d"
 
-#: src/mii/MiiAccountRepo.cpp:411 src/mii/MiiRepo.cpp:131 src/savemng.cpp:1127
+#: src/mii/MiiAccountRepo.cpp:420 src/mii/MiiRepo.cpp:178 src/savemng.cpp:1310
 msgid "pre-Restore backup"
 msgstr "pre-Restore backup"
 
-#: src/mii/MiiAccountRepo.cpp:412 src/mii/MiiRepo.cpp:132 src/savemng.cpp:410
-#: src/savemng.cpp:1128
+#: src/mii/MiiAccountRepo.cpp:420 src/mii/MiiRepo.cpp:178 src/savemng.cpp:445
+#: src/savemng.cpp:1311 src/savemng.cpp:1675
 msgid "Backup Failed - Restore aborted !!"
 msgstr "Сбой резервного копирования - Восстановление прервано !!"
 
-#: src/mii/MiiAccountRepo.cpp:428 src/mii/MiiAccountRepo.cpp:479
-#: src/mii/MiiRepo.cpp:56 src/mii/MiiRepo.cpp:80 src/mii/MiiRepo.cpp:145
-#: src/mii/MiiRepo.cpp:178
+#: src/mii/MiiAccountRepo.cpp:435 src/mii/MiiAccountRepo.cpp:487
+#: src/mii/MiiRepo.cpp:79 src/mii/MiiRepo.cpp:103 src/mii/MiiRepo.cpp:190
+#: src/mii/MiiRepo.cpp:218
 msgid "Error copying data."
 msgstr "Ошибка копирования данных."
 
-#: src/mii/MiiAccountRepo.cpp:432 src/mii/MiiRepo.cpp:150
+#: src/mii/MiiAccountRepo.cpp:439 src/mii/MiiRepo.cpp:195
 msgid "Error creating folder."
 msgstr "Ошибка создания папки."
 
-#: src/mii/MiiAccountRepo.cpp:437 src/mii/MiiRepo.cpp:189 src/savemng.cpp:1138
-#: src/savemng.cpp:1280
+#: src/mii/MiiAccountRepo.cpp:444 src/mii/MiiRepo.cpp:229 src/savemng.cpp:1321
+#: src/savemng.cpp:1485
 #, c-format
 msgid ""
 "%s\n"
@@ -1826,7 +1898,8 @@ msgstr ""
 "%s\n"
 "%s"
 
-#: src/mii/MiiFolderRepo.cpp:194 src/mii/MiiRepo.cpp:246
+#: src/mii/MiiFolderRepo.cpp:194 src/mii/MiiRepo.cpp:281
+#: src/mii/MiiRepo.cpp:287
 #, c-format
 msgid ""
 "%s \n"
@@ -1839,29 +1912,29 @@ msgstr ""
 "%s\n"
 "%s"
 
-#: src/mii/MiiFileRepo.cpp:155
+#: src/mii/MiiFileRepo.cpp:156
 #, c-format
 msgid "Maximum Numer of Favorite Miis (%d) reached"
 msgstr "Достигнуто максимальное количество избранных Mii (%d)"
 
-#: src/mii/MiiFileRepo.cpp:195
+#: src/mii/MiiFileRepo.cpp:196
 #, c-format
 msgid "Mii %s not found in Favorites section"
 msgstr "Mii %s не найден в разделе Избранное"
 
-#: src/mii/MiiFileRepo.cpp:452
+#: src/mii/MiiFileRepo.cpp:400
 msgid "Cannot find an EMPTY location for the mii in the db"
 msgstr "Не удается найти ПУСТОЕ местоположение для mii в базе данных"
 
-#: src/mii/MiiFileRepo.cpp:466
+#: src/mii/MiiFileRepo.cpp:414
 msgid "Beware: This is a Normal Mii from MiiId slice 0x1/3 and it will probably be deleted when you open the Mii Channel. Do you want me to change it to a safer slice (0x4/3)?"
 msgstr "Внимание:Это обычный Mii из MiiId-среза 0x1/3, и он, вероятно, будет удален при открытии Mii Channel. Хотите, чтобы я изменил его на более безопасный срез (0x4/3)?"
 
-#: src/mii/MiiFileRepo.cpp:481
+#: src/mii/MiiFileRepo.cpp:429
 msgid "Beware: This is a Temporary Mii so it won't appear in MiiMkaker. Do you want me to change it to a Permanent one?"
 msgstr "Внимание: это временный Mii, поэтому он не будет отображаться в MiiMkaker. Хотите, чтобы я изменил его на постоянный?"
 
-#: src/mii/MiiFileRepo.cpp:490
+#: src/mii/MiiFileRepo.cpp:438
 #, c-format
 msgid ""
 "Duplicate Mii ID found (%s). Notice that MiiMaker will delete a duplicated mii, whereas MiiChannel doesn't seem to care.\n"
@@ -1876,26 +1949,35 @@ msgstr ""
 "\n"
 "Хотите, чтобы я изменил Mii ID для этого MII?"
 
-#: src/mii/MiiFileRepo.cpp:537
+#: src/mii/MiiFileRepo.cpp:485
 #, c-format
 msgid "DB %s has not been initialized"
 msgstr "Базы данных %s не инициализирована"
 
-#: src/mii/MiiFileRepo.cpp:552 src/mii/MiiFileRepo.cpp:555
+#: src/mii/MiiFileRepo.cpp:500 src/mii/MiiFileRepo.cpp:503
 #, c-format
 msgid "Looking for a Mii in location: %d/%d. Miis found: %d."
 msgstr "Поиск Mii в местоположении: %d/%d. Найдены Mii: %d."
 
-#: src/mii/MiiFileRepo.cpp:563
+#: src/mii/MiiFileRepo.cpp:511
 msgid "Cannot create memory buffer for reading the mii data"
 msgstr "Не удалось создать буфер памяти для чтения данных mii"
 
-#: src/mii/MiiRepo.cpp:25 src/savemng.cpp:913
+#: src/mii/MiiRepo.cpp:45 src/savemng.cpp:1025
 msgid "Backup found on this slot. Overwrite it?"
 msgstr "Слот не пустой. Перезаписать?"
 
-#: src/mii/MiiRepo.cpp:44 src/mii/MiiRepo.cpp:102 src/savemng.cpp:939
-#: src/savemng.cpp:958 src/savemng.cpp:1058
+#: src/mii/MiiRepo.cpp:67 src/mii/MiiRepo.cpp:116
+#, c-format
+msgid ""
+"%s\n"
+"Backup failed. The previous backup in this slot has been kept."
+msgstr ""
+"%s\n"
+"Резервное копирование не удалось. Прежняя копия в этом слоте сохранена."
+
+#: src/mii/MiiRepo.cpp:67 src/mii/MiiRepo.cpp:134 src/savemng.cpp:1055
+#: src/savemng.cpp:1144 src/savemng.cpp:1207
 #, c-format
 msgid ""
 "%s\n"
@@ -1904,47 +1986,64 @@ msgstr ""
 "%s\n"
 "Бекап не удался. НЕ восстанавливайте из этого слота."
 
-#: src/mii/MiiRepo.cpp:53
+#: src/mii/MiiRepo.cpp:76
 msgid "Backup aborted."
 msgstr "Резервное копирование прервано."
 
-#: src/mii/MiiRepo.cpp:74
+#: src/mii/MiiRepo.cpp:97
 msgid "Warning - Error copying stadio file"
 msgstr "Предупреждение - Ошибка копирования файла stadio"
 
-#: src/mii/MiiRepo.cpp:95
+#: src/mii/MiiRepo.cpp:128
 msgid "PARTIAL BACKUP"
 msgstr "ЧАСТИЧНОЕ РЕЗЕРВНОЕ КОПИРОВАНИЕ"
 
-#: src/mii/MiiRepo.cpp:100
+#: src/mii/MiiRepo.cpp:132
 msgid "NO STADIO"
 msgstr "БЕЗ СТАДИО"
 
-#: src/mii/MiiRepo.cpp:142
+#: src/mii/MiiRepo.cpp:149 src/savemng.cpp:441 src/savemng.cpp:576
+#: src/savemng.cpp:651 src/savemng.cpp:1305 src/savemng.cpp:1533
+#: src/savemng.cpp:1671
+msgid ""
+"There is no empty slot to back up the current savedata first.\n"
+"\n"
+"Continue without a backup?"
+msgstr ""
+"Нет свободного слота, чтобы сначала сделать резервную копию текущих savedata.\n"
+"\n"
+"Продолжить без резервной копии?"
+
+#: src/mii/MiiRepo.cpp:150 src/savemng.cpp:443 src/savemng.cpp:578
+#: src/savemng.cpp:653 src/savemng.cpp:1309
+msgid "Backup current savedata first to next empty slot?"
+msgstr "Сохранить текущее сохранение в следующий пустой слот?"
+
+#: src/mii/MiiRepo.cpp:187
 msgid "Restore aborted."
 msgstr "Восстановление прервано."
 
-#: src/mii/MiiRepo.cpp:217 src/savemng.cpp:1327
+#: src/mii/MiiRepo.cpp:256 src/savemng.cpp:1536
 msgid "pre-Wipe backup"
 msgstr "pre-Wipe backup"
 
-#: src/mii/MiiRepo.cpp:218 src/savemng.cpp:1328
+#: src/mii/MiiRepo.cpp:256 src/savemng.cpp:1537
 msgid "Backup Failed - Wipe aborted !!"
 msgstr "Сбой резервного копирования - Стирание прервано !!"
 
-#: src/mii/MiiRepo.cpp:230
+#: src/mii/MiiRepo.cpp:267
 msgid "Wipe aborted."
 msgstr "Очистка прервана."
 
-#: src/mii/MiiRepo.cpp:233 src/mii/MiiRepo.cpp:302
+#: src/mii/MiiRepo.cpp:270 src/mii/MiiRepo.cpp:340
 msgid "Error wiping data."
 msgstr "Ошибка очистки данных."
 
-#: src/mii/MiiRepo.cpp:245
+#: src/mii/MiiRepo.cpp:280 src/mii/MiiRepo.cpp:286
 msgid "Error deleting file."
 msgstr "Ошибка удаления файла."
 
-#: src/mii/MiiRepo.cpp:258 src/savemng.cpp:1414
+#: src/mii/MiiRepo.cpp:299 src/savemng.cpp:1632
 #, c-format
 msgid ""
 "%s\n"
@@ -1953,24 +2052,24 @@ msgstr ""
 "%s\n"
 "Очистка не удалась."
 
-#: src/mii/MiiRepo.cpp:286
+#: src/mii/MiiRepo.cpp:326
 msgid "pre-Initialize backup"
 msgstr "Предварительная инициализация резервной копии"
 
-#: src/mii/MiiRepo.cpp:287
+#: src/mii/MiiRepo.cpp:326
 msgid "Backup Failed - Initialize aborted !!"
 msgstr "Ошибка бэкапа — инициализация прервана !!"
 
-#: src/mii/MiiRepo.cpp:299
+#: src/mii/MiiRepo.cpp:337
 msgid "Initialize aborted."
 msgstr "Инициализация прервана."
 
-#: src/mii/MiiRepo.cpp:315
+#: src/mii/MiiRepo.cpp:353
 #, c-format
 msgid "%s\n"
 msgstr "%s\n"
 
-#: src/mii/MiiRepo.cpp:318
+#: src/mii/MiiRepo.cpp:356
 #, c-format
 msgid ""
 "%s\n"
@@ -1995,8 +2094,8 @@ msgstr "Wii U Titles"
 msgid "vWii Titles"
 msgstr "vWii Titles"
 
-#: src/menu/TitleListState.cpp:37 src/menu/BatchJobTitleSelectState.cpp:299
-#: src/menu/BatchJobTitleSelectState.cpp:309
+#: src/menu/TitleListState.cpp:37 src/menu/BatchJobTitleSelectState.cpp:301
+#: src/menu/BatchJobTitleSelectState.cpp:311
 #, c-format
 msgid "%s Sort: %s \\ue084"
 msgstr "%s Сортировка: %s \\ue084"
@@ -2088,146 +2187,151 @@ msgstr ""
 msgid "Ok, legacy folder '%08x%08x' will be used."
 msgstr "Хорошо, будет использована устаревшая папка '%08x%08x'."
 
-#: src/menu/MiiDBOptionsState.cpp:67 src/menu/MiiTransformTasksState.cpp:28
+#: src/menu/MiiDBOptionsState.cpp:70 src/menu/MiiTransformTasksState.cpp:28
 #: src/menu/MiiTasksState.cpp:28
 #, c-format
 msgid "Selected Repo: %s"
 msgstr "Выбранный репозиторий: %s"
 
-#: src/menu/MiiDBOptionsState.cpp:76 src/menu/TitleOptionsState.cpp:133
+#: src/menu/MiiDBOptionsState.cpp:79 src/menu/TitleOptionsState.cpp:137
 #, c-format
 msgid "Select %s:"
 msgstr "Выбрать %s:"
 
-#: src/menu/MiiDBOptionsState.cpp:76 src/menu/TitleOptionsState.cpp:143
+#: src/menu/MiiDBOptionsState.cpp:79 src/menu/TitleOptionsState.cpp:147
 msgid "slot"
 msgstr "слот"
 
-#: src/menu/MiiDBOptionsState.cpp:79 src/menu/MiiDBOptionsState.cpp:96
-#: src/menu/TitleOptionsState.cpp:136 src/menu/TitleOptionsState.cpp:147
-#: src/menu/TitleOptionsState.cpp:151 src/menu/TitleOptionsState.cpp:155
-#: src/menu/TitleOptionsState.cpp:189 src/menu/TitleOptionsState.cpp:193
-#: src/menu/TitleOptionsState.cpp:196 src/menu/TitleOptionsState.cpp:211
-#: src/menu/TitleOptionsState.cpp:216 src/menu/TitleOptionsState.cpp:220
-#: src/menu/TitleOptionsState.cpp:317 src/menu/TitleOptionsState.cpp:325
+#: src/menu/MiiDBOptionsState.cpp:82 src/menu/MiiDBOptionsState.cpp:101
+#: src/menu/TitleOptionsState.cpp:140 src/menu/TitleOptionsState.cpp:151
+#: src/menu/TitleOptionsState.cpp:155 src/menu/TitleOptionsState.cpp:159
+#: src/menu/TitleOptionsState.cpp:193 src/menu/TitleOptionsState.cpp:197
+#: src/menu/TitleOptionsState.cpp:200 src/menu/TitleOptionsState.cpp:215
+#: src/menu/TitleOptionsState.cpp:220 src/menu/TitleOptionsState.cpp:224
+#: src/menu/TitleOptionsState.cpp:321 src/menu/TitleOptionsState.cpp:329
 msgid "Empty"
 msgstr "Пусто"
 
-#: src/menu/MiiDBOptionsState.cpp:80 src/menu/TitleOptionsState.cpp:137
-#: src/menu/TitleOptionsState.cpp:148 src/menu/TitleOptionsState.cpp:152
-#: src/menu/TitleOptionsState.cpp:156
+#: src/menu/MiiDBOptionsState.cpp:83 src/menu/TitleOptionsState.cpp:141
+#: src/menu/TitleOptionsState.cpp:152 src/menu/TitleOptionsState.cpp:156
+#: src/menu/TitleOptionsState.cpp:160
 msgid "Used"
 msgstr "Использовано"
 
-#: src/menu/MiiDBOptionsState.cpp:84 src/menu/TitleOptionsState.cpp:162
+#: src/menu/MiiDBOptionsState.cpp:87 src/menu/TitleOptionsState.cpp:166
 #, c-format
 msgid "Slot -> Date: %s"
 msgstr "Слот -> Дата: %s"
 
-#: src/menu/MiiDBOptionsState.cpp:94 src/menu/TitleOptionsState.cpp:315
+#: src/menu/MiiDBOptionsState.cpp:90
+#, c-format
+msgid "Slot -> Backup of: %s"
+msgstr "Слот -> Резервная копия: %s"
+
+#: src/menu/MiiDBOptionsState.cpp:99 src/menu/TitleOptionsState.cpp:319
 msgid "Source:"
 msgstr "Источник:"
 
-#: src/menu/MiiDBOptionsState.cpp:94 src/menu/TitleOptionsState.cpp:315
+#: src/menu/MiiDBOptionsState.cpp:99 src/menu/TitleOptionsState.cpp:319
 msgid "Target:"
 msgstr "Цель:"
 
-#: src/menu/MiiDBOptionsState.cpp:95
+#: src/menu/MiiDBOptionsState.cpp:100
 #, c-format
 msgid "   %s Mii DB (%s)"
 msgstr "   %s Mii DB (%s)"
 
-#: src/menu/MiiDBOptionsState.cpp:96 src/menu/TitleOptionsState.cpp:189
-#: src/menu/TitleOptionsState.cpp:193 src/menu/TitleOptionsState.cpp:196
-#: src/menu/TitleOptionsState.cpp:211 src/menu/TitleOptionsState.cpp:216
-#: src/menu/TitleOptionsState.cpp:220 src/menu/TitleOptionsState.cpp:317
-#: src/menu/TitleOptionsState.cpp:325
+#: src/menu/MiiDBOptionsState.cpp:101 src/menu/TitleOptionsState.cpp:193
+#: src/menu/TitleOptionsState.cpp:197 src/menu/TitleOptionsState.cpp:200
+#: src/menu/TitleOptionsState.cpp:215 src/menu/TitleOptionsState.cpp:220
+#: src/menu/TitleOptionsState.cpp:224 src/menu/TitleOptionsState.cpp:321
+#: src/menu/TitleOptionsState.cpp:329
 msgid "Has Save"
 msgstr "Есть сохранение"
 
-#: src/menu/MiiDBOptionsState.cpp:99
+#: src/menu/MiiDBOptionsState.cpp:104
 msgid "DB will be wiped"
 msgstr "Базы данных будут очищены"
 
-#: src/menu/MiiDBOptionsState.cpp:103
+#: src/menu/MiiDBOptionsState.cpp:108
 msgid "DB will be wiped and initialized"
 msgstr "Базы данных будут очищены и инициализированы"
 
-#: src/menu/MiiDBOptionsState.cpp:115 src/menu/TitleOptionsState.cpp:424
+#: src/menu/MiiDBOptionsState.cpp:120 src/menu/TitleOptionsState.cpp:428
 msgid "\\ue000: Backup  \\ue001: Back"
 msgstr "\\ue000: Резервное копирование \\ue001: Назад"
 
-#: src/menu/MiiDBOptionsState.cpp:117 src/menu/TitleOptionsState.cpp:426
+#: src/menu/MiiDBOptionsState.cpp:122 src/menu/TitleOptionsState.cpp:430
 msgid "\\ue000: Backup  \\ue045 Tag Slot  \\ue046 Delete Slot  \\ue001: Back"
 msgstr "\\ue000: Бэкап \\ue045 Слот тега \\ue046 Удалить слот \\ue001: Назад"
 
-#: src/menu/MiiDBOptionsState.cpp:123
+#: src/menu/MiiDBOptionsState.cpp:128
 msgid "\\ue000: Restore  \\ue001: Back"
 msgstr "\\ue000: Восстановление \\ue001: Назад"
 
-#: src/menu/MiiDBOptionsState.cpp:125
+#: src/menu/MiiDBOptionsState.cpp:130
 msgid "\\ue000: Restore  \\ue045 Tag Slot  \\ue001: Back"
 msgstr "\\ue000: Восстановление слота тега \\ue045 \\ue001: Назад"
 
-#: src/menu/MiiDBOptionsState.cpp:128
+#: src/menu/MiiDBOptionsState.cpp:133
 msgid "CrossRestore"
 msgstr "CrossRestore"
 
-#: src/menu/MiiDBOptionsState.cpp:131
+#: src/menu/MiiDBOptionsState.cpp:136
 msgid "\\ue000: XRestore  \\ue001: Back"
 msgstr "\\ue000: XRestore \\ue001: Назад"
 
-#: src/menu/MiiDBOptionsState.cpp:133
+#: src/menu/MiiDBOptionsState.cpp:138
 msgid "\\ue000: XRestore  \\ue045 Tag Slot  \\ue001: Back"
 msgstr "\\ue000: XRestore слота тега \\ue045 \\ue001: Назад"
 
-#: src/menu/MiiDBOptionsState.cpp:136 src/menu/TitleOptionsState.cpp:450
+#: src/menu/MiiDBOptionsState.cpp:141 src/menu/TitleOptionsState.cpp:454
 msgid "Wipe"
 msgstr "Wipe"
 
-#: src/menu/MiiDBOptionsState.cpp:138 src/menu/TitleOptionsState.cpp:452
+#: src/menu/MiiDBOptionsState.cpp:143 src/menu/TitleOptionsState.cpp:456
 msgid "\\ue000: Wipe  \\ue001: Back"
 msgstr "\\ue000: Очистить \\ue001: Назад"
 
-#: src/menu/MiiDBOptionsState.cpp:141
+#: src/menu/MiiDBOptionsState.cpp:146
 msgid "Initialize"
 msgstr "Инициализация"
 
-#: src/menu/MiiDBOptionsState.cpp:143
+#: src/menu/MiiDBOptionsState.cpp:148
 msgid "\\ue000: Initialize  \\ue001: Back"
 msgstr "\\ue000: Инициализация \\ue001: Назад"
 
-#: src/menu/MiiDBOptionsState.cpp:227 src/menu/TitleOptionsState.cpp:939
+#: src/menu/MiiDBOptionsState.cpp:232 src/menu/TitleOptionsState.cpp:923
 msgid "No data selected to backup"
 msgstr "Данные для резервного копирования не выбраны"
 
-#: src/menu/MiiDBOptionsState.cpp:229 src/menu/TitleOptionsState.cpp:941
+#: src/menu/MiiDBOptionsState.cpp:234 src/menu/TitleOptionsState.cpp:925
 msgid "No data selected to wipe"
 msgstr "Данные для стирания не выбраны"
 
-#: src/menu/MiiDBOptionsState.cpp:231 src/menu/TitleOptionsState.cpp:949
+#: src/menu/MiiDBOptionsState.cpp:236 src/menu/TitleOptionsState.cpp:933
 msgid "No data selected to restore"
 msgstr "Данные для восстановления не выбраны"
 
-#: src/menu/MiiDBOptionsState.cpp:233
+#: src/menu/MiiDBOptionsState.cpp:238
 msgid "No data selected to cross-restore"
 msgstr "Данные для перекрестного восстановления не выбраны"
 
-#: src/menu/MiiDBOptionsState.cpp:242
+#: src/menu/MiiDBOptionsState.cpp:247
 msgid "Data succesfully backed up!"
 msgstr "Данные успешно скопированы!"
 
-#: src/menu/MiiDBOptionsState.cpp:248
+#: src/menu/MiiDBOptionsState.cpp:253
 msgid "It is not allowed to restore Account data from a different console"
 msgstr "Восстановление данных учетной записи с другой консоли запрещено"
 
-#: src/menu/MiiDBOptionsState.cpp:255 src/menu/MiiDBOptionsState.cpp:264
-#: src/menu/MiiDBOptionsState.cpp:292
+#: src/menu/MiiDBOptionsState.cpp:260 src/menu/MiiDBOptionsState.cpp:269
+#: src/menu/MiiDBOptionsState.cpp:301
 #, c-format
 msgid "Error populating repo %s"
 msgstr "Ошибка заполнения репозитория %s"
 
-#: src/menu/MiiDBOptionsState.cpp:275
+#: src/menu/MiiDBOptionsState.cpp:280
 msgid ""
 "Are you sure?\n"
 "\n"
@@ -2237,22 +2341,24 @@ msgstr ""
 "\n"
 "СУЩЕСТВУЮЩИЕ MIIS БУДУТ ПЕРЕЗАПИСАНЫ"
 
-#: src/menu/MiiDBOptionsState.cpp:278 src/menu/MiiSelectState.cpp:542
+#: src/menu/MiiDBOptionsState.cpp:280 src/savemng.cpp:433 src/savemng.cpp:568
+#: src/savemng.cpp:645 src/savemng.cpp:1293 src/savemng.cpp:1527
+#: src/savemng.cpp:1648 src/savemng.cpp:1743 src/savemng.cpp:1790
+#: src/miisavemng.cpp:14
+msgid "Are you sure?"
+msgstr "Вы уверены?"
+
+#: src/menu/MiiDBOptionsState.cpp:282
+#, c-format
+msgid "This slot is a backup of %s, and not of %s."
+msgstr "Этот слот содержит резервную копию %s, а не %s."
+
+#: src/menu/MiiDBOptionsState.cpp:287 src/menu/MiiSelectState.cpp:542
 #: src/menu/MiiSelectState.cpp:618
 msgid "Data succesfully restored!"
 msgstr "Данные успешно восстановлены!"
 
-#: src/menu/MiiDBOptionsState.cpp:304 src/menu/MiiDBOptionsState.cpp:313
-msgid ""
-"Are you sure?\n"
-"\n"
-"ALL MIIS WILL BE WIPED"
-msgstr ""
-"Вы уверены?\n"
-"\n"
-"ВСЕ MIIS БУДУТ УДАЛЕНЫ"
-
-#: src/menu/MiiDBOptionsState.cpp:304 src/menu/MiiDBOptionsState.cpp:313
+#: src/menu/MiiDBOptionsState.cpp:314 src/menu/MiiDBOptionsState.cpp:330
 msgid ""
 "Hm, are you REALLY sure?\n"
 "\n"
@@ -2262,11 +2368,45 @@ msgstr ""
 "\n"
 "ВСЕ MIIS БУДУТ УДАЛЕНЫ"
 
-#: src/menu/MiiDBOptionsState.cpp:307
+#: src/menu/MiiDBOptionsState.cpp:316
+msgid ""
+"Beware: After a wipe, the console will be bricked if you leave SaveMii without initializing or restoring this database.\n"
+"\n"
+"Better use \"Initialize DB\" instead: it also deletes all the Miis, but leaves an empty database."
+msgstr ""
+"Внимание: после стирания консоль превратится в «кирпич», если вы выйдете из SaveMii, не инициализировав и не восстановив эту базу данных.\n"
+"\n"
+"Лучше использовать «Инициализация БД»: она тоже удаляет все Mii, но оставляет пустую базу данных."
+
+#: src/menu/MiiDBOptionsState.cpp:317 src/menu/MiiDBOptionsState.cpp:330
+msgid ""
+"Are you sure?\n"
+"\n"
+"ALL MIIS WILL BE WIPED"
+msgstr ""
+"Вы уверены?\n"
+"\n"
+"ВСЕ MIIS БУДУТ УДАЛЕНЫ"
+
+#: src/menu/MiiDBOptionsState.cpp:321
 msgid "Data succesfully wiped!"
 msgstr "Данные успешно очищены!"
 
-#: src/menu/MiiDBOptionsState.cpp:316
+#: src/menu/MiiDBOptionsState.cpp:323
+msgid ""
+"DO NOT LEAVE SAVEMII OR TURN OFF THE CONSOLE\n"
+"\n"
+"The Wii U has no Mii database now. Initialize it, or restore a backup, before leaving.\n"
+"\n"
+"If not, the console will be bricked, and it will need a recovery procedure to restore the database."
+msgstr ""
+"НЕ ВЫХОДИТЕ ИЗ SaveMii И НЕ ВЫКЛЮЧАЙТЕ КОНСОЛЬ\n"
+"\n"
+"Сейчас у Wii U нет базы данных Mii. Инициализируйте её или восстановите резервную копию перед выходом.\n"
+"\n"
+"Иначе консоль превратится в «кирпич», и для восстановления базы данных понадобится специальная процедура."
+
+#: src/menu/MiiDBOptionsState.cpp:333
 msgid "Data succesfully initialized!"
 msgstr "Данные успешно инициализированы!"
 
@@ -2322,11 +2462,11 @@ msgstr "\\ue003\\ue07e: Установ/снять \\ue045\\ue046: Уст/сня 
 msgid "\\ue003\\ue07e: Set/Unset  \\ue045\\ue046: Set/Unset All  \\ue002: View  \\ue000: Export  \\ue001: Back"
 msgstr "\\ue003\\ue07e: Установ/снять \\ue045\\ue046: Уст/сня все \\ue002: Просмотр \\ue000: Экспорт \\ue001: Назад"
 
-#: src/menu/MiiSelectState.cpp:180 src/menu/BatchJobTitleSelectState.cpp:285
+#: src/menu/MiiSelectState.cpp:180 src/menu/BatchJobTitleSelectState.cpp:287
 msgid ">> Export"
 msgstr ">> Экспорт"
 
-#: src/menu/MiiSelectState.cpp:181 src/menu/BatchJobTitleSelectState.cpp:286
+#: src/menu/MiiSelectState.cpp:181 src/menu/BatchJobTitleSelectState.cpp:288
 msgid "|Exported|"
 msgstr "|Экспортировано|"
 
@@ -2338,12 +2478,12 @@ msgstr "Выберите, какого Mii восстановить"
 msgid "\\ue003\\ue07e: Set/Unset \\ue002\\ue083\\ue084: View  \\ue000: Restore Mii  \\ue001: Back"
 msgstr "\\ue003\\ue07e: Установ/снять \\ue002\\ue083\\ue084: Вид \\ue000: Восстановить Mii \\ue001: Назад"
 
-#: src/menu/MiiSelectState.cpp:187 src/menu/BatchJobTitleSelectState.cpp:243
+#: src/menu/MiiSelectState.cpp:187 src/menu/BatchJobTitleSelectState.cpp:245
 msgid ">> Restore"
 msgstr ">> Восстановить"
 
 #: src/menu/MiiSelectState.cpp:188 src/menu/MiiSelectState.cpp:233
-#: src/menu/BatchJobTitleSelectState.cpp:244
+#: src/menu/BatchJobTitleSelectState.cpp:246
 msgid "|Restored|"
 msgstr "|Восстановлено|"
 
@@ -2359,11 +2499,11 @@ msgstr "\\ue003\\ue07e: Установ/снять \\ue045\\ue046: Уст/сня 
 msgid "\\ue003\\ue07e: Set/Unset  \\ue045\\ue046: Set/Unset All  \\ue002: View  \\ue000: Wipe  \\ue001: Back"
 msgstr "\\ue003\\ue07e: Установ/снять \\ue045\\ue046: Уст/сня все \\ue002: Просмотр \\ue000: Очистка \\ue001: Назад"
 
-#: src/menu/MiiSelectState.cpp:196 src/menu/BatchJobTitleSelectState.cpp:261
+#: src/menu/MiiSelectState.cpp:196 src/menu/BatchJobTitleSelectState.cpp:263
 msgid ">> Wipe"
 msgstr ">> Стереть"
 
-#: src/menu/MiiSelectState.cpp:197 src/menu/BatchJobTitleSelectState.cpp:262
+#: src/menu/MiiSelectState.cpp:197 src/menu/BatchJobTitleSelectState.cpp:264
 msgid "|Wiped|"
 msgstr "|Стереть|"
 
@@ -2452,24 +2592,24 @@ msgid "There are no miis matching selected filters."
 msgstr "Нет Miis, соответствующих выбранным фильтрам."
 
 #: src/menu/MiiSelectState.cpp:353 src/menu/MiiSelectState.cpp:361
-#: src/menu/BatchJobTitleSelectState.cpp:359
-#: src/menu/BatchJobTitleSelectState.cpp:370
-#: src/menu/BatchJobTitleSelectState.cpp:374
-#: src/menu/BatchJobTitleSelectState.cpp:378
+#: src/menu/BatchJobTitleSelectState.cpp:361
+#: src/menu/BatchJobTitleSelectState.cpp:372
+#: src/menu/BatchJobTitleSelectState.cpp:376
+#: src/menu/BatchJobTitleSelectState.cpp:380
 msgid ">> Skip"
 msgstr ">> Пропустить"
 
-#: src/menu/MiiSelectState.cpp:356 src/menu/BatchJobTitleSelectState.cpp:362
+#: src/menu/MiiSelectState.cpp:356 src/menu/BatchJobTitleSelectState.cpp:364
 msgid "[OK]"
 msgstr "[OK]"
 
-#: src/menu/MiiSelectState.cpp:360 src/menu/BatchJobTitleSelectState.cpp:377
+#: src/menu/MiiSelectState.cpp:360 src/menu/BatchJobTitleSelectState.cpp:379
 msgid "[KO]"
 msgstr "[KO]"
 
-#: src/menu/MiiSelectState.cpp:361 src/menu/BatchJobTitleSelectState.cpp:370
-#: src/menu/BatchJobTitleSelectState.cpp:374
-#: src/menu/BatchJobTitleSelectState.cpp:378
+#: src/menu/MiiSelectState.cpp:361 src/menu/BatchJobTitleSelectState.cpp:372
+#: src/menu/BatchJobTitleSelectState.cpp:376
+#: src/menu/BatchJobTitleSelectState.cpp:380
 msgid ">> Retry"
 msgstr ">> Повторить"
 
@@ -2686,7 +2826,7 @@ msgstr ""
 "\n"
 "Эта консоль: %s"
 
-#: src/menu/BackupSetListState.cpp:167
+#: src/menu/BackupSetListState.cpp:170
 #, c-format
 msgid ""
 "Creating a new backupSet from %s Cemu/Dolphin/plain exportSet\n"
@@ -2695,148 +2835,149 @@ msgstr ""
 "Создание нового BackupSet из %s экспортного набора Cemu/Dolphin/обычного\n"
 "Продолжить?"
 
-#: src/menu/BackupSetListState.cpp:177
+#: src/menu/BackupSetListState.cpp:182
 msgid "BackupSet succesfully created from CEMU/Dolplhin data"
 msgstr "BackupSet успешно создан из данных CEMU/Dolphin"
 
-#: src/menu/BackupSetListState.cpp:179
+#: src/menu/BackupSetListState.cpp:184
 msgid "Error creaing BackupSet from CEMU/Dolplhin data"
 msgstr "Ошибка создания BackupSet из данных CEMU/Dolphin"
 
-#: src/menu/BackupSetListState.cpp:181 src/menu/BackupSetListState.cpp:183
+#: src/menu/BackupSetListState.cpp:186 src/menu/BackupSetListState.cpp:188
 #, c-format
 msgid "BackupSet creation aborted. OK: %d  KO: %d"
 msgstr "Создание BackupSet прервано. OK: %d  KO: %d"
 
-#: src/menu/BackupSetListState.cpp:185
+#: src/menu/BackupSetListState.cpp:190
 #, c-format
 msgid "Error creating BackupSet from CEMU/Dolplhin data. Titles OK: %d  Titles KO: %d"
 msgstr "Ошибка создания BackupSet из данных CEMU/Dolphin. Тайтлов OK: %d  Тайтлов KO: %d"
 
-#: src/menu/BackupSetListState.cpp:190
-#: src/menu/BatchJobTitleSelectState.cpp:913 src/menu/BatchBackupState.cpp:141
+#: src/menu/BackupSetListState.cpp:195
+#: src/menu/BatchJobTitleSelectState.cpp:943 src/menu/BatchBackupState.cpp:141
 msgid "Do you want to wipe this incomplete batch backup?"
 msgstr "Вы хотите удалить эту неполную пакетную резервную копию?"
 
-#: src/menu/BackupSetListState.cpp:195
-#: src/menu/BatchJobTitleSelectState.cpp:737
-#: src/menu/BatchJobTitleSelectState.cpp:917 src/menu/BatchBackupState.cpp:145
+#: src/menu/BackupSetListState.cpp:200
+#: src/menu/BatchJobTitleSelectState.cpp:738
+#: src/menu/BatchJobTitleSelectState.cpp:947 src/menu/BatchBackupState.cpp:145
+#: src/savemng.cpp:1829
 msgid "ERROR WIPING BACKUPSET"
 msgstr "ОШИБКА ОЧИСТКИ НАБОРА РЕЗЕРВНОЙ КОПИИ"
 
-#: src/menu/BatchJobTitleSelectState.cpp:241
+#: src/menu/BatchJobTitleSelectState.cpp:243
 msgid "Batch Restore - Select"
 msgstr "Пакетное восстановление - выбор"
 
-#: src/menu/BatchJobTitleSelectState.cpp:242
+#: src/menu/BatchJobTitleSelectState.cpp:244
 msgid "\\ue003\\ue07e: Set/Unset  \\ue045\\ue046: Set/Unset All  \\ue000: Restore titles  \\ue001: Back"
 msgstr "\\ue003\\ue07eУстановить/снять \\ue045\\ue046 все \\ue000Восстановить заголовки \\ue001Назад"
 
-#: src/menu/BatchJobTitleSelectState.cpp:247
+#: src/menu/BatchJobTitleSelectState.cpp:249
 msgid "Batch ProfileCopy - Select"
 msgstr "Пакетное копирование профиля - Выбор"
 
-#: src/menu/BatchJobTitleSelectState.cpp:248
+#: src/menu/BatchJobTitleSelectState.cpp:250
 msgid "\\ue003\\ue07e: Set/Unset  \\ue045\\ue046: Set/Unset All  \\ue000: ProfileCopy  \\ue001: Back"
 msgstr "\\ue003\\ue07e: Установ/снять \\ue045\\ue046: Уст/сня все \\ue000: ProfileCopy \\ue001: Назад"
 
-#: src/menu/BatchJobTitleSelectState.cpp:249
-#: src/menu/BatchJobTitleSelectState.cpp:267
-#: src/menu/BatchJobTitleSelectState.cpp:273
+#: src/menu/BatchJobTitleSelectState.cpp:251
+#: src/menu/BatchJobTitleSelectState.cpp:269
+#: src/menu/BatchJobTitleSelectState.cpp:275
 msgid ">> Copy"
 msgstr ">> Копировать"
 
-#: src/menu/BatchJobTitleSelectState.cpp:250
-#: src/menu/BatchJobTitleSelectState.cpp:268
-#: src/menu/BatchJobTitleSelectState.cpp:274
+#: src/menu/BatchJobTitleSelectState.cpp:252
+#: src/menu/BatchJobTitleSelectState.cpp:270
+#: src/menu/BatchJobTitleSelectState.cpp:276
 msgid "|Copied|"
 msgstr "|Скопировано|"
 
-#: src/menu/BatchJobTitleSelectState.cpp:253
+#: src/menu/BatchJobTitleSelectState.cpp:255
 msgid "Batch ProfileMove - Select"
 msgstr "Пакетное перемещение профиля - Выбрать"
 
-#: src/menu/BatchJobTitleSelectState.cpp:254
+#: src/menu/BatchJobTitleSelectState.cpp:256
 msgid "\\ue003\\ue07e: Set/Unset  \\ue045\\ue046: Set/Unset All  \\ue000: ProfileMove  \\ue001: Back"
 msgstr "\\ue003\\ue07e: Установ/снять \\ue045\\ue046: Уст/сня все \\ue000: ProfileMove \\ue001: Назад"
 
-#: src/menu/BatchJobTitleSelectState.cpp:255
+#: src/menu/BatchJobTitleSelectState.cpp:257
 msgid ">> Move"
 msgstr ">> Переместить"
 
-#: src/menu/BatchJobTitleSelectState.cpp:256
+#: src/menu/BatchJobTitleSelectState.cpp:258
 msgid "|Moved|"
 msgstr "|Перемещено|"
 
-#: src/menu/BatchJobTitleSelectState.cpp:259
+#: src/menu/BatchJobTitleSelectState.cpp:261
 msgid "Batch Wipe - Select"
 msgstr "Пакетная очистка - Выбор"
 
-#: src/menu/BatchJobTitleSelectState.cpp:260
+#: src/menu/BatchJobTitleSelectState.cpp:262
 msgid "\\ue003\\ue07e: Set/Unset  \\ue045\\ue046: Set/Unset All  \\ue000: WipeProfile  \\ue001: Back"
 msgstr "\\ue003\\ue07e: Установ/снять \\ue045\\ue046: Уст/сня все \\ue000: Очистить профиль \\ue001: Назад"
 
-#: src/menu/BatchJobTitleSelectState.cpp:265
+#: src/menu/BatchJobTitleSelectState.cpp:267
 msgid "Batch Copy To USB - Select"
 msgstr "Пакетное копирование на USB - Выбор"
 
-#: src/menu/BatchJobTitleSelectState.cpp:266
+#: src/menu/BatchJobTitleSelectState.cpp:268
 msgid "\\ue003\\ue07e: Set/Unset  \\ue045\\ue046: Set/Unset All  \\ue000: CopyToUSB  \\ue001: Back"
 msgstr "\\ue003\\ue07e: Установ/снять \\ue045\\ue046: Уст/сня все \\ue000: Копировать на USB \\ue001: Назад"
 
-#: src/menu/BatchJobTitleSelectState.cpp:271
+#: src/menu/BatchJobTitleSelectState.cpp:273
 msgid "Batch Copy To NAND - Select"
 msgstr "Пакетное копирование в NAND - Выбор"
 
-#: src/menu/BatchJobTitleSelectState.cpp:272
+#: src/menu/BatchJobTitleSelectState.cpp:274
 msgid "\\ue003\\ue07e: Set/Unset  \\ue045\\ue046: Set/Unset All  \\ue000: CopyToNAND  \\ue001: Back"
 msgstr "\\ue003\\ue07e: Установ/снять \\ue045\\ue046: Уст/сня все \\ue000: Копировать в NAND \\ue001: Назад"
 
-#: src/menu/BatchJobTitleSelectState.cpp:277
+#: src/menu/BatchJobTitleSelectState.cpp:279
 msgid "Batch Backup - Select & Go"
 msgstr "Пакетное резервное копирование - Выбрать и перейти"
 
-#: src/menu/BatchJobTitleSelectState.cpp:278
+#: src/menu/BatchJobTitleSelectState.cpp:280
 msgid "\\ue003\\ue07eSet/Unset  \\ue045\\ue046Set/Unset All  \\ue002Excludes  \\ue000Backup  \\ue001Back"
 msgstr "\\ue003\\ue07e: Установ/снять \\ue045\\ue046: Уст/сня все \\ue002Исключ. \\ue000Бэкап \\ue001Назад"
 
-#: src/menu/BatchJobTitleSelectState.cpp:279
+#: src/menu/BatchJobTitleSelectState.cpp:281
 msgid ">> Backup"
 msgstr ">> Резервное копирование"
 
-#: src/menu/BatchJobTitleSelectState.cpp:280
+#: src/menu/BatchJobTitleSelectState.cpp:282
 msgid "|Saved|"
 msgstr "|Сохранено|"
 
-#: src/menu/BatchJobTitleSelectState.cpp:283
+#: src/menu/BatchJobTitleSelectState.cpp:285
 msgid "Emul Export - Select & Go"
 msgstr "Экспорт эмулятора - Выбрать и начать"
 
-#: src/menu/BatchJobTitleSelectState.cpp:284
+#: src/menu/BatchJobTitleSelectState.cpp:286
 msgid "\\ue003\\ue07eSet/Unset  \\ue045\\ue046Set/Unset All  \\ue002Excludes  \\ue000Export  \\ue001Back"
 msgstr "\\ue003\\ue07eВыбрать/Снять  \\ue045\\ue046Выбрать/Снять все  \\ue002Исключения  \\ue000Экспорт  \\ue001Назад"
 
-#: src/menu/BatchJobTitleSelectState.cpp:303
+#: src/menu/BatchJobTitleSelectState.cpp:305
 msgid "There are no titles matching selected filters."
 msgstr "Нет названий, соответствующих выбранным фильтрам."
 
-#: src/menu/BatchJobTitleSelectState.cpp:367
+#: src/menu/BatchJobTitleSelectState.cpp:369
 msgid "[AB-BackupFailed]"
 msgstr "[AB-BackupFailed]"
 
-#: src/menu/BatchJobTitleSelectState.cpp:369
+#: src/menu/BatchJobTitleSelectState.cpp:371
 msgid "[AB]"
 msgstr "[AB]"
 
-#: src/menu/BatchJobTitleSelectState.cpp:373
+#: src/menu/BatchJobTitleSelectState.cpp:375
 msgid "[WR]"
 msgstr "[WR]"
 
-#: src/menu/BatchJobTitleSelectState.cpp:456
+#: src/menu/BatchJobTitleSelectState.cpp:458
 msgid "Please select some titles to work on"
 msgstr "Выберите несколько названий для работы"
 
-#: src/menu/BatchJobTitleSelectState.cpp:505
+#: src/menu/BatchJobTitleSelectState.cpp:507
 msgid ""
 "\\ue000  Apply saved excludes\n"
 "\\ue045  Save current excludes\n"
@@ -2846,48 +2987,48 @@ msgstr ""
 "\\ue045 Сохранить текущие исключения\n"
 "\\ue001 Назад"
 
-#: src/menu/BatchJobTitleSelectState.cpp:520 src/menu/ConfigMenuState.cpp:134
+#: src/menu/BatchJobTitleSelectState.cpp:522 src/menu/ConfigMenuState.cpp:134
 msgid "Configuration saved"
 msgstr "Конфигурация сохранена"
 
-#: src/menu/BatchJobTitleSelectState.cpp:522 src/menu/ConfigMenuState.cpp:136
+#: src/menu/BatchJobTitleSelectState.cpp:524 src/menu/ConfigMenuState.cpp:136
 msgid "Error saving configuration"
 msgstr "Ошибка сохранения конфигурации"
 
-#: src/menu/BatchJobTitleSelectState.cpp:589
+#: src/menu/BatchJobTitleSelectState.cpp:591
 msgid "Batch Restore - Review & Go"
 msgstr "Пакетное восстановление - просмотр и переход"
 
-#: src/menu/BatchJobTitleSelectState.cpp:590
 #: src/menu/BatchJobTitleSelectState.cpp:592
-#: src/menu/BatchJobTitleSelectState.cpp:593
+#: src/menu/BatchJobTitleSelectState.cpp:594
+#: src/menu/BatchJobTitleSelectState.cpp:595
 msgid "- Restore"
 msgstr "- Восстановить"
 
-#: src/menu/BatchJobTitleSelectState.cpp:590
+#: src/menu/BatchJobTitleSelectState.cpp:592
 #, c-format
 msgid "- Restore from %s to < %s (%s) >"
 msgstr "- Восстановить из %s в < %s (%s) >"
 
-#: src/menu/BatchJobTitleSelectState.cpp:591
+#: src/menu/BatchJobTitleSelectState.cpp:593
 #, c-format
 msgid "pre-BatchRestore Backup (vWii: %d%s"
 msgstr "pre-BatchRestore Backup (vWii: %d%s"
 
-#: src/menu/BatchJobTitleSelectState.cpp:591
+#: src/menu/BatchJobTitleSelectState.cpp:593
 #, c-format
 msgid "pre-BatchRestore Backup (WiiU: %d%s"
 msgstr "pre-BatchRestore Backup (WiiU: %d%s"
 
-#: src/menu/BatchJobTitleSelectState.cpp:592
+#: src/menu/BatchJobTitleSelectState.cpp:594
 msgid "- Restore allusers"
 msgstr "- Восстановить всех пользователей"
 
-#: src/menu/BatchJobTitleSelectState.cpp:593
+#: src/menu/BatchJobTitleSelectState.cpp:595
 msgid "- Restore no user"
 msgstr "- Восстановить без пользователя"
 
-#: src/menu/BatchJobTitleSelectState.cpp:594
+#: src/menu/BatchJobTitleSelectState.cpp:596
 #, c-format
 msgid ""
 "%s\n"
@@ -2902,27 +3043,27 @@ msgstr ""
 "Ошибки на данный момент: %d\n"
 "Хотите продолжить со следующей игрой?"
 
-#: src/menu/BatchJobTitleSelectState.cpp:595
+#: src/menu/BatchJobTitleSelectState.cpp:597
 msgid "Batch Restore paused - Do you want to abort?"
 msgstr "Пакетное восстановление приостановлено — хотите прервать?"
 
-#: src/menu/BatchJobTitleSelectState.cpp:598
+#: src/menu/BatchJobTitleSelectState.cpp:600
 msgid "Batch ProfileCopy - Review & Go"
 msgstr "Пакетное копирование профиля - Обзор и переход"
 
-#: src/menu/BatchJobTitleSelectState.cpp:599
-#: src/menu/BatchJobTitleSelectState.cpp:626
-#: src/menu/BatchJobTitleSelectState.cpp:635
+#: src/menu/BatchJobTitleSelectState.cpp:601
+#: src/menu/BatchJobTitleSelectState.cpp:628
+#: src/menu/BatchJobTitleSelectState.cpp:637
 #, c-format
 msgid "- Copy from < %s (%s)> to < %s (%s) >"
 msgstr "- Копировать из < %s (%s)> в < %s (%s) >"
 
-#: src/menu/BatchJobTitleSelectState.cpp:600
+#: src/menu/BatchJobTitleSelectState.cpp:602
 #, c-format
 msgid "pre-BatchProfileCopy Backup (WiiU: %d%s"
 msgstr "pre-BatchProfileCopy Backup (WiiU: %d%s"
 
-#: src/menu/BatchJobTitleSelectState.cpp:603
+#: src/menu/BatchJobTitleSelectState.cpp:605
 #, c-format
 msgid ""
 "%s\n"
@@ -2937,25 +3078,25 @@ msgstr ""
 "Ошибки на данный момент: %d\n"
 "Хотите продолжить со следующей игрой?"
 
-#: src/menu/BatchJobTitleSelectState.cpp:604
+#: src/menu/BatchJobTitleSelectState.cpp:606
 msgid "Batch ProfileCopy paused - Do you want to abort?"
 msgstr "Пакетное копирование профиля приостановлено — хотите прервать?"
 
-#: src/menu/BatchJobTitleSelectState.cpp:607
+#: src/menu/BatchJobTitleSelectState.cpp:609
 msgid "Batch ProfileMove - Review & Go"
 msgstr "Пакетное перемещение профиля - Просмотреть и перейти"
 
-#: src/menu/BatchJobTitleSelectState.cpp:608
+#: src/menu/BatchJobTitleSelectState.cpp:610
 #, c-format
 msgid "- Move < %s (%s)> to < %s (%s) >"
 msgstr "- Переместить < %s (%s)> в < %s (%s) >"
 
-#: src/menu/BatchJobTitleSelectState.cpp:609
+#: src/menu/BatchJobTitleSelectState.cpp:611
 #, c-format
 msgid "pre-BatchProfileMove Backup (WiiU: %d%s"
 msgstr "pre-BatchProfileMove Backup (WiiU: %d%s"
 
-#: src/menu/BatchJobTitleSelectState.cpp:612
+#: src/menu/BatchJobTitleSelectState.cpp:614
 #, c-format
 msgid ""
 "%s\n"
@@ -2970,44 +3111,44 @@ msgstr ""
 "Ошибки на данный момент: %d\n"
 "Хотите продолжить со следующей игрой?"
 
-#: src/menu/BatchJobTitleSelectState.cpp:613
+#: src/menu/BatchJobTitleSelectState.cpp:615
 msgid "Batch ProfileMove paused - Do you want to abort?"
 msgstr "Пакетное перемещение профиля приостановлено — хотите прервать?"
 
-#: src/menu/BatchJobTitleSelectState.cpp:616
+#: src/menu/BatchJobTitleSelectState.cpp:618
 msgid "Batch Wipe - Review & Go"
 msgstr "Пакетная очистка - Обзор и переход"
 
-#: src/menu/BatchJobTitleSelectState.cpp:617
 #: src/menu/BatchJobTitleSelectState.cpp:619
-#: src/menu/BatchJobTitleSelectState.cpp:620
+#: src/menu/BatchJobTitleSelectState.cpp:621
+#: src/menu/BatchJobTitleSelectState.cpp:622
 msgid "- Wipe"
 msgstr "- Стереть"
 
-#: src/menu/BatchJobTitleSelectState.cpp:617
+#: src/menu/BatchJobTitleSelectState.cpp:619
 #, c-format
 msgid "- Wipe  < %s (%s)>"
 msgstr "- Стереть < %s (%s)>"
 
-#: src/menu/BatchJobTitleSelectState.cpp:618
+#: src/menu/BatchJobTitleSelectState.cpp:620
 #, c-format
 msgid "pre-BatchWipe Backup (vWii: %d%s"
 msgstr "pre-BatchWipe Backup (vWii: %d%s"
 
-#: src/menu/BatchJobTitleSelectState.cpp:618
+#: src/menu/BatchJobTitleSelectState.cpp:620
 #, c-format
 msgid "pre-BatchWipe Backup (WiiU: %d%s"
 msgstr "pre-BatchWipe Backup (WiiU: %d%s"
 
-#: src/menu/BatchJobTitleSelectState.cpp:619
+#: src/menu/BatchJobTitleSelectState.cpp:621
 msgid "- Wipe allusers"
 msgstr "- Стереть всех пользователей"
 
-#: src/menu/BatchJobTitleSelectState.cpp:620
+#: src/menu/BatchJobTitleSelectState.cpp:622
 msgid "- Wipe no user"
 msgstr "- Стереть ни одного пользователя"
 
-#: src/menu/BatchJobTitleSelectState.cpp:621
+#: src/menu/BatchJobTitleSelectState.cpp:623
 #, c-format
 msgid ""
 "%s\n"
@@ -3022,30 +3163,30 @@ msgstr ""
 "Ошибки на данный момент: %d\n"
 "Хотите продолжить со следующей игрой?"
 
-#: src/menu/BatchJobTitleSelectState.cpp:622
+#: src/menu/BatchJobTitleSelectState.cpp:624
 msgid "Batch Wipe paused - Do you want to abort?"
 msgstr "Пакетное удаление приостановлено — хотите прервать?"
 
-#: src/menu/BatchJobTitleSelectState.cpp:625
+#: src/menu/BatchJobTitleSelectState.cpp:627
 msgid "Batch Copy To USB - Review & Go"
 msgstr "Пакетное копирование на USB - Обзор и переход"
 
-#: src/menu/BatchJobTitleSelectState.cpp:627
+#: src/menu/BatchJobTitleSelectState.cpp:629
 #, c-format
 msgid "pre-BatchCopyToUSB Backup (WiiU: %d%s"
 msgstr "pre-BatchCopyToUSB Backup (WiiU: %d%s"
 
-#: src/menu/BatchJobTitleSelectState.cpp:628
-#: src/menu/BatchJobTitleSelectState.cpp:637
+#: src/menu/BatchJobTitleSelectState.cpp:630
+#: src/menu/BatchJobTitleSelectState.cpp:639
 msgid "- Copy allusers"
 msgstr "- Копировать всех пользователей"
 
-#: src/menu/BatchJobTitleSelectState.cpp:629
-#: src/menu/BatchJobTitleSelectState.cpp:638
+#: src/menu/BatchJobTitleSelectState.cpp:631
+#: src/menu/BatchJobTitleSelectState.cpp:640
 msgid "- Copy no user"
 msgstr "- Копировать ни одного пользователя"
 
-#: src/menu/BatchJobTitleSelectState.cpp:630
+#: src/menu/BatchJobTitleSelectState.cpp:632
 #, c-format
 msgid ""
 "%s\n"
@@ -3060,20 +3201,20 @@ msgstr ""
 "Ошибки на данный момент: %d\n"
 "Хотите продолжить со следующей игрой?"
 
-#: src/menu/BatchJobTitleSelectState.cpp:631
+#: src/menu/BatchJobTitleSelectState.cpp:633
 msgid "Batch Copy To USB paused - Do you want to abort?"
 msgstr "Пакетное копирование на USB приостановлено — хотите прервать?"
 
-#: src/menu/BatchJobTitleSelectState.cpp:634
+#: src/menu/BatchJobTitleSelectState.cpp:636
 msgid "Batch Copy To NAND - Review & Go"
 msgstr "Пакетное копирование в NAND - Обзор и переход"
 
-#: src/menu/BatchJobTitleSelectState.cpp:636
+#: src/menu/BatchJobTitleSelectState.cpp:638
 #, c-format
 msgid "pre-BatchCopyToNAND Backup (WiiU: %d%s"
 msgstr "pre-BatchCopyToNAND Backup (WiiU: %d%s"
 
-#: src/menu/BatchJobTitleSelectState.cpp:639
+#: src/menu/BatchJobTitleSelectState.cpp:641
 #, c-format
 msgid ""
 "%s\n"
@@ -3088,11 +3229,11 @@ msgstr ""
 "Ошибки на данный момент: %d\n"
 "Хотите продолжить со следующей игрой?"
 
-#: src/menu/BatchJobTitleSelectState.cpp:640
+#: src/menu/BatchJobTitleSelectState.cpp:642
 msgid "Batch Copy To NAND paused - Do you want to abort?"
 msgstr "Пакетное копирование в NAND приостановлено — хотите прервать?"
 
-#: src/menu/BatchJobTitleSelectState.cpp:657
+#: src/menu/BatchJobTitleSelectState.cpp:659
 #, c-format
 msgid ""
 "%s\n"
@@ -3123,35 +3264,35 @@ msgstr ""
 "\n"
 "\n"
 
-#: src/menu/BatchJobTitleSelectState.cpp:678
+#: src/menu/BatchJobTitleSelectState.cpp:680
 msgid "- Include common savedata: Yes"
 msgstr "- Включить общие данные сохранения: Да"
 
-#: src/menu/BatchJobTitleSelectState.cpp:678
+#: src/menu/BatchJobTitleSelectState.cpp:680
 msgid "- Include common savedata: No"
 msgstr "- Включить общие данные сохранения: Нет"
 
-#: src/menu/BatchJobTitleSelectState.cpp:679
-#: src/menu/BatchJobTitleSelectState.cpp:684
+#: src/menu/BatchJobTitleSelectState.cpp:681
+#: src/menu/BatchJobTitleSelectState.cpp:686
 msgid "- Wipe data: Yes"
 msgstr "- Стереть данные: Да"
 
-#: src/menu/BatchJobTitleSelectState.cpp:679
-#: src/menu/BatchJobTitleSelectState.cpp:684
+#: src/menu/BatchJobTitleSelectState.cpp:681
+#: src/menu/BatchJobTitleSelectState.cpp:686
 msgid "- Wipe data: No"
 msgstr "- Стереть данные: Нет"
 
-#: src/menu/BatchJobTitleSelectState.cpp:680
-#: src/menu/BatchJobTitleSelectState.cpp:685
+#: src/menu/BatchJobTitleSelectState.cpp:682
+#: src/menu/BatchJobTitleSelectState.cpp:687
 msgid "- Perform full backup: Yes"
 msgstr "- Выполнить полное резервное копирование: Да"
 
-#: src/menu/BatchJobTitleSelectState.cpp:680
-#: src/menu/BatchJobTitleSelectState.cpp:685
+#: src/menu/BatchJobTitleSelectState.cpp:682
+#: src/menu/BatchJobTitleSelectState.cpp:687
 msgid "- Perform full backup: No"
 msgstr "- Выполнить полное резервное копирование: Нет"
 
-#: src/menu/BatchJobTitleSelectState.cpp:682
+#: src/menu/BatchJobTitleSelectState.cpp:684
 #, c-format
 msgid ""
 "%s\n"
@@ -3178,7 +3319,7 @@ msgstr ""
 "Продолжить?\n"
 "\n"
 
-#: src/menu/BatchJobTitleSelectState.cpp:697
+#: src/menu/BatchJobTitleSelectState.cpp:699
 msgid ""
 "You have selected some injected titles.\n"
 "If its restore fails, try them again as a vWii title.\n"
@@ -3190,7 +3331,7 @@ msgstr ""
 "\n"
 "Вы можете продолжить."
 
-#: src/menu/BatchJobTitleSelectState.cpp:702
+#: src/menu/BatchJobTitleSelectState.cpp:704
 msgid ""
 "You have selected uninitialized titles.\n"
 "If its restore fails, run the Game to create \n"
@@ -3204,9 +3345,9 @@ msgstr ""
 "\n"
 "Вы можете продолжить."
 
-#: src/menu/BatchJobTitleSelectState.cpp:763
-#: src/menu/BatchJobTitleSelectState.cpp:772 src/menu/TitleOptionsState.cpp:954
-#: src/menu/TitleOptionsState.cpp:962
+#: src/menu/BatchJobTitleSelectState.cpp:765
+#: src/menu/BatchJobTitleSelectState.cpp:774 src/menu/TitleOptionsState.cpp:938
+#: src/menu/TitleOptionsState.cpp:946
 #, c-format
 msgid ""
 "%s\n"
@@ -3221,16 +3362,21 @@ msgstr ""
 "\n"
 "Попробуйте восстановить данные с помощью параметров 'из/в пользователя"
 
-#: src/menu/BatchJobTitleSelectState.cpp:970
+#: src/menu/BatchJobTitleSelectState.cpp:1000
+#, c-format
+msgid "STOPPED - %d %s title%s OK"
+msgstr "ОСТАНОВЛЕНО - %d %s title%s OK"
+
+#: src/menu/BatchJobTitleSelectState.cpp:1000
 #, c-format
 msgid "PARTIAL - %d %s title%s OK"
 msgstr "ЧАСТИЧНОЕ - %d %s title%s OK"
 
-#: src/menu/BatchJobTitleSelectState.cpp:975
+#: src/menu/BatchJobTitleSelectState.cpp:1005
 msgid "FAILED - No titles"
 msgstr "НЕУДАЧА - Нет заголовков"
 
-#: src/menu/BatchJobTitleSelectState.cpp:977
+#: src/menu/BatchJobTitleSelectState.cpp:1007
 #, c-format
 msgid "FAILED - OK/KO > %s: %d/%d"
 msgstr "НЕУДАЧА - OK/KO > %s: %d/%d"
@@ -3376,57 +3522,68 @@ msgstr ""
 "- выберите названия для работы\n"
 "- и вперед!"
 
-#: src/menu/TitleTaskState.cpp:34 src/menu/ConfigMenuState.cpp:41
+#: src/menu/TitleTaskState.cpp:27
+#, c-format
+msgid ""
+"%s\n"
+"\n"
+"The permissions of a system title cannot be changed: it may stop working."
+msgstr ""
+"%s\n"
+"\n"
+"Разрешения системного тайтла изменить нельзя: он может перестать работать."
+
+#: src/menu/TitleTaskState.cpp:43 src/menu/ConfigMenuState.cpp:41
 #, c-format
 msgid "WiiU Serial Id: %s"
 msgstr "WiiU Serial Id: %s"
 
-#: src/menu/TitleTaskState.cpp:36
+#: src/menu/TitleTaskState.cpp:45
 msgid "Tasks"
 msgstr "Задачи"
 
-#: src/menu/TitleTaskState.cpp:51
+#: src/menu/TitleTaskState.cpp:60
 msgid "   Backup savedata"
 msgstr "   Резервное копирование сохраненных данных"
 
-#: src/menu/TitleTaskState.cpp:53
+#: src/menu/TitleTaskState.cpp:62
 msgid "   Restore savedata"
 msgstr "   Восстановить сохранения"
 
-#: src/menu/TitleTaskState.cpp:55
+#: src/menu/TitleTaskState.cpp:64
 msgid "   Wipe savedata"
 msgstr "   Стереть сохранения"
 
-#: src/menu/TitleTaskState.cpp:58
+#: src/menu/TitleTaskState.cpp:67
 msgid "   Move savedata to other profile"
 msgstr "   Переместить savedata в другой профиль"
 
-#: src/menu/TitleTaskState.cpp:60
+#: src/menu/TitleTaskState.cpp:69
 msgid "   Copy savedata to other profile"
 msgstr "   Копировать данные сохранения в другой профиль"
 
-#: src/menu/TitleTaskState.cpp:62
+#: src/menu/TitleTaskState.cpp:71
 msgid "   Import from loadiine"
 msgstr "   Импортировать из loadiine"
 
-#: src/menu/TitleTaskState.cpp:64
+#: src/menu/TitleTaskState.cpp:73
 msgid "   Export to loadiine"
 msgstr "   Экспорт в loadiine"
 
-#: src/menu/TitleTaskState.cpp:67
+#: src/menu/TitleTaskState.cpp:76
 #, c-format
 msgid "   Copy Savedata to Title in %s"
 msgstr "   Скопировать сохранения в Имя в %s"
 
-#: src/menu/TitleTaskState.cpp:72
+#: src/menu/TitleTaskState.cpp:81
 msgid "   Export to 'private' SD Wii Data slots"
 msgstr "   Экспорт в слоты 'private' SD Wii Data"
 
-#: src/menu/TitleTaskState.cpp:74
+#: src/menu/TitleTaskState.cpp:83
 msgid "   Import from 'private' SD Wii Data slots "
 msgstr "   Импорт из слотов 'private' SD Wii Data"
 
-#: src/menu/TitleTaskState.cpp:88
+#: src/menu/TitleTaskState.cpp:97
 msgid ""
 "This title is a GameCube inject.\n"
 "Saves cannot be managed using SaveMii. Check Nintendont for more details on how to proceed."
@@ -3434,7 +3591,7 @@ msgstr ""
 "Это инжект GameCube.\n"
 "Сохранениями нельзя управлять через SaveMii. Инструкции см. в документации Nintendont."
 
-#: src/menu/TitleTaskState.cpp:91
+#: src/menu/TitleTaskState.cpp:100
 msgid ""
 "This title is a inject (vWii or GC title packaged as a WiiU title).\n"
 "If needed, vWii saves can also be managed using\n"
@@ -3443,53 +3600,72 @@ msgstr ""
 "Эта игра является инъектом (игра для vWii или GC, упакованная как игра для WiiU).\n"
 "При необходимости сохранениями vWii также можно управлять с помощью раздела Управление сохранениями vWii"
 
-#: src/menu/TitleTaskState.cpp:98 src/menu/MiiTasksState.cpp:165
+#: src/menu/TitleTaskState.cpp:107 src/menu/MiiTasksState.cpp:165
 msgid "\\ue000: Select Task  \\ue001: Back"
 msgstr "\\ue000: Выбрать задачу \\ue001: Назад"
 
-#: src/menu/TitleTaskState.cpp:110
+#: src/menu/TitleTaskState.cpp:119
 msgid "This inject does not seem neither a disc based Wii/GC game nor a VC/WiiWare. Cannot be managed by SaveMii."
 msgstr "Этот инжект не является ни дисковой игрой Wii/GC, ни VC/WiiWare. SaveMii не поддерживает управление им."
 
-#: src/menu/TitleTaskState.cpp:137
+#: src/menu/TitleTaskState.cpp:146
 msgid "No save to Backup."
 msgstr "Нет сохранений для бекапа."
 
-#: src/menu/TitleTaskState.cpp:140
+#: src/menu/TitleTaskState.cpp:149
 msgid "No save to Wipe."
 msgstr "Нет сохранений для стирания."
 
-#: src/menu/TitleTaskState.cpp:143
+#: src/menu/TitleTaskState.cpp:152
 msgid "No save to Replicate."
 msgstr "Нет сохранения для репликации."
 
-#: src/menu/TitleTaskState.cpp:146
+#: src/menu/TitleTaskState.cpp:155
 msgid "No save to Copy."
 msgstr "Нет сохранений для копирования."
 
-#: src/menu/TitleTaskState.cpp:149
+#: src/menu/TitleTaskState.cpp:158
 msgid "No save to Move."
 msgstr "Нет сохранений для Move."
 
-#: src/menu/TitleTaskState.cpp:152
+#: src/menu/TitleTaskState.cpp:161
 msgid "No save in SD Wii Data slot."
 msgstr "В слоте SD Wii Data нет сохранения."
 
-#: src/menu/TitleTaskState.cpp:155
+#: src/menu/TitleTaskState.cpp:164
 msgid "No save to export to SD Wii Data slot."
 msgstr "Нет сохранения для экспорта в слот SD Wii Data."
 
-#: src/menu/TitleTaskState.cpp:188
+#: src/menu/TitleTaskState.cpp:198
 msgid "GameCube injects savedata cannot be restored with SaveMii. Check Nintendont documentation to manually copy savedata"
 msgstr "Сохранения GameCube-инжектов нельзя восстановить через SaveMii. Используйте документацию Nintendont для ручного копирования"
 
-#: src/menu/TitleTaskState.cpp:199
+#: src/menu/TitleTaskState.cpp:209
 msgid "Title has no profile savedata"
 msgstr "Заголовок не имеет сохраненных данных профиля"
 
-#: src/menu/TitleTaskState.cpp:210
+#: src/menu/TitleTaskState.cpp:220 src/savemng.cpp:563 src/savemng.cpp:640
 msgid "At least two profiles are needed to Copy/Move To OtherProfile."
 msgstr "Для копирования/перемещения в другой профиль требуется не менее двух профилей."
+
+#: src/menu/TitleTaskState.cpp:259
+msgid "Set the permissions of older versions of SaveMii?"
+msgstr "Установить разрешения старых версий SaveMii?"
+
+#: src/menu/TitleTaskState.cpp:264
+#, c-format
+msgid ""
+"%s\n"
+"\n"
+"This option is only for Wii U titles: in vWii, each title has its own owner."
+msgstr ""
+"%s\n"
+"\n"
+"Эта опция только для тайтлов Wii U: в vWii у каждого тайтла свой владелец."
+
+#: src/menu/TitleTaskState.cpp:265
+msgid "Set the default permissions?"
+msgstr "Установить разрешения по умолчанию?"
 
 #: src/menu/BackupSetManagementState.cpp:25
 msgid "BackupSet Management"
@@ -3587,8 +3763,8 @@ msgstr "[%s]"
 #: src/menu/MiiTransformTasksState.cpp:61
 #: src/menu/MiiTransformTasksState.cpp:65
 #: src/menu/MiiTransformTasksState.cpp:72
-#: src/menu/MiiTransformTasksState.cpp:76 src/menu/BatchJobOptions.cpp:343
-#: src/menu/BatchJobOptions.cpp:349 src/menu/BatchJobOptions.cpp:357
+#: src/menu/MiiTransformTasksState.cpp:76 src/menu/BatchJobOptions.cpp:370
+#: src/menu/BatchJobOptions.cpp:376 src/menu/BatchJobOptions.cpp:384
 #: src/menu/ConfigMenuState.cpp:24 src/menu/ConfigMenuState.cpp:28
 #: src/menu/ConfigMenuState.cpp:33 src/menu/ConfigMenuState.cpp:38
 msgid "Yes"
@@ -3604,8 +3780,8 @@ msgstr "Да"
 #: src/menu/MiiTransformTasksState.cpp:61
 #: src/menu/MiiTransformTasksState.cpp:65
 #: src/menu/MiiTransformTasksState.cpp:72
-#: src/menu/MiiTransformTasksState.cpp:76 src/menu/BatchJobOptions.cpp:349
-#: src/menu/BatchJobOptions.cpp:357 src/menu/ConfigMenuState.cpp:24
+#: src/menu/MiiTransformTasksState.cpp:76 src/menu/BatchJobOptions.cpp:376
+#: src/menu/BatchJobOptions.cpp:384 src/menu/ConfigMenuState.cpp:24
 #: src/menu/ConfigMenuState.cpp:28 src/menu/ConfigMenuState.cpp:33
 #: src/menu/ConfigMenuState.cpp:38
 msgid "No"
@@ -3916,8 +4092,8 @@ msgstr "OK/KOs > WU:%d/%d,vW:%d/%d,S:%d/%d"
 
 #: src/menu/BatchBackupState.cpp:166
 #, c-format
-msgid "PARTIAL - WU:%d,vW:%d,S:%d OK"
-msgstr "ЧАСТИЧНОЕ - WU:%d,vW:%d,S:%d OK"
+msgid "STOPPED - WU:%d,vW:%d,S:%d OK"
+msgstr "ОСТАНОВЛЕНО - WU:%d,vW:%d,S:%d OK"
 
 #: src/menu/BackupSetContentListState.cpp:53
 msgid "Backup set is empty"
@@ -3946,11 +4122,11 @@ msgid "\\ue085\\ue07e\\ue086: Paging   \\ue001: Back"
 msgstr "\\ue085\\ue07e\\ue086: Страницы   \\ue001: Назад"
 
 #: src/menu/BackupSetContentListState.cpp:219
-#: src/menu/BackupSetContentListState.cpp:372
+#: src/menu/BackupSetContentListState.cpp:381
 msgid "< no savedata >"
 msgstr "< нет сохранений >"
 
-#: src/menu/BatchJobOptions.cpp:137
+#: src/menu/BatchJobOptions.cpp:154
 #, c-format
 msgid ""
 "Savedata information for\n"
@@ -3961,15 +4137,41 @@ msgstr ""
 "%s\n"
 "не может быть получена"
 
-#: src/menu/BatchJobOptions.cpp:159
+#: src/menu/BatchJobOptions.cpp:170
+msgid ""
+"\n"
+"\n"
+"You can still restore each one from its own menu."
+msgstr ""
+"\n"
+"\n"
+"Каждый из них всё равно можно восстановить из его собственного меню."
+
+#: src/menu/BatchJobOptions.cpp:173
+msgid ""
+"The backup of these titles has errors or was not finished, so they will not be restored:\n"
+"\n"
+msgstr ""
+"Резервная копия этих тайтлов содержит ошибки или не была завершена, поэтому они не будут восстановлены:\n"
+"\n"
+
+#: src/menu/BatchJobOptions.cpp:174
+msgid ""
+"The backup of these titles comes from Loadiine, so they will not be restored:\n"
+"\n"
+msgstr ""
+"Резервная копия этих тайтлов получена из Loadiine, поэтому они не будут восстановлены:\n"
+"\n"
+
+#: src/menu/BatchJobOptions.cpp:186
 msgid "Cannot allocate memory for the profile list."
 msgstr "Не удалось выделить память для списка профилей."
 
-#: src/menu/BatchJobOptions.cpp:185
+#: src/menu/BatchJobOptions.cpp:212 src/menu/BatchJobOptions.cpp:402
 msgid "Can't Copy/Move To OtherProfile if there is only one profile."
 msgstr "Невозможно скопировать/переместить в другой профиль, если есть только один профиль."
 
-#: src/menu/BatchJobOptions.cpp:224
+#: src/menu/BatchJobOptions.cpp:251
 msgid ""
 "WARNING\n"
 "Some titles contain savedata for profiles that do not exist in this console\n"
@@ -3982,7 +4184,7 @@ msgstr ""
 "* Сделать их резервную копию с помощью параметра 'allusers' или с помощью пакетного резервного копирования\n"
 "* стереть или переместить их с помощью задач 'Пакетное стирание/Пакетное копирование в другой профиль'."
 
-#: src/menu/BatchJobOptions.cpp:227
+#: src/menu/BatchJobOptions.cpp:254
 msgid ""
 "The BackupSet contains savedata for profiles that don't exist in this console. You can continue, but 'allusers' restore process will fail for those titles.\n"
 "\n"
@@ -3992,7 +4194,7 @@ msgstr ""
 "\n"
 "Рекомендуется действие: восстановление от/для отдельных пользователей."
 
-#: src/menu/BatchJobOptions.cpp:231
+#: src/menu/BatchJobOptions.cpp:258
 msgid ""
 "\n"
 "\n"
@@ -4002,7 +4204,7 @@ msgstr ""
 "\n"
 "Несуществующие профили:\n"
 
-#: src/menu/BatchJobOptions.cpp:233
+#: src/menu/BatchJobOptions.cpp:260
 msgid ""
 "\n"
 "Titles affected:\n"
@@ -4010,125 +4212,125 @@ msgstr ""
 "\n"
 "Затронутые заголовки:\n"
 
-#: src/menu/BatchJobOptions.cpp:257
+#: src/menu/BatchJobOptions.cpp:284
 msgid "BatchJob - Options"
 msgstr "Пакетное задание - Параметры"
 
-#: src/menu/BatchJobOptions.cpp:258 src/menu/TitleOptionsState.cpp:181
+#: src/menu/BatchJobOptions.cpp:285 src/menu/TitleOptionsState.cpp:185
 msgid "Select SD user to copy from:"
 msgstr "Выбрать пользователя для копирования:"
 
-#: src/menu/BatchJobOptions.cpp:259
+#: src/menu/BatchJobOptions.cpp:286
 msgid "Only 'common' savedata will be restored"
 msgstr "Будут восстановлены только 'общие' данные сохранения"
 
-#: src/menu/BatchJobOptions.cpp:260
+#: src/menu/BatchJobOptions.cpp:287
 msgid "'common' savedata will also be restored"
 msgstr "'общие' данные сохранения также будут восстановлены"
 
-#: src/menu/BatchJobOptions.cpp:263
+#: src/menu/BatchJobOptions.cpp:290
 msgid "Batch ProfileCopy - Options"
 msgstr " Пакетное копирование профиля - Параметры"
 
-#: src/menu/BatchJobOptions.cpp:264 src/menu/BatchJobOptions.cpp:270
-#: src/menu/BatchJobOptions.cpp:282 src/menu/BatchJobOptions.cpp:288
-#: src/menu/TitleOptionsState.cpp:181
+#: src/menu/BatchJobOptions.cpp:291 src/menu/BatchJobOptions.cpp:297
+#: src/menu/BatchJobOptions.cpp:309 src/menu/BatchJobOptions.cpp:315
+#: src/menu/TitleOptionsState.cpp:185
 msgid "Select Wii U user to copy from:"
 msgstr "Выберите пользователя Wii U для копирования:"
 
-#: src/menu/BatchJobOptions.cpp:269
+#: src/menu/BatchJobOptions.cpp:296
 msgid "Batch ProfileMove - Options"
 msgstr "Пакетное перемещение профиля - Параметры"
 
-#: src/menu/BatchJobOptions.cpp:275
+#: src/menu/BatchJobOptions.cpp:302
 msgid "Batch Wipe - Options"
 msgstr "Пакетная очистка - Параметры"
 
-#: src/menu/BatchJobOptions.cpp:276 src/menu/TitleOptionsState.cpp:181
+#: src/menu/BatchJobOptions.cpp:303 src/menu/TitleOptionsState.cpp:185
 msgid "Select Wii U user to wipe:"
 msgstr "Выберите пользователя Wii U для стирания:"
 
-#: src/menu/BatchJobOptions.cpp:277
+#: src/menu/BatchJobOptions.cpp:304
 msgid "Only 'common' savedata will be deleted"
 msgstr "Будут удалены только 'общие' данные сохранения"
 
-#: src/menu/BatchJobOptions.cpp:278
+#: src/menu/BatchJobOptions.cpp:305
 msgid "'common' savedata will also be deleted"
 msgstr "'общие' данные сохранения также будут удалены"
 
-#: src/menu/BatchJobOptions.cpp:281
+#: src/menu/BatchJobOptions.cpp:308
 msgid "Batch CopyToUSB - Options"
 msgstr "Пакетное копирование на USB - Параметры"
 
-#: src/menu/BatchJobOptions.cpp:283 src/menu/BatchJobOptions.cpp:289
+#: src/menu/BatchJobOptions.cpp:310 src/menu/BatchJobOptions.cpp:316
 msgid "Only 'common' savedata will be copied"
 msgstr "Будут скопированы только 'общие' данные сохранения"
 
-#: src/menu/BatchJobOptions.cpp:284 src/menu/BatchJobOptions.cpp:290
+#: src/menu/BatchJobOptions.cpp:311 src/menu/BatchJobOptions.cpp:317
 msgid "'common' savedata will also be copied"
 msgstr "'общие' данные сохранения также будут скопированы"
 
-#: src/menu/BatchJobOptions.cpp:287
+#: src/menu/BatchJobOptions.cpp:314
 msgid "Batch CopyToNAND - Options"
 msgstr "Пакетное копирование в NAND - Параметры"
 
-#: src/menu/BatchJobOptions.cpp:303
+#: src/menu/BatchJobOptions.cpp:330
 #, c-format
 msgid "BS: %s"
 msgstr "BS: %s"
 
-#: src/menu/BatchJobOptions.cpp:309 src/menu/BatchJobOptions.cpp:331
-#: src/menu/TitleOptionsState.cpp:186 src/menu/TitleOptionsState.cpp:208
+#: src/menu/BatchJobOptions.cpp:336 src/menu/BatchJobOptions.cpp:358
+#: src/menu/TitleOptionsState.cpp:190 src/menu/TitleOptionsState.cpp:212
 msgid "only common save"
 msgstr "только общее сохранение"
 
-#: src/menu/BatchJobOptions.cpp:312 src/menu/BatchJobOptions.cpp:317
+#: src/menu/BatchJobOptions.cpp:339 src/menu/BatchJobOptions.cpp:344
 msgid "Ok"
 msgstr "ОК"
 
-#: src/menu/BatchJobOptions.cpp:314 src/menu/TitleOptionsState.cpp:188
+#: src/menu/BatchJobOptions.cpp:341 src/menu/TitleOptionsState.cpp:192
 msgid "all users"
 msgstr "все пользователи"
 
-#: src/menu/BatchJobOptions.cpp:328 src/menu/TitleOptionsState.cpp:205
+#: src/menu/BatchJobOptions.cpp:355 src/menu/TitleOptionsState.cpp:209
 msgid "Select Wii U user to copy to:"
 msgstr "Выберите пользователя Wii U для копирования:"
 
-#: src/menu/BatchJobOptions.cpp:333 src/menu/TitleOptionsState.cpp:210
+#: src/menu/BatchJobOptions.cpp:360 src/menu/TitleOptionsState.cpp:214
 msgid "same user than in source"
 msgstr "тот же пользователь, что и в источнике"
 
-#: src/menu/BatchJobOptions.cpp:341 src/menu/TitleOptionsState.cpp:275
+#: src/menu/BatchJobOptions.cpp:368 src/menu/TitleOptionsState.cpp:279
 msgid "Include 'common' save?"
 msgstr "Включить 'common' сохранения?"
 
-#: src/menu/BatchJobOptions.cpp:343
+#: src/menu/BatchJobOptions.cpp:370
 msgid "No "
 msgstr "Нет "
 
-#: src/menu/BatchJobOptions.cpp:349
+#: src/menu/BatchJobOptions.cpp:376
 #, c-format
 msgid "   Wipe target users savedata before restoring: < %s >"
 msgstr "   Очистите целевых пользователей перед восстановлением: < %s >"
 
-#: src/menu/BatchJobOptions.cpp:353
+#: src/menu/BatchJobOptions.cpp:380
 msgid "   Target user savedata will be wiped"
 msgstr "   Сохраненные данные целевого пользователя будут стерты"
 
-#: src/menu/BatchJobOptions.cpp:357
+#: src/menu/BatchJobOptions.cpp:384
 #, c-format
 msgid "   Backup all data before restoring (strongly recommended): < %s >"
 msgstr "   Скопируйте все данные перед восстановлением: < %s >"
 
-#: src/menu/BatchJobOptions.cpp:363
+#: src/menu/BatchJobOptions.cpp:390
 msgid "\\ue000: Ok! Go to Title selection  \\ue001: Back"
 msgstr "\\ue000: ОК! Перейти к выбору заголовка \\ue001: Назад"
 
-#: src/menu/BatchJobOptions.cpp:365
+#: src/menu/BatchJobOptions.cpp:392
 msgid "\\ue002: Undefined Profiles  \\ue000: Ok! Go to Title selection  \\ue001: Back"
 msgstr "\\ue002: Неопределенные профили \\ue000: ОК! Перейти к выбору заголовка \\ue001: Назад"
 
-#: src/menu/BatchJobOptions.cpp:373
+#: src/menu/BatchJobOptions.cpp:406
 msgid ""
 "\n"
 "Do you want to continue?\n"
@@ -4260,261 +4462,261 @@ msgstr "\\ue045 Сохранить конфигурацию \\ue001: Назад"
 msgid "Error processing configuration"
 msgstr "Ошибка обработки конфигурации"
 
-#: src/menu/TitleOptionsState.cpp:106
+#: src/menu/TitleOptionsState.cpp:110
 #, c-format
 msgid "BackupSet: %s"
 msgstr "Набор резервных копий: %s"
 
-#: src/menu/TitleOptionsState.cpp:122
+#: src/menu/TitleOptionsState.cpp:126
 msgid "Destination:"
 msgstr "Назначение:"
 
-#: src/menu/TitleOptionsState.cpp:127
+#: src/menu/TitleOptionsState.cpp:131
 msgid "   Copy profile savedata to a different profile."
 msgstr "   Копировать данные сохранения профиля в другой профиль."
 
-#: src/menu/TitleOptionsState.cpp:130
+#: src/menu/TitleOptionsState.cpp:134
 msgid "   Move profile savedata to a different profile."
 msgstr "   Переместить профиль savedata в другой профиль."
 
-#: src/menu/TitleOptionsState.cpp:131
+#: src/menu/TitleOptionsState.cpp:135
 msgid "   - Target profile will be wiped."
 msgstr "   - Целевой профиль будет стерт."
 
-#: src/menu/TitleOptionsState.cpp:133
+#: src/menu/TitleOptionsState.cpp:137
 msgid "version"
 msgstr "версия"
 
-#: src/menu/TitleOptionsState.cpp:139
+#: src/menu/TitleOptionsState.cpp:143
 msgid "Delete from:"
 msgstr "Удалить из:"
 
-#: src/menu/TitleOptionsState.cpp:143
+#: src/menu/TitleOptionsState.cpp:147
 #, c-format
 msgid "Select %s [%s]%s:"
 msgstr "Выбрать %s [%s]%s:"
 
-#: src/menu/TitleOptionsState.cpp:154
+#: src/menu/TitleOptionsState.cpp:158
 #, c-format
 msgid "   Go! (slot in SD: %s)"
 msgstr "   Пуск! (слот на SD: %s)"
 
-#: src/menu/TitleOptionsState.cpp:184
+#: src/menu/TitleOptionsState.cpp:188
 msgid "metadata + savedata"
 msgstr "метаданные + сохраненные данные"
 
-#: src/menu/TitleOptionsState.cpp:229
+#: src/menu/TitleOptionsState.cpp:233
 msgid "Source has 'common' savedata, only it will be saved"
 msgstr "Источник содержит общие данные сохранения, будут сохранены только они"
 
-#: src/menu/TitleOptionsState.cpp:230
+#: src/menu/TitleOptionsState.cpp:234
 msgid "Source has 'common' savedata, it will also be saved"
 msgstr "Источник содержит общие данные сохранения, они также будут сохранены"
 
-#: src/menu/TitleOptionsState.cpp:233
+#: src/menu/TitleOptionsState.cpp:237
 msgid "Source has 'common' savedata, only it will be restored"
 msgstr "Источник содержит общие данные сохранения, будут восстановлены только они"
 
-#: src/menu/TitleOptionsState.cpp:234
+#: src/menu/TitleOptionsState.cpp:238
 msgid "Source has 'common' savedata, it will also be restored"
 msgstr "Источник содержит общие данные сохранения, они также будут восстановлены"
 
-#: src/menu/TitleOptionsState.cpp:237
+#: src/menu/TitleOptionsState.cpp:241
 msgid "'common' savedata found, only it will be deleted"
 msgstr "Общие данные сохранения найдены, будут удалены только они"
 
-#: src/menu/TitleOptionsState.cpp:238
+#: src/menu/TitleOptionsState.cpp:242
 msgid "'common' savedata found, it will also be deleted"
 msgstr "Общие данные сохранения найдены, они также будут удалены"
 
-#: src/menu/TitleOptionsState.cpp:241
+#: src/menu/TitleOptionsState.cpp:245
 msgid "Source has 'common' savedata, only it will be copied"
 msgstr "Источник содержит общие данные сохранения, будут скопированы только они"
 
-#: src/menu/TitleOptionsState.cpp:242
+#: src/menu/TitleOptionsState.cpp:246
 msgid "Source 'common' savedata, it will also be copied"
 msgstr "Источник содержит общие данные сохранения, они также будут скопированы"
 
-#: src/menu/TitleOptionsState.cpp:260 src/menu/TitleOptionsState.cpp:293
+#: src/menu/TitleOptionsState.cpp:264 src/menu/TitleOptionsState.cpp:297
 #, c-format
 msgid "(Target has 'common': %s)"
 msgstr "(Цель имеет 'общие': %s)"
 
-#: src/menu/TitleOptionsState.cpp:261 src/menu/TitleOptionsState.cpp:278
-#: src/menu/TitleOptionsState.cpp:294
+#: src/menu/TitleOptionsState.cpp:265 src/menu/TitleOptionsState.cpp:282
+#: src/menu/TitleOptionsState.cpp:298
 msgid "yes"
 msgstr "да"
 
-#: src/menu/TitleOptionsState.cpp:261 src/menu/TitleOptionsState.cpp:278
-#: src/menu/TitleOptionsState.cpp:294
+#: src/menu/TitleOptionsState.cpp:265 src/menu/TitleOptionsState.cpp:282
+#: src/menu/TitleOptionsState.cpp:298
 msgid "no "
 msgstr "нет "
 
-#: src/menu/TitleOptionsState.cpp:284 src/menu/TitleOptionsState.cpp:291
+#: src/menu/TitleOptionsState.cpp:288 src/menu/TitleOptionsState.cpp:295
 msgid "No 'common' save found."
 msgstr "Не найдено ни одного 'common' сохранения."
 
-#: src/menu/TitleOptionsState.cpp:284 src/menu/TitleOptionsState.cpp:291
+#: src/menu/TitleOptionsState.cpp:288 src/menu/TitleOptionsState.cpp:295
 msgid "Source: No 'common' save found."
 msgstr "Источник: Общие данные сохранения не найдены."
 
-#: src/menu/TitleOptionsState.cpp:316
+#: src/menu/TitleOptionsState.cpp:320
 msgid "Savedata in NAND"
 msgstr "Savedata в NAND"
 
-#: src/menu/TitleOptionsState.cpp:319
+#: src/menu/TitleOptionsState.cpp:323
 msgid "Select vWii data to wipe:"
 msgstr "Выберите данные vWii для удаления:"
 
-#: src/menu/TitleOptionsState.cpp:322
+#: src/menu/TitleOptionsState.cpp:326
 msgid "full metadata + savedata"
 msgstr "Полные метаданные + данные сохранения"
 
-#: src/menu/TitleOptionsState.cpp:324
+#: src/menu/TitleOptionsState.cpp:328
 msgid "savedata"
 msgstr "savedata"
 
-#: src/menu/TitleOptionsState.cpp:332
+#: src/menu/TitleOptionsState.cpp:336
 msgid "'data.bin' savedata found. Uncompress and restore:"
 msgstr "Найдено сохранение 'data.bin'. Распаковать и восстановить:"
 
-#: src/menu/TitleOptionsState.cpp:334
+#: src/menu/TitleOptionsState.cpp:338
 msgid "yes, I know this is a true data.bin file"
 msgstr "да, я знаю, что это настоящий файл data.bin"
 
-#: src/menu/TitleOptionsState.cpp:334
+#: src/menu/TitleOptionsState.cpp:338
 msgid "no, just copy back the data.bin file as is"
 msgstr "нет, просто скопировать файл data.bin как есть"
 
-#: src/menu/TitleOptionsState.cpp:339
+#: src/menu/TitleOptionsState.cpp:343
 msgid "WARNING: data.bin found but no shared keys to decrypt it. Add sd_key sd_iv md5_blanker in sd:/keys.txt or press \\ue003 and select a keys file (see github.com/w3irDv/savemii)."
 msgstr "ВНИМАНИЕ: найден data.bin, но нет Shared-ключей для дешифровки. Добавьте sd_key, sd_iv, md5_blanker в sd:/keys.txt или нажмите \\ue003 и выберите файл ключей (см. github.com/w3irDv/savemii)."
 
-#: src/menu/TitleOptionsState.cpp:342
+#: src/menu/TitleOptionsState.cpp:346
 msgid "WARNING: Game TitleId does not match the one in savedata."
 msgstr "ВНИМАНИЕ: TitleId игры не совпадает с ID в сохранении."
 
-#: src/menu/TitleOptionsState.cpp:343
+#: src/menu/TitleOptionsState.cpp:347
 msgid "This savedata is for a different game/region."
 msgstr "Это сохранение от другой игры или региона."
 
-#: src/menu/TitleOptionsState.cpp:349
+#: src/menu/TitleOptionsState.cpp:353
 msgid "Compress backup:"
 msgstr "Сжать бэкап:"
 
-#: src/menu/TitleOptionsState.cpp:351
+#: src/menu/TitleOptionsState.cpp:355
 msgid "yes, I neeed a data.bin file"
 msgstr "да, мне нужен файл data.bin"
 
-#: src/menu/TitleOptionsState.cpp:351
+#: src/menu/TitleOptionsState.cpp:355
 msgid "no, plain files are ok (classic savemii format)"
 msgstr "нет, обычные файлы подойдут (классический формат savemii)"
 
-#: src/menu/TitleOptionsState.cpp:355
+#: src/menu/TitleOptionsState.cpp:359
 msgid "Compress savedata to sd:/private/wii/title where it can be read by standard Wii Data Management"
 msgstr "Сжать сохранение в sd:/private/wii/title для чтения штатным менеджером данных Wii"
 
-#: src/menu/TitleOptionsState.cpp:360
+#: src/menu/TitleOptionsState.cpp:364
 msgid "No shared keys to encrypt savedata. Add sd_key sd_iv md5_blanker in sd:/keys.txt or press \\ue003 and select a keys file (see github.com/w3irDv/savemii)."
 msgstr "Нет Shared-ключей для шифрования. Добавьте sd_key, sd_iv, md5_blanker в sd:/keys.txt или нажмите \\ue003 (см. github.com/w3irDv/savemii)."
 
-#: src/menu/TitleOptionsState.cpp:365
+#: src/menu/TitleOptionsState.cpp:369
 msgid "Restore backup from sd:/private/wii/title"
 msgstr "Восстановить бэкап из sd:/private/wii/title"
 
-#: src/menu/TitleOptionsState.cpp:429
+#: src/menu/TitleOptionsState.cpp:433
 msgid "\\ue000: Backup  \\ue003: Keys  \\ue001: Back"
 msgstr "\\ue000: Бэкап  \\ue003: Ключи  \\ue001: Назад"
 
-#: src/menu/TitleOptionsState.cpp:431
+#: src/menu/TitleOptionsState.cpp:435
 msgid "\\ue000: Backup  \\ue003: Keys  \\ue045 Tag Slot  \\ue046 Delete Slot  \\ue001: Back"
 msgstr "\\ue000: Бэкап  \\ue003: Ключи  \\ue045 Тег слота  \\ue046 Удалить слот  \\ue001: Назад"
 
-#: src/menu/TitleOptionsState.cpp:439
+#: src/menu/TitleOptionsState.cpp:443
 msgid "\\ue000: Restore  \\ue002: Change BackupSet  \\ue001: Back"
 msgstr "\\ue000: Восст.  \\ue002: Изменить бэкап-сет  \\ue001: Назад"
 
-#: src/menu/TitleOptionsState.cpp:441
+#: src/menu/TitleOptionsState.cpp:445
 msgid "\\ue000: Restore  \\ue002: Change BackupSet  \\ue045 Tag Slot  \\ue001: Back"
 msgstr "\\ue000: Восст.  \\ue002: Изменить бэкап-сет  \\ue045 Тег слота  \\ue001: Назад"
 
-#: src/menu/TitleOptionsState.cpp:444
+#: src/menu/TitleOptionsState.cpp:448
 msgid "\\ue000: Restore  \\ue003: Keys  \\ue002: Change BackupSet  \\ue001: Back"
 msgstr "\\ue000 Восст.  \\ue003 Ключи  \\ue002 Изменить бэкап-сет  \\ue001 Назад"
 
-#: src/menu/TitleOptionsState.cpp:446
+#: src/menu/TitleOptionsState.cpp:450
 msgid "\\ue000: Restore  \\ue003: Keys  \\ue002: Change BackupSet  \\ue045 Tag Slot  \\ue001: Back"
 msgstr "\\ue000 Восст. \\ue003 Ключи \\ue002 Смена бэкап-сет \\ue045 Тег слота \\ue001 Назад"
 
-#: src/menu/TitleOptionsState.cpp:455
+#: src/menu/TitleOptionsState.cpp:459
 msgid "Copy to Other Profile"
 msgstr "Копировать в другой профиль"
 
-#: src/menu/TitleOptionsState.cpp:457 src/menu/TitleOptionsState.cpp:477
+#: src/menu/TitleOptionsState.cpp:461 src/menu/TitleOptionsState.cpp:481
 msgid "\\ue000: Copy  \\ue001: Back"
 msgstr "\\ue000: Копировать \\ue001: Назад"
 
-#: src/menu/TitleOptionsState.cpp:460
+#: src/menu/TitleOptionsState.cpp:464
 msgid "Move to Other Profile"
 msgstr "Переместить в другой профиль"
 
-#: src/menu/TitleOptionsState.cpp:462
+#: src/menu/TitleOptionsState.cpp:466
 msgid "\\ue000: Move  \\ue001: Back"
 msgstr "\\ue000: Переместить \\ue001: Назад"
 
-#: src/menu/TitleOptionsState.cpp:465
+#: src/menu/TitleOptionsState.cpp:469
 msgid "Import Loadiine"
 msgstr "Импортировать загрузку"
 
-#: src/menu/TitleOptionsState.cpp:467
+#: src/menu/TitleOptionsState.cpp:471
 msgid "\\ue000: Import  \\ue001: Back"
 msgstr "\\ue000: Импорт \\ue001: Назад"
 
-#: src/menu/TitleOptionsState.cpp:470
+#: src/menu/TitleOptionsState.cpp:474
 msgid "Export Loadiine"
 msgstr "Экспортировать загрузку"
 
-#: src/menu/TitleOptionsState.cpp:472
+#: src/menu/TitleOptionsState.cpp:476
 msgid "\\ue000: Export  \\ue001: Back"
 msgstr "\\ue000: Экспорт \\ue001: Назад"
 
-#: src/menu/TitleOptionsState.cpp:475
+#: src/menu/TitleOptionsState.cpp:479
 msgid "Copy to Other Device"
 msgstr "Копировать на другое устройство"
 
-#: src/menu/TitleOptionsState.cpp:480
+#: src/menu/TitleOptionsState.cpp:484
 msgid "Import from SD Wii Save"
 msgstr "Импорт из SD Wii Save"
 
-#: src/menu/TitleOptionsState.cpp:482
+#: src/menu/TitleOptionsState.cpp:486
 msgid "\\ue000: Import  \\ue003: Keys  \\ue001: Back"
 msgstr "\\ue000: Импорт  \\ue003: Ключи  \\ue001: Назад"
 
-#: src/menu/TitleOptionsState.cpp:485
+#: src/menu/TitleOptionsState.cpp:489
 msgid "Export to SD Wii Save"
 msgstr "Экспорт в SD Wii Save"
 
-#: src/menu/TitleOptionsState.cpp:488
+#: src/menu/TitleOptionsState.cpp:492
 msgid "\\ue000: Export  \\ue003: Keys  \\ue001: Back"
 msgstr "\\ue000: Экспорт  \\ue003: Ключи  \\ue001: Назад"
 
-#: src/menu/TitleOptionsState.cpp:490
+#: src/menu/TitleOptionsState.cpp:494
 msgid "\\ue000: Export  \\ue003: Keys  \\ue046 Delete Slot  \\ue001: Back"
 msgstr "\\ue000: Экспорт  \\ue003: Ключи  \\ue046 Удалить слот  \\ue001: Назад"
 
-#: src/menu/TitleOptionsState.cpp:943
+#: src/menu/TitleOptionsState.cpp:927
 msgid "No data selected to copyToOtherProfile"
 msgstr "Данные для копирования в другой профиль не выбраны"
 
-#: src/menu/TitleOptionsState.cpp:945
+#: src/menu/TitleOptionsState.cpp:929
 msgid "No data selected to moveProfile"
 msgstr "Данные для moveProfile не выбраны"
 
-#: src/menu/TitleOptionsState.cpp:947
+#: src/menu/TitleOptionsState.cpp:931
 msgid "No data selected to copy"
 msgstr "Данные для копирования не выбраны"
 
-#: src/menu/TitleOptionsState.cpp:972
+#: src/menu/TitleOptionsState.cpp:956
 #, c-format
 msgid ""
 "'data.bin' uncompress aborted: no shared keys found.\n"
@@ -4529,7 +4731,7 @@ msgstr ""
 "Ошибка инициализации ключей:\n"
 "%s\n"
 
-#: src/menu/TitleOptionsState.cpp:977
+#: src/menu/TitleOptionsState.cpp:961
 #, c-format
 msgid ""
 "'data.bin' compress aborted: no shared keys found.\n"
@@ -4544,7 +4746,7 @@ msgstr ""
 "Ошибка инициализации ключей:\n"
 "%s\n"
 
-#: src/menu/TitleOptionsState.cpp:979
+#: src/menu/TitleOptionsState.cpp:963
 #, c-format
 msgid ""
 "'data.bin' compress aborted: no private keys found.\n"
@@ -4559,7 +4761,7 @@ msgstr ""
 "Ошибка инициализации ключей:\n"
 "%s\n"
 
-#: src/menu/TitleOptionsState.cpp:981
+#: src/menu/TitleOptionsState.cpp:965
 #, c-format
 msgid ""
 "'data.bin' compress aborted: mac_address not found.\n"
@@ -4574,26 +4776,26 @@ msgstr ""
 "Ошибка инициализации ключей:\n"
 "%s\n"
 
-#: src/menu/TitleOptionsState.cpp:989 src/menu/TitleOptionsState.cpp:994
-#: src/menu/TitleOptionsState.cpp:1060
+#: src/menu/TitleOptionsState.cpp:973 src/menu/TitleOptionsState.cpp:978
+#: src/menu/TitleOptionsState.cpp:1045
 msgid "Savedata succesfully backed up!"
 msgstr "Сохраненные данные успешно скопированы!"
 
-#: src/menu/TitleOptionsState.cpp:1006 src/menu/TitleOptionsState.cpp:1010
-#: src/menu/TitleOptionsState.cpp:1052
+#: src/menu/TitleOptionsState.cpp:991 src/menu/TitleOptionsState.cpp:995
+#: src/menu/TitleOptionsState.cpp:1037
 msgid "Savedata succesfully restored!"
 msgstr "Сохраненные данные успешно восстановлены!"
 
-#: src/menu/TitleOptionsState.cpp:1016
+#: src/menu/TitleOptionsState.cpp:1001
 msgid "Savedata succesfully wiped!"
 msgstr "Сохраненные данные успешно удалены!"
 
-#: src/menu/TitleOptionsState.cpp:1022
+#: src/menu/TitleOptionsState.cpp:1007
 msgid "Savedata succesfully moved!"
 msgstr "Сохраненные данные успешно перемещены!"
 
-#: src/menu/TitleOptionsState.cpp:1027 src/menu/TitleOptionsState.cpp:1032
-#: src/menu/TitleOptionsState.cpp:1037 src/menu/TitleOptionsState.cpp:1042
+#: src/menu/TitleOptionsState.cpp:1012 src/menu/TitleOptionsState.cpp:1017
+#: src/menu/TitleOptionsState.cpp:1022 src/menu/TitleOptionsState.cpp:1027
 msgid "Savedata succesfully copied!"
 msgstr "Сохраненные данные успешно скопированы!"
 
@@ -4667,56 +4869,39 @@ msgstr "Экспортируйте savedata в формате, готовом д
 msgid "\\ue000: Select Batch Task"
 msgstr "\\ue000: Выбор пакетной задачи"
 
-#: src/savemng.cpp:162
+#: src/savemng.cpp:165
 msgid "Failed to open Loadiine game save directory."
 msgstr "Не удалось открыть каталог сохранения Loadiine."
 
-#: src/savemng.cpp:183 src/savemng.cpp:200
+#: src/savemng.cpp:204 src/savemng.cpp:222
 msgid "Loadiine game folder not found."
 msgstr "Папка Loadiine не найдена."
 
-#: src/savemng.cpp:400 src/savemng.cpp:517 src/savemng.cpp:581
-#: src/savemng.cpp:1114 src/savemng.cpp:1318 src/savemng.cpp:1421
-#: src/savemng.cpp:1479 src/savemng.cpp:1535 src/miisavemng.cpp:14
-msgid "Are you sure?"
-msgstr "Вы уверены?"
-
-#: src/savemng.cpp:406 src/savemng.cpp:523 src/savemng.cpp:587
-#: src/savemng.cpp:1122 src/savemng.cpp:1324 src/savemng.cpp:1425
-msgid ""
-"There is no empty slot to back up the current savedata first.\n"
-"\n"
-"Continue without a backup?"
-msgstr ""
-"Нет свободного слота, чтобы сначала сделать резервную копию текущих savedata.\n"
-"\n"
-"Продолжить без резервной копии?"
-
-#: src/savemng.cpp:409
+#: src/savemng.cpp:444
 msgid "pre-copyToOtherDev backup"
 msgstr "pre-copyToOtherDev backup"
 
-#: src/savemng.cpp:418
+#: src/savemng.cpp:453
 msgid "Copy failed."
 msgstr "Копирование не удалось."
 
-#: src/savemng.cpp:428 src/savemng.cpp:979 src/savemng.cpp:1158
+#: src/savemng.cpp:463 src/savemng.cpp:1095 src/savemng.cpp:1352
 msgid "source_user=-3 is not allowed for this task"
 msgstr "source_user=-3 не допускается для этой задачи"
 
-#: src/savemng.cpp:460 src/savemng.cpp:1010 src/savemng.cpp:1527
+#: src/savemng.cpp:495 src/savemng.cpp:1158 src/savemng.cpp:1782
 msgid "Error copying common savedata."
 msgstr "Ошибка копирования общих данных сохранения."
 
-#: src/savemng.cpp:475 src/savemng.cpp:1019
+#: src/savemng.cpp:510 src/savemng.cpp:1167
 msgid "Error copying savedata."
 msgstr "Ошибка копирования данных сохранения."
 
-#: src/savemng.cpp:476 src/savemng.cpp:549 src/savemng.cpp:1020
+#: src/savemng.cpp:511 src/savemng.cpp:602 src/savemng.cpp:1168
 msgid "Error copying profile savedata."
 msgstr "Ошибка копирования данных сохранения профиля."
 
-#: src/savemng.cpp:496
+#: src/savemng.cpp:536
 #, c-format
 msgid ""
 "%s\n"
@@ -4725,15 +4910,15 @@ msgstr ""
 "%s\n"
 "Копирование не удалось."
 
-#: src/savemng.cpp:526
+#: src/savemng.cpp:579
 msgid "pre-copySavedataToOtherProfile backup"
 msgstr "pre-copySavedataToOtherProfile backup"
 
-#: src/savemng.cpp:527 src/savemng.cpp:591
+#: src/savemng.cpp:580 src/savemng.cpp:655
 msgid "Backup Failed - Replicate aborted !!"
 msgstr "Сбой резервного копирования - Репликация прервана !!"
 
-#: src/savemng.cpp:560
+#: src/savemng.cpp:618
 #, c-format
 msgid ""
 "%s\n"
@@ -4742,11 +4927,11 @@ msgstr ""
 "%s\n"
 "Не удалось скопировать профиль."
 
-#: src/savemng.cpp:590
+#: src/savemng.cpp:654
 msgid "pre-moveSavedataToOtherProfile backup"
 msgstr "pre-moveSavedataToOtherProfile backup"
 
-#: src/savemng.cpp:609
+#: src/savemng.cpp:680
 #, c-format
 msgid ""
 "Error deleting savedata folder\n"
@@ -4755,7 +4940,7 @@ msgstr ""
 "Ошибка удаления папки savedata\n"
 "%s"
 
-#: src/savemng.cpp:616
+#: src/savemng.cpp:687
 #, c-format
 msgid ""
 "Unable to rename folder \n"
@@ -4775,7 +4960,7 @@ msgstr ""
 "Пожалуйста, восстановите резервную копию, исправьте ошибки \n"
 "и повторите попытку"
 
-#: src/savemng.cpp:635
+#: src/savemng.cpp:705
 #, c-format
 msgid ""
 "%s\n"
@@ -4784,47 +4969,115 @@ msgstr ""
 "%s\n"
 "Не удалось переместить профиль."
 
-#: src/savemng.cpp:943
+#: src/savemng.cpp:794 src/savemng.cpp:1068 src/Metadata.cpp:107
 msgid "BACKUP IN PROGRESS"
 msgstr "ИДЕТ РЕЗЕРВНОЕ КОПИРОВАНИЕ"
 
-#: src/savemng.cpp:964 src/savemng.cpp:1045
+#: src/savemng.cpp:934
+#, c-format
+msgid ""
+"%s\n"
+"\n"
+"It cannot be exported: some file names\n"
+"are not allowed on the SD card."
+msgstr ""
+"%s\n"
+"\n"
+"Экспорт невозможен: некоторые имена файлов\n"
+"недопустимы на SD-карте."
+
+#: src/savemng.cpp:1087 src/savemng.cpp:1150
+msgid "Error deleting the old files of the slot."
+msgstr "Ошибка удаления старых файлов слота."
+
+#: src/savemng.cpp:1127 src/savemng.cpp:1193
 msgid "Backup will not preserve permissions. This is a system title and backup will only proceed when you resolve the issue."
 msgstr "Резервное копирование не сохранит разрешения. Это системная игра, и резервное копирование продолжится только после решения проблемы."
 
-#: src/savemng.cpp:967 src/savemng.cpp:1048
+#: src/savemng.cpp:1130 src/savemng.cpp:1196
 msgid "Backup will not preserve permissions. It can work (legacy mode) but it is advised to solve the issue and retry."
 msgstr "Резервное копирование не сохранит разрешения. Оно может работать (в режиме совместимости), но рекомендуется решить проблему и повторить попытку."
 
-#: src/savemng.cpp:1028
-msgid "Warning - Error copying metadata saveinfo.xml. Not critical."
-msgstr "Предупреждение - Ошибка копирования метаданных saveinfo.xml. Не критично."
-
-#: src/savemng.cpp:1037
+#: src/savemng.cpp:1185
 msgid "Error closing FAT32 chars translation file"
 msgstr "Ошибка закрытия файла преобразования символов FAT32"
 
-#: src/savemng.cpp:1049
+#: src/savemng.cpp:1197
 msgid "WARNING - NO PERMS"
 msgstr "ПРЕДУПРЕЖДЕНИЕ - НЕТ РАЗРЕШЕНИЙ"
 
-#: src/savemng.cpp:1185 src/savemng.cpp:1471
+#: src/savemng.cpp:1223
+#, c-format
+msgid ""
+"%s\n"
+"\n"
+"The data.bin has not been restored: there are no shared keys to decrypt it. Savedata on the console has not been changed.\n"
+"\n"
+"%s"
+msgstr ""
+"%s\n"
+"\n"
+"Файл data.bin не восстановлен: нет общих ключей (shared keys) для его расшифровки. Сохранения на консоли не изменены.\n"
+"\n"
+"%s"
+
+#: src/savemng.cpp:1229
+msgid "Checking data.bin. Please wait."
+msgstr "Проверка data.bin. Подождите."
+
+#: src/savemng.cpp:1236
+#, c-format
+msgid ""
+"%s\n"
+"\n"
+"The data.bin has not been restored: it is damaged, or the keys are wrong. Savedata on the console has not been changed.\n"
+"\n"
+"%s"
+msgstr ""
+"%s\n"
+"\n"
+"Файл data.bin не восстановлен: он повреждён, или ключи неверны. Сохранения на консоли не изменены.\n"
+"\n"
+"%s"
+
+#: src/savemng.cpp:1244
+msgid ""
+"The signature of this data.bin is not valid. The file can be damaged, or it was changed with a tool that does not sign it.\n"
+"\n"
+"Restore it anyway?"
+msgstr ""
+"Подпись этого data.bin недействительна. Файл может быть повреждён, или его изменили программой, которая не подписывает его.\n"
+"\n"
+"Всё равно восстановить его?"
+
+#: src/savemng.cpp:1246
+#, c-format
+msgid ""
+"%s\n"
+"\n"
+"The data.bin has not been restored: its signature is not valid and it can be damaged. Savedata on the console has not been changed.\n"
+"\n"
+"To restore it anyway, use the Restore task of the title."
+msgstr ""
+"%s\n"
+"\n"
+"Файл data.bin не восстановлен: его подпись недействительна, и он может быть повреждён. Сохранения на консоли не изменены.\n"
+"\n"
+"Чтобы всё равно восстановить его, используйте задачу «Восстановить» этого тайтла."
+
+#: src/savemng.cpp:1380 src/savemng.cpp:1706
 msgid "Error restoring common savedata."
 msgstr "Ошибка восстановления общих сохраненных данных."
 
-#: src/savemng.cpp:1198
+#: src/savemng.cpp:1396
 msgid "Error restoring savedata."
 msgstr "Ошибка восстановления сохраненных данных."
 
-#: src/savemng.cpp:1199
+#: src/savemng.cpp:1397
 msgid "Error restoring profile savedata."
 msgstr "Ошибка восстановления сохраненных данных профиля."
 
-#: src/savemng.cpp:1254
-msgid "Error setting permissions"
-msgstr "Ошибка установки разрешений"
-
-#: src/savemng.cpp:1315
+#: src/savemng.cpp:1524
 msgid ""
 "This option is a last resort in case something has gone wrong when\n"
 "restoring data. It will wipe metadata and savedata, and the title \n"
@@ -4835,24 +5088,24 @@ msgid ""
 "Continue?"
 msgstr "Этот вариант — крайняя мера на случай, если что-то пошло не так при восстановлении данных. Он удалит метаданные и данные сохранений, а название игры станет неинициализированным. Он никак не повлияет на установленный код игры. Это эквивалентно полному удалению данных сохранений из меню Управление данными на Wii U. Продолжить?"
 
-#: src/savemng.cpp:1315 src/savemng.cpp:1318 src/savemng.cpp:1535
+#: src/savemng.cpp:1524 src/savemng.cpp:1527 src/savemng.cpp:1790
 #: src/miisavemng.cpp:14
 msgid "Hm, are you REALLY sure?"
 msgstr "Вы ТОЧНО уверены?"
 
-#: src/savemng.cpp:1326 src/savemng.cpp:1427
+#: src/savemng.cpp:1535 src/savemng.cpp:1673
 msgid "Backup current savedata first?"
 msgstr "Сделать сперва бекап сохранения?"
 
-#: src/savemng.cpp:1367
+#: src/savemng.cpp:1576
 msgid "Error wiping common savedata."
 msgstr "Ошибка при очистке общих сохраненных данных."
 
-#: src/savemng.cpp:1371
+#: src/savemng.cpp:1580
 msgid "Error deleting common folder."
 msgstr "Ошибка удаления общей папки."
 
-#: src/savemng.cpp:1372
+#: src/savemng.cpp:1581
 #, c-format
 msgid ""
 "%s \n"
@@ -4865,23 +5118,23 @@ msgstr ""
 "%s\n"
 "%s"
 
-#: src/savemng.cpp:1379
+#: src/savemng.cpp:1588
 msgid "Error wiping savedata."
 msgstr "Ошибка при очистке сохраненных данных."
 
-#: src/savemng.cpp:1380
+#: src/savemng.cpp:1589
 msgid "Error wiping profile savedata."
 msgstr "Ошибка при очистке сохраненных данных профиля."
 
-#: src/savemng.cpp:1385
+#: src/savemng.cpp:1594
 msgid "Error deleting savedata folder."
 msgstr "Ошибка удаления папки сохранения данных."
 
-#: src/savemng.cpp:1386
+#: src/savemng.cpp:1595
 msgid "Error deleting profile savedata folder."
 msgstr "Ошибка удаления папки сохранения профиля."
 
-#: src/savemng.cpp:1387
+#: src/savemng.cpp:1596
 #, c-format
 msgid ""
 "%s \n"
@@ -4894,15 +5147,15 @@ msgstr ""
 "%s\n"
 "%s"
 
-#: src/savemng.cpp:1397
+#: src/savemng.cpp:1615
 msgid "Error wiping metadata+savedata."
 msgstr "Ошибка очистки метаданных+сохраненных данных."
 
-#: src/savemng.cpp:1402
+#: src/savemng.cpp:1620
 msgid "Error deleting title folder."
 msgstr "Ошибка удаления папки заголовка."
 
-#: src/savemng.cpp:1403
+#: src/savemng.cpp:1621
 #, c-format
 msgid ""
 "%s \n"
@@ -4915,25 +5168,29 @@ msgstr ""
 "%s\n"
 "%s"
 
-#: src/savemng.cpp:1444 src/savemng.cpp:1457
+#: src/savemng.cpp:1688 src/savemng.cpp:1699 src/savemng.cpp:1715
 msgid "Failed to import savedata from loadiine."
 msgstr "Не удалось импортировать данные сохранения из Loadiine."
 
-#: src/savemng.cpp:1497 src/savemng.cpp:1515
+#: src/savemng.cpp:1745
+msgid "Loadiine already has this savedata here. It will be replaced."
+msgstr "Здесь у Loadiine уже есть эти сохранения. Они будут заменены."
+
+#: src/savemng.cpp:1770 src/savemng.cpp:1776
 msgid "Failed to export savedata to loadiine."
 msgstr "Не удалось экспортировать данные сохранения в Loadiine."
 
-#: src/savemng.cpp:1541 src/savemng.cpp:1546
+#: src/savemng.cpp:1796 src/savemng.cpp:1801
 msgid "Error setting path. Aborting."
 msgstr "Ошибка установки пути. Отмена."
 
-#: src/savemng.cpp:1554 src/savemng.cpp:1556 src/miisavemng.cpp:21
+#: src/savemng.cpp:1809 src/savemng.cpp:1811 src/miisavemng.cpp:21
 #: src/miisavemng.cpp:23
 #, c-format
 msgid "Failed to delete slot %u."
 msgstr "Не удалось удалить слот %u."
 
-#: src/savemng.cpp:1558 src/savemng.cpp:1581 src/miisavemng.cpp:25
+#: src/savemng.cpp:1813 src/savemng.cpp:1838 src/miisavemng.cpp:25
 #, c-format
 msgid ""
 "Folder %s\n"
@@ -4942,20 +5199,20 @@ msgstr ""
 "Папка %s\n"
 "не существует."
 
-#: src/savemng.cpp:1565
+#: src/savemng.cpp:1820
 msgid "Wipe BackupSet - Are you sure?"
 msgstr "Wipe BackupSet - Вы уверены?"
 
-#: src/savemng.cpp:1565
+#: src/savemng.cpp:1820
 msgid "Wipe BackupSet - Hm, are you REALLY sure?"
 msgstr "Wipe BackupSet - Хм, вы ДЕЙСТВИТЕЛЬНО уверены?"
 
-#: src/savemng.cpp:1573 src/savemng.cpp:1577
+#: src/savemng.cpp:1834
 #, c-format
 msgid "Failed to delete backupSet %s."
 msgstr "Не удалось удалить набор резервных копий %s."
 
-#: src/savemng.cpp:1631
+#: src/savemng.cpp:1888
 #, c-format
 msgid ""
 "Task completed. Results:\n"
@@ -4974,7 +5231,7 @@ msgstr ""
 "- Прервано: %d\n"
 "- Пропущено: %d\n"
 
-#: src/savemng.cpp:1633
+#: src/savemng.cpp:1890
 #, c-format
 msgid ""
 "Task completed. Results:\n"
@@ -4993,7 +5250,7 @@ msgstr ""
 "- Прервано: %d\n"
 "- Пропущено: %d (включая %d notInitialized)\n"
 
-#: src/savemng.cpp:1642
+#: src/savemng.cpp:1899
 msgid ""
 "\n"
 "Failed Titles:"
@@ -5001,7 +5258,24 @@ msgstr ""
 "\n"
 "Неудачные заголовки:"
 
-#: src/savemng.cpp:1681
+#: src/savemng.cpp:1956
+#, c-format
+msgid ""
+"The backups of folder '%08x%08x' do not fit in the free slots of\n"
+"'%s'\n"
+"\n"
+"Nothing has been moved. Please delete some slots and try again.\n"
+"\n"
+"Backup/restore operations will still use old '%08x%08x' folder"
+msgstr ""
+"Резервные копии из папки '%08x%08x' не помещаются в свободные слоты\n"
+"'%s'\n"
+"\n"
+"Ничего не перемещено. Удалите несколько слотов и попробуйте снова.\n"
+"\n"
+"Резервное копирование и восстановление по-прежнему будут использовать старую папку '%08x%08x'"
+
+#: src/savemng.cpp:1960
 #, c-format
 msgid ""
 "Unable to merge folder '%08x%08x' with existent folder\n"
@@ -5017,7 +5291,7 @@ msgstr ""
 "\n"
 "Операции резервного копирования/восстановления по-прежнему будут использовать старую папку '%08x%08x'"
 
-#: src/savemng.cpp:1688
+#: src/savemng.cpp:1967
 #, c-format
 msgid ""
 "Error creating/removing (test) target folder\n"
@@ -5041,7 +5315,7 @@ msgstr ""
 "Операции резервного копирования/восстановления по-прежнему будут \n"
 "использовать старую папку '%08x%08x'"
 
-#: src/savemng.cpp:1693
+#: src/savemng.cpp:1972
 #, c-format
 msgid ""
 "Unable to rename folder '%08x%08x' to\n"
@@ -5061,7 +5335,7 @@ msgstr ""
 "\n"
 "Операции резервного копирования/восстановления по-прежнему будут использовать старую папку '%08x%08x'"
 
-#: src/savemng.cpp:1712
+#: src/savemng.cpp:1991
 #, c-format
 msgid ""
 "Failed to delete (test) folder \n"
@@ -5076,12 +5350,12 @@ msgstr ""
 "\n"
 "%s"
 
-#: src/savemng.cpp:1744
+#: src/savemng.cpp:2023
 #, c-format
 msgid "Migrating from folder: %08x%08x"
 msgstr "Миграция из папки: %08x%08x"
 
-#: src/savemng.cpp:1750
+#: src/savemng.cpp:2029
 #, c-format
 msgid ""
 "Error renaming/moving '%08x%08x' to \n"
@@ -5100,7 +5374,7 @@ msgstr ""
 "\n"
 "Хотите продолжить?\n"
 
-#: src/savemng.cpp:1770
+#: src/savemng.cpp:2049
 #, c-format
 msgid ""
 "Error opening folder\n"
@@ -5115,7 +5389,7 @@ msgstr ""
 "\n"
 "%s"
 
-#: src/savemng.cpp:1780
+#: src/savemng.cpp:2059
 #, c-format
 msgid ""
 "Errors so far in this (sub)task: %d\n"
@@ -5124,7 +5398,7 @@ msgstr ""
 "Ошибки на данный момент в этой (под)задаче: %d\n"
 "Хотите продолжить?"
 
-#: src/savemng.cpp:1798
+#: src/savemng.cpp:2077
 #, c-format
 msgid ""
 "Cannot move %s from '%08x%08x' to\n"
@@ -5139,7 +5413,7 @@ msgstr ""
 "\n"
 "файл уже существует в целевой папке."
 
-#: src/savemng.cpp:1806
+#: src/savemng.cpp:2085
 #, c-format
 msgid ""
 "Error creating/removing (test) target folder\n"
@@ -5158,7 +5432,7 @@ msgstr ""
 "\n"
 "Перемещение не выполнено!"
 
-#: src/savemng.cpp:1814
+#: src/savemng.cpp:2093
 #, c-format
 msgid ""
 "Cannot rename folder '%08x%08x/%s' to\n"
@@ -5173,7 +5447,7 @@ msgstr ""
 "\n"
 "%s"
 
-#: src/savemng.cpp:1822
+#: src/savemng.cpp:2101
 #, c-format
 msgid ""
 "Error while parsing folder content\n"
@@ -5192,7 +5466,7 @@ msgstr ""
 "\n"
 "Миграция может быть неполным"
 
-#: src/savemng.cpp:1835
+#: src/savemng.cpp:2114
 #, c-format
 msgid ""
 "Error merging folders: after moving all slots, folder\n"
@@ -5207,7 +5481,7 @@ msgstr ""
 "\n"
 "все еще не пуста и не может быть удалена."
 
-#: src/savemng.cpp:1841
+#: src/savemng.cpp:2120
 #, c-format
 msgid ""
 "Failed to delete (legacy) folder\n"
@@ -5222,7 +5496,7 @@ msgstr ""
 "\n"
 "%s"
 
-#: src/savemng.cpp:1876
+#: src/savemng.cpp:2155
 #, c-format
 msgid ""
 "Backup contains savedata for the profile '%s',\n"
@@ -5231,60 +5505,47 @@ msgstr ""
 "Резервная копия содержит данные сохранения для профиля '%s',\n"
 "но профиль отсутствует в этой консоли"
 
-#: src/savemng.cpp:1915
+#: src/savemng.cpp:2194
 #, c-format
 msgid "... and %d more"
 msgstr "... и %d больше"
 
-#: src/savemng.cpp:2080
-#, c-format
-msgid "Error setting quota for %s"
-msgstr "Ошибка установки квоты для %s"
-
-#: src/savemng.cpp:2107
-msgid "Error creating init data"
-msgstr "Ошибка создания инициализационных данных"
-
-#: src/savemng.cpp:2156
-msgid "Error creating vWii init data"
-msgstr "Ошибка создания данных инициализации vWii"
-
-#: src/savemng.cpp:2190
-#, c-format
-msgid ""
-"Sourcce saveinfo\n"
-"%s\n"
-" not found."
-msgstr ""
-"Источник saveinfo\n"
-"%s\n"
-" не найден."
-
-#: src/savemng.cpp:2223
-msgid "Warning - Error copying metadata saveinfo.xml. Not critical.\n"
-msgstr "Предупреждение - Ошибка копирования метаданных saveinfo.xml. Не критично.\n"
-
-#: src/Metadata.cpp:109 src/Metadata.cpp:121
+#: src/Metadata.cpp:115 src/Metadata.cpp:127
 msgid ", from "
 msgstr ", из "
 
-#: src/cfg/ExcludesCfg.cpp:34 src/cfg/ExcludesCfg.cpp:51
+#: src/Metadata.cpp:167
+#, c-format
+msgid ""
+"The date and the tag of this backup could not be saved\n"
+"\n"
+"%s\n"
+"\n"
+"%s"
+msgstr ""
+"Не удалось сохранить дату и метку этой резервной копии\n"
+"\n"
+"%s\n"
+"\n"
+"%s"
+
+#: src/cfg/ExcludesCfg.cpp:40 src/cfg/ExcludesCfg.cpp:57
 #: src/cfg/GlobalCfg.cpp:23
 #, c-format
 msgid "Error creating JSON object: %s"
 msgstr "Ошибка создания объекта JSON: %s"
 
-#: src/cfg/ExcludesCfg.cpp:41
+#: src/cfg/ExcludesCfg.cpp:47
 #, c-format
 msgid "Error creating JSON array: %s"
 msgstr "Ошибка создания массива JSON: %s"
 
-#: src/cfg/ExcludesCfg.cpp:74 src/cfg/GlobalCfg.cpp:35
+#: src/cfg/ExcludesCfg.cpp:80 src/cfg/GlobalCfg.cpp:35
 #, c-format
 msgid "Error dumping JSON object: %s"
 msgstr "Ошибка дампа объекта JSON: %s"
 
-#: src/cfg/ExcludesCfg.cpp:92 src/cfg/GlobalCfg.cpp:51
+#: src/cfg/ExcludesCfg.cpp:98 src/cfg/GlobalCfg.cpp:51
 #, c-format
 msgid ""
 "Error decoding JSON file\n"
@@ -5299,12 +5560,12 @@ msgstr ""
 "\n"
 "%s"
 
-#: src/cfg/ExcludesCfg.cpp:98
+#: src/cfg/ExcludesCfg.cpp:104
 #, c-format
 msgid "Error: unexpected format (%s not an array)"
 msgstr "Ошибка: непредвиденный формат (%s не массив)"
 
-#: src/cfg/ExcludesCfg.cpp:152
+#: src/cfg/ExcludesCfg.cpp:158
 #, c-format
 msgid ""
 "Error parsing values in elements:\n"
@@ -5360,4 +5621,3 @@ msgstr ""
 "Ошибка выделения памяти для чтения файла\n"
 "\n"
 "%s"
-

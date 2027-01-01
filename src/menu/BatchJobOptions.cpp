@@ -171,7 +171,7 @@ BatchJobOptions::BatchJobOptions(Title *titles,
         Console::showMessage(WARNING_CONFIRM, "%s", warning.c_str());
     };
     warnAbout(titlesWithIncompleteBackup, _("The backup of these titles has errors or was not finished, so they will not be restored:\n\n"));
-    warnAbout(titlesWithLoadiineBackup, _("The backup of these titles comes from loadiine, so they will not be restored:\n\n"));
+    warnAbout(titlesWithLoadiineBackup, _("The backup of these titles comes from Loadiine, so they will not be restored:\n\n"));
 
     if (AccountUtils::vol_acc != nullptr) {
         free(AccountUtils::vol_acc);
