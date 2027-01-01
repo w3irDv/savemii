@@ -246,7 +246,8 @@ bool WiiUMiiData::toggle_normal_special_flag() {
 
     uint8_t local_only; // if false, Mii is shareable.
     memcpy(&local_only, this->mii_data + SHAREABLE_OFFSET, 1);
-    local_only = local_only | 0x01; // if local_only  bit is off and the special bit is on, MiiMaker win't show the Mii. We let it on ...
+    if ((toggled & 0x80) == 0)
+        local_only = local_only | 0x01; // if local_only  bit is off and the special bit is on, MiiMaker win't show the Mii. We let it on ...
     memcpy(this->mii_data + SHAREABLE_OFFSET, &local_only, 1);
 
     return true;

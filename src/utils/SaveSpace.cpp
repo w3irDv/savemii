@@ -286,7 +286,11 @@ std::string SaveSpace::checkRestore(Title *title, uint8_t slot, int8_t source_us
     const std::string source = getBackupPath(title, slot, slot_type);
     if (backup_format == DATA_BIN)
         return orSuggestWipe([&](bool wipe) { return checkDataBin(title, source + "/data.bin", wipe); }, wipe_first);
-    return checkConsole(title, getCopies(source, savePathOf(title), source_user, getSourceProfile(source_user, USE_SD_OR_STORAGE_PROFILES), getTargetProfile(source_user, wiiu_user), common), wipe_first);
+    const std::string profile = getSourceProfile(source_user, USE_SD_OR_STORAGE_PROFILES);
+    std::vector<Copy> copies = getCopies(source, savePathOf(title), source_user, profile, getTargetProfile(source_user, wiiu_user), common);
+    if (common && source_user != -1)
+        copies.front().source = source + "/" + getCommonFolderOfSlot(source, profile);
+    return checkConsole(title, copies, wipe_first);
 }
 
 std::string SaveSpace::checkCopy(Title *title, Title *target_title, int8_t source_user, int8_t wiiu_user, bool common, eAccountSource accountSource, bool wipe_first) {

@@ -93,6 +93,10 @@ BatchJobOptions::BatchJobOptions(Title *titles,
                 titlesWithIncompleteBackup.push_back(this->titles[i].shortName);
                 continue;
             }
+            if (!isWii && hasLoadiineFolders(srcPath)) {
+                titlesWithLoadiineBackup.push_back(this->titles[i].shortName);
+                continue;
+            }
         }
 
         DIR *dir = opendir(srcPath.c_str());
@@ -160,12 +164,15 @@ BatchJobOptions::BatchJobOptions(Title *titles,
         }
     }
 
-    if (!titlesWithIncompleteBackup.empty()) {
-        std::string warning = _("The backup of these titles has errors or was not finished, so they will not be restored:\n\n");
-        titleListInColumns(warning, titlesWithIncompleteBackup);
+    const auto warnAbout = [](const std::vector<std::string> &titles, std::string warning) {
+        if (titles.empty())
+            return;
+        titleListInColumns(warning, titles);
         warning.append(_("\n\nYou can still restore each one from its own menu."));
         Console::showMessage(WARNING_CONFIRM, "%s", warning.c_str());
-    }
+    };
+    warnAbout(titlesWithIncompleteBackup, _("The backup of these titles has errors or was not finished, so they will not be restored:\n\n"));
+    warnAbout(titlesWithLoadiineBackup, _("The backup of these titles comes from loadiine, so they will not be restored:\n\n"));
 
     if (AccountUtils::vol_acc != nullptr) {
         free(AccountUtils::vol_acc);

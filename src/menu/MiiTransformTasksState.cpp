@@ -189,9 +189,11 @@ ApplicationState::eSubState MiiTransformTasksState::update(Input *input) {
                     break;
                 case 1:
                     transfer_ownership = !transfer_ownership;
+                    make_it_local = make_it_local && !transfer_ownership;
                     break;
                 case 2:
                     make_it_local = !make_it_local;
+                    transfer_ownership = transfer_ownership && !make_it_local;
                     break;
                 case 3:
                     update_timestamp = !update_timestamp;
@@ -210,12 +212,14 @@ ApplicationState::eSubState MiiTransformTasksState::update(Input *input) {
                         toggle_normal_special_flag = !toggle_normal_special_flag;
                     else
                         toggle_normal_special_flag = false;
+                    toggle_foreign_flag = toggle_foreign_flag && !toggle_normal_special_flag;
                     break;
                 case 7:
                     if (this->mii_repo->db_type == MiiRepo::eDBType::RFL)
                         toggle_foreign_flag = !toggle_foreign_flag;
                     else
                         toggle_foreign_flag = false;
+                    toggle_normal_special_flag = toggle_normal_special_flag && !toggle_foreign_flag;
                     break;
                 case 8:
                     update_crc = !update_crc;

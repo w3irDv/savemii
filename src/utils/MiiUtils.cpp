@@ -150,77 +150,68 @@ bool MiiUtils::initMiiRepos() {
     return true;
 }
 
-void MiiUtils::checkpointFFL(const std::string &repo_name, const std::string &checkpointDir) {
-    if (MiiRepos.count(repo_name)) {
-        std::string srcPath = MiiRepos[repo_name]->path_to_repo;
-        std::string dstPath = checkpointDir + "/FFL_ODB.dat";
-        if (FSUtils::checkEntry(srcPath.c_str()) == 1)
-            FSUtils::copyFile(srcPath, dstPath);
-        srcPath = srcPath.substr(0, srcPath.find("/db/FFL_ODB.dat")) + "/stadio.sav";
-        dstPath = checkpointDir + "/stadio.sav";
-        if (FSUtils::checkEntry(srcPath.c_str()) == 1)
-            FSUtils::copyFile(srcPath, dstPath);
-        srcPath = MiiRepos[repo_name]->path_to_repo;
-        std::string savedataPath = srcPath.substr(0, srcPath.find("/FFL_ODB.dat"));
-        dstPath = checkpointDir + "/db";
-        FSUtils::createFolder(dstPath.c_str());
-        FSUtils::copyDir(savedataPath, dstPath);
-    }
+/// @brief A copy has its final name only when it is complete, so that one that has failed is tried again the next time
+static bool copyToCheckpoint(const std::string &srcPath, const std::string &dstPath) {
+    const int entryType = FSUtils::checkEntry(srcPath.c_str());
+    if (entryType == 0)
+        return true;
+
+    const std::string unfinishedPath = dstPath + ".new";
+    InProgress::copyErrorsCounter = 0;
+    InProgress::promptedErrorsCounter = 0;
+    InProgress::abortCopy = false;
+    if (FSUtils::removeEntry(unfinishedPath) &&
+        (entryType == 2 ? FSUtils::copyDir(srcPath, unfinishedPath) : FSUtils::copyFile(srcPath, unfinishedPath)) &&
+        FSUtils::removeEntry(dstPath) && rename(unfinishedPath.c_str(), dstPath.c_str()) == 0)
+        return true;
+    FSUtils::removeEntry(unfinishedPath);
+    return false;
+}
+
+bool MiiUtils::checkpointFFL(const std::string &repo_name, const std::string &checkpointDir) {
+    const std::string dbPath = MiiRepos[repo_name]->path_to_repo;
+    bool copied = copyToCheckpoint(dbPath.substr(0, dbPath.find("/db/FFL_ODB.dat")) + "/stadio.sav", checkpointDir + "/stadio.sav");
+    copied = copyToCheckpoint(dbPath.substr(0, dbPath.find("/FFL_ODB.dat")), checkpointDir + "/db") && copied;
+    return copied && copyToCheckpoint(dbPath, checkpointDir + "/FFL_ODB.dat"); // the last one, because it tells if all of them are there
 }
 
 bool MiiUtils::initial_checkpoint() {
     std::string checkpointDir = "fs:/vol/external01/wiiu/backups/mii_db_checkpoint/" + AmbientConfig::thisConsoleSerialId;
     std::string checkpointDirSD = "SD:/wiiu/backups/mii_db_checkpoint/" + AmbientConfig::thisConsoleSerialId;
-    std::string checkpointFFLDir = checkpointDir + "/FFL_ODB.dat";
-
+    const std::string checkpointRFL = checkpointDir + "/RFL_DB.dat";
+    const std::string checkpointAccount = checkpointDir + "/act";
     const std::string checkpointFFLUSBDir = checkpointDir + "/FFL_USB";
-    const bool copyFFLUSB = MiiRepos.count("FFL_USB") && FSUtils::checkEntry(MiiRepos["FFL_USB"]->path_to_repo.c_str()) == 1 &&
-                            FSUtils::checkEntry((checkpointFFLUSBDir + "/FFL_ODB.dat").c_str()) == 0;
 
-    if (FSUtils::checkEntry(checkpointFFLDir.c_str()) == 1 && !copyFFLUSB)
+    const auto needsCopy = [](const std::string &repo_name, const std::string &copyPath) {
+        return MiiRepos.count(repo_name) && FSUtils::checkEntry(MiiRepos[repo_name]->path_to_repo.c_str()) > 0 && FSUtils::checkEntry(copyPath.c_str()) == 0;
+    };
+    const bool copyFFL = needsCopy("FFL", checkpointDir + "/FFL_ODB.dat");
+    const bool copyRFL = needsCopy("RFL", checkpointRFL);
+    const bool copyAccount = needsCopy("ACCOUNT", checkpointAccount);
+    const bool copyFFLUSB = needsCopy("FFL_USB", checkpointFFLUSBDir + "/FFL_ODB.dat");
+    if (!copyFFL && !copyRFL && !copyAccount && !copyFFLUSB)
         return true;
-
-    InProgress::copyErrorsCounter = 0;
-    InProgress::promptedErrorsCounter = 0;
-    InProgress::abortCopy = false;
 
     Console::showMessage(OK_SHOW, "AUTOMATIC BACKUP OF MII DBs in Progress");
 
-    if (FSUtils::checkEntry(checkpointDir.c_str()) == 0) {
-        if (savemng::firstSDWrite)
-            sdWriteDisclaimer(COLOR_BACKGROUND);
-        FSUtils::createFolder(checkpointDir.c_str());
-        checkpointFFL("FFL", checkpointDir);
-        {
-            std::string srcPath = MiiRepos["RFL"]->path_to_repo;
-            std::string dstPath = checkpointDir + "/RFL_DB.dat";
-            if (FSUtils::checkEntry(srcPath.c_str()) == 1)
-                FSUtils::copyFile(srcPath, dstPath);
-        }
-        {
-            std::string srcPath = MiiRepos["ACCOUNT"]->path_to_repo;
-            std::string dstPath = checkpointDir + "/act/";
-            if (FSUtils::checkEntry(srcPath.c_str()) == 2) {
-                FSUtils::createFolder(dstPath.c_str());
-                FSUtils::copyDir(srcPath, dstPath);
-            }
-        }
+    if (savemng::firstSDWrite)
+        sdWriteDisclaimer(COLOR_BACKGROUND);
+
+    bool copied = FSUtils::createFolder((copyFFLUSB ? checkpointFFLUSBDir : checkpointDir).c_str());
+    if (copied) {
+        if (copyFFL)
+            copied = checkpointFFL("FFL", checkpointDir);
+        if (copyRFL)
+            copied = copyToCheckpoint(MiiRepos["RFL"]->path_to_repo, checkpointRFL) && copied;
+        if (copyAccount)
+            copied = copyToCheckpoint(MiiRepos["ACCOUNT"]->path_to_repo, checkpointAccount) && copied;
+        if (copyFFLUSB)
+            copied = checkpointFFL("FFL_USB", checkpointFFLUSBDir) && copied;
     }
 
-    // Just in case in a previous (first) execution we encountered a problem with MiiMaker identification ...
-    if (MiiRepos.count("FFL")) {
-        if (FSUtils::checkEntry(checkpointFFLDir.c_str()) == 0) {
-            if (savemng::firstSDWrite)
-                sdWriteDisclaimer(COLOR_BACKGROUND);
-            checkpointFFL("FFL", checkpointDir);
-        }
-    }
-
-    if (copyFFLUSB) {
-        if (savemng::firstSDWrite)
-            sdWriteDisclaimer(COLOR_BACKGROUND);
-        FSUtils::createFolder(checkpointFFLUSBDir.c_str());
-        checkpointFFL("FFL_USB", checkpointFFLUSBDir);
+    if (!copied) {
+        Console::showMessage(ERROR_CONFIRM, _("The automatic backup of the Mii databases is not complete. What is missing will be copied the next time you open Mii Management.\n\nYou will find the rest here:\n%s"), checkpointDirSD.c_str());
+        return false;
     }
 
     Console::showMessage(OK_CONFIRM, _("In case you need these files in the future, you will find them here:\n%s"), checkpointDirSD.c_str());
@@ -700,9 +691,11 @@ bool MiiUtils::xform_miis(uint16_t &errorCounter, MiiProcessSharedState *mii_pro
                     original_mii_data = mii_data->clone(); // we may need original miiid later to update favorite section
                 if (mii_data != nullptr && original_mii_data != nullptr) {
                     bool effective_share_flag = mii_repo->miis[mii_index]->shareable;
+                    const Mii::eMiiKind mii_kind = mii_repo->miis[mii_index]->mii_kind;
+                    const bool is_special = mii_kind == Mii::eMiiKind::SPECIAL || mii_kind == Mii::eMiiKind::S_TEMP;
                     if (mii_process_shared_state->toggle_share_flag) { // we assume that this memory operation will always succeed, so for sure the outcome would be a shared special mii
-                        if (effective_share_flag == false && mii_repo->miis[mii_index]->mii_kind == Mii::eMiiKind::SPECIAL && !mii_process_shared_state->toggle_normal_special_flag) {
-                            Console::showMessage(WARNING_CONFIRM, _("Mii %s is Special and will be deleted by the Mii editor if it has the the Share flag on. Please first convert it to a Normal one."), mii_repo->miis[mii_index]->mii_name.c_str());
+                        if (effective_share_flag == false && is_special && !mii_process_shared_state->toggle_normal_special_flag) {
+                            Console::showMessage(WARNING_CONFIRM, "%s\n\n%s", StringUtils::stringFormat(_("Mii %s is Special and will be deleted by the Mii editor if it has the the Share flag on. Please first convert it to a Normal one."), mii_repo->miis[mii_index]->mii_name.c_str()).c_str(), _("Nothing has been changed in this Mii."));
                             delete mii_data;
                             delete original_mii_data;
                             mii_view->at(mii_index).state = MiiStatus::NOT_TRIED;
@@ -728,10 +721,9 @@ bool MiiUtils::xform_miis(uint16_t &errorCounter, MiiProcessSharedState *mii_pro
                             effective_share_flag = !effective_share_flag;
                     }
                     if (mii_process_shared_state->toggle_normal_special_flag) {
-                        if (effective_share_flag && mii_repo->miis[mii_index]->mii_kind == Mii::eMiiKind::NORMAL)
+                        if (effective_share_flag && !is_special && mii_kind != Mii::eMiiKind::FOREIGN) // a foreign Mii becomes a normal one
                             Console::showMessage(WARNING_CONFIRM, _("Share attribute will be disabled for Mii %s as it will be transformed to a Special one."), mii_repo->miis[mii_index]->mii_name.c_str());
                         mii_data->toggle_normal_special_flag();
-                        effective_share_flag = false;
                     }
                     if (mii_process_shared_state->toggle_foreign_flag)
                         mii_data->toggle_foreign_flag();

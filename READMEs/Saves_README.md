@@ -81,7 +81,7 @@ For vWii titles, savedata is directly under the slot folder.
 
 **Note**: Starting with version 1.7.0, the `From: All Users` restore will detect and not allow restoring savedata to non-existent user profiles. In this case, perform specific `From: Select Source User / To: Select Destination User` restores, selecting the correct users.
 
-**Note**: If you have manually copied to a normal backup slot a Loadiine savedata in shared mode format (`/u` and `/c` folders), SaveMii will detect it and will rename the folders to the current user (`/8000000x` and `/common`), so you can afterwards restore it from this menu task.
+**Note**: If you have manually copied to a normal backup slot a Loadiine savedata in shared mode format (`/u` and `/c` folders), you can restore it from this menu task: select the user `u` and the profile that will receive it. `/c` is restored as `common`. The slot is not modified. Batch Restore skips these backups.
 
 ### Wipe
 Sometimes you will need to wipe savedata in the console before restoring a previous backup: If a restore is unsuccessful, you can try to wipe previous data before attempting a new restore. Options are the same as in the *Backup* task, but now refer to savedata for the specified title in the NAND or in the USB. 

@@ -78,6 +78,10 @@ bool hasTargetUserData = false;
 void updateHasTargetUserData();
 void selectSameUserAsSource();
 
+bool isLoadiineSlot = false;
+void updateSourceUserOfSlot();
+void skipAllUsersOfLoadiine(bool isGoingBack);
+
 bool hasCommonSaveInTarget = false;
 void updateHasCommonSaveInTarget();
 

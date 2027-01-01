@@ -56,6 +56,7 @@ TitleOptionsState::TitleOptionsState(Title &title,
             update_data_bin_found(slot, SAVEMII_SLOT);
             break;
         case RESTORE:
+            updateSourceUserOfSlot();
             updateRestoreData();
             break;
         case COPY_TO_OTHER_DEVICE:
@@ -542,12 +543,7 @@ ApplicationState::eSubState TitleOptionsState::update(Input *input) {
                 switch (cursorPos) {
                     case 0:
                         AccountUtils::getAccountsFromVol(&this->title, --slot, RESTORE, gameBackupBasePath, &data_bin_found);
-                        volAccountsTotalNumber = AccountUtils::getVolAccn();
-                        if (source_user > volAccountsTotalNumber - 1) {
-                            source_user = -1;
-                            wiiu_user = -1;
-                            updateHasTargetUserData();
-                        }
+                        updateSourceUserOfSlot();
                         updateSlotMetadata();
                         updateHasCommonSaveInSource();
                         updateSourceHasRequestedSavedata();
@@ -562,6 +558,7 @@ ApplicationState::eSubState TitleOptionsState::update(Input *input) {
                                 wiiu_user = source_user;
                                 updateHasTargetUserData();
                             }
+                            skipAllUsersOfLoadiine(true);
                             updateSourceHasRequestedSavedata();
                         } else {
                             restore_uncompressed = !restore_uncompressed;
@@ -726,12 +723,7 @@ ApplicationState::eSubState TitleOptionsState::update(Input *input) {
                 switch (cursorPos) {
                     case 0:
                         AccountUtils::getAccountsFromVol(&this->title, ++slot, RESTORE, gameBackupBasePath, &data_bin_found);
-                        volAccountsTotalNumber = AccountUtils::getVolAccn();
-                        if (source_user > volAccountsTotalNumber - 1) {
-                            source_user = -1;
-                            wiiu_user = -1;
-                            updateHasTargetUserData();
-                        }
+                        updateSourceUserOfSlot();
                         updateSlotMetadata();
                         updateHasCommonSaveInSource();
                         updateSourceHasRequestedSavedata();
@@ -751,6 +743,7 @@ ApplicationState::eSubState TitleOptionsState::update(Input *input) {
                                 wiiu_user = 0;
                                 updateHasTargetUserData();
                             }
+                            skipAllUsersOfLoadiine(false);
                             updateSourceHasRequestedSavedata();
                         } else {
                             restore_uncompressed = !restore_uncompressed;
@@ -1086,6 +1079,7 @@ ApplicationState::eSubState TitleOptionsState::update(Input *input) {
                 if (this->task == RESTORE) {
                     gameBackupBasePath = getDynamicBackupBasePath(&this->title);
                     AccountUtils::getAccountsFromVol(&this->title, slot, RESTORE, gameBackupBasePath, &data_bin_found);
+                    updateSourceUserOfSlot();
                 }
                 cursorPos = 0;
                 updateRestoreData();
@@ -1177,6 +1171,27 @@ void TitleOptionsState::selectSameUserAsSource() {
             wiiu_user = i;
     }
     updateHasTargetUserData();
+}
+
+/// @brief For a restore, after reading the accounts of another slot. The index of 'u' is another profile in the other slots, so it is not kept
+void TitleOptionsState::updateSourceUserOfSlot() {
+    const bool wasLoadiineSlot = isLoadiineSlot;
+    isLoadiineSlot = this->isWiiUTitle && hasLoadiineFolders(getDynamicBackupPath(&this->title, slot));
+    volAccountsTotalNumber = AccountUtils::getVolAccn();
+    if (source_user > volAccountsTotalNumber - 1 || wasLoadiineSlot || isLoadiineSlot) {
+        source_user = -1;
+        wiiu_user = -1;
+        updateHasTargetUserData();
+    }
+    skipAllUsersOfLoadiine(false);
+}
+
+/// @brief The folder 'u' of loadiine can belong to any profile, so the user has to select which one receives it
+void TitleOptionsState::skipAllUsersOfLoadiine(bool isGoingBack) {
+    if (!isLoadiineSlot || source_user != -1)
+        return;
+    source_user = (isGoingBack || volAccountsTotalNumber == 0) ? -2 : 0;
+    selectSameUserAsSource();
 }
 
 void TitleOptionsState::updateHasCommonSaveInTarget() {

@@ -323,6 +323,17 @@ bool hasProfileSave(Title *title, bool inSD, bool iine, const char *user, uint8_
     return false;
 }
 
+/// @brief A slot can have the savedata of loadiine, copied there by the user: its folder 'u' can belong to any profile, and 'c' is the common one
+bool hasLoadiineFolders(const std::string &slotPath) {
+    return !FSUtils::folderEmpty((slotPath + "/u").c_str()) || !FSUtils::folderEmpty((slotPath + "/c").c_str());
+}
+
+/// @param profile the one that is restored with it. Only matters if the slot has both folders
+std::string getCommonFolderOfSlot(const std::string &slotPath, const std::string &profile /*= ""*/) {
+    const bool hasLoadiineCommon = !FSUtils::folderEmpty((slotPath + "/c").c_str());
+    return hasLoadiineCommon && (profile == "u" || FSUtils::folderEmpty((slotPath + "/common").c_str())) ? "c" : "common";
+}
+
 bool hasCommonSave(Title *title, bool inSD, bool iine, uint8_t slot, int version, bool loadiine_savedata_mode, const char *game_backup_base_path) {
     uint32_t highID = title->highID;
     uint32_t lowID = title->lowID;
@@ -338,7 +349,8 @@ bool hasCommonSave(Title *title, bool inSD, bool iine, uint8_t slot, int version
         srcPath = StringUtils::stringFormat("%s/%08x/%08x/%s/common", path, highID, lowID, "user");
     } else {
         if (!iine) {
-            srcPath = StringUtils::stringFormat("%s/%u/common", game_backup_base_path, slot);
+            srcPath = StringUtils::stringFormat("%s/%u", game_backup_base_path, slot);
+            srcPath.append("/" + getCommonFolderOfSlot(srcPath));
         } else {
             srcPath.assign(game_backup_base_path);
             if (version != 0)
@@ -1264,7 +1276,7 @@ int restoreSavedata(Title *title, uint8_t slot, int8_t source_user, int8_t wiiu_
     std::string srcPath(baseSrcPath);
     const std::string path = (isWii ? "storage_slcc01:/title" : (isUSB ? (FSUtils::getUSB() + "/usr/save").c_str() : "storage_mlc01:/usr/save"));
     std::string dstPath = StringUtils::stringFormat("%s/%08x/%08x/%s", path.c_str(), highID, lowID, isWii ? "data" : "user");
-    std::string srcCommonPath = srcPath + "/common";
+    std::string srcCommonPath = srcPath + "/" + getCommonFolderOfSlot(srcPath, source_user > -1 ? AccountUtils::getVolAccPID(source_user) : "");
     std::string dstCommonPath = dstPath + "/common";
     const std::string metaSavePath = StringUtils::stringFormat("%s/%08x/%08x/meta", path.c_str(), highID, lowID);
     std::string storage_vol{};

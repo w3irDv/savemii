@@ -53,6 +53,8 @@ enum eSlotType {
 
 bool hasProfileSave(Title *title, bool inSD, bool iine, const char *user, uint8_t slot, int version, bool loadiine_savedata_mode, const char *game_backup_base_path);
 bool hasCommonSave(Title *title, bool inSD, bool iine, uint8_t slot, int version, bool loadiine_savedata_mode, const char *game_backup_base_path);
+bool hasLoadiineFolders(const std::string &slotPath);
+std::string getCommonFolderOfSlot(const std::string &slotPath, const std::string &profile = "");
 bool hasSavedata(Title *title, bool inSD, uint8_t slot, const char *game_backup_base_path);
 bool hasSavedataToBackup(Title *title);
 bool getLoadiineGameSaveDir(char *out, const char *productCode, const char *titleName, const uint32_t highID, const uint32_t lowID);

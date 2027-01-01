@@ -28,7 +28,6 @@ namespace AccountUtils {
     const char *getVolAccPID(int idx);
     const char *getWiiUAccPID(int idx);
 
-    std::string getUserID();
     uint32_t getPersistentID();
 
 }; // namespace AccountUtils

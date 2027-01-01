@@ -84,7 +84,7 @@ void AccountUtils::getAccountsWiiU() {
     nn::act::Finalize();
 }
 
-/// @brief Find profiles defined in SD or in NAND/USB, depending on the calling task. Rename loadiine shared savedata accounts if found in a normal slot. For restore task: (1) checks if there is data.binin the current slot, (2) check if a *.bin file has savedata format, and offers to rename it to data.bin
+/// @brief Find profiles defined in SD or in NAND/USB, depending on the calling task. For restore task: (1) checks if there is data.binin the current slot, (2) check if a *.bin file has savedata format, and offers to rename it to data.bin
 /// @param title
 /// @param slot_or_version
 /// @param jobType
@@ -125,9 +125,6 @@ void AccountUtils::getAccountsFromVol(Title *title, int slot_or_version, eJobTyp
         default:;
     }
 
-    // rename_shared_ wil be set to true only in RESTORE tasks. Can only happen if the user has manually copied loadiine save data in an standard slot
-    bool rename_shared_loadiine_account = false;
-    bool rename_shared_loadiine_common = false;
     bool keep_looking_for_data_bin = (jobType == RESTORE && (title->is_Wii || title->is_Inject)); // initial condition to decide if look for a data.bin file
     *data_bin_found = false;
     std::vector<uint32_t> profiles;
@@ -142,11 +139,6 @@ void AccountUtils::getAccountsFromVol(Title *title, int slot_or_version, eJobTyp
                     if (str2uint(pID, data->d_name, 16) != SUCCESS)
                         continue;
                     profiles.push_back(pID);
-                } else if (jobType == RESTORE) {
-                    if (strcmp(data->d_name, "u") == 0)
-                        rename_shared_loadiine_account = true;
-                    if (strcmp(data->d_name, "c") == 0)
-                        rename_shared_loadiine_common = true;
                 }
             } else {
                 if (keep_looking_for_data_bin) {
@@ -190,65 +182,8 @@ void AccountUtils::getAccountsFromVol(Title *title, int slot_or_version, eJobTyp
         closedir(dir);
     }
 
-    bool unable_to_convert_from_loaddine = false;
-    if (rename_shared_loadiine_account) {
-        std::string loadiineSharedAccountPath = srcPath + "/u";
-        if (FSUtils::checkEntry(loadiineSharedAccountPath.c_str()) != 2)
-            goto rename_shared_loadiine_common;
-        uint32_t currentPersistentID = getPersistentID();
-        std::string currentUserID = getUserID();
-        std::string uniqueAccountPath = srcPath + "/" + currentUserID;
-        if (FSUtils::checkEntry(uniqueAccountPath.c_str()) == 0) {
-            if (rename(loadiineSharedAccountPath.c_str(), uniqueAccountPath.c_str()) != 0) {
-                unable_to_convert_from_loaddine = true;
-                Console::showMessage(ERROR_CONFIRM, _("Error converting loadiine 'u' profile\n\n%s"), strerror(errno));
-            } else {
-                for (const uint32_t &pID : profiles) {
-                    if (pID == currentPersistentID)
-                        goto rename_shared_loadiine_common;
-                }
-                profiles.push_back(currentPersistentID);
-            }
-        } else {
-            unable_to_convert_from_loaddine = true;
-            Console::showMessage(ERROR_CONFIRM, "Found loadiine 'u' and dedicated '%s' profiles in backup. Please remove the unneeded one", currentUserID.c_str());
-        }
-    }
-
-rename_shared_loadiine_common:
-    if (rename_shared_loadiine_common) {
-        std::string loadiineSharedAccountPath = srcPath + "/c";
-        if (FSUtils::checkEntry(loadiineSharedAccountPath.c_str()) != 2)
-            goto loadiine_savedata_renamed;
-        std::string uniqueAccountPath = srcPath + "/common";
-        if (FSUtils::checkEntry(uniqueAccountPath.c_str()) == 0) {
-            if (rename(loadiineSharedAccountPath.c_str(), uniqueAccountPath.c_str()) != 0) {
-                unable_to_convert_from_loaddine = true;
-                Console::showMessage(ERROR_CONFIRM, _("Error converting loadiine 'c' profile\n\n%s"), strerror(errno));
-            }
-        } else {
-            unable_to_convert_from_loaddine = true;
-            Console::showMessage(ERROR_CONFIRM, "Found loadiine 'c' and dedicated 'common' profiles in backup. Please remove the unneeded one");
-        }
-    }
-
-loadiine_savedata_renamed:
-
-    if (rename_shared_loadiine_common || rename_shared_loadiine_account) {
-        std::string savemii_meta_json = srcPath + "/savemiiMeta.json";
-        if (FSUtils::checkEntry(savemii_meta_json.c_str()) == 0) {
-            if (savemng::firstSDWrite)
-                sdWriteDisclaimer();
-            const std::string source{"SD"};
-            if (unable_to_convert_from_loaddine) {
-                const std::string tagMessage{_("UNABLE TO CONVERT FROM LOADIINE")};
-                writeMetadata(title, (uint8_t) slot_or_version, source, tagMessage, BACKUP_KO, FILES);
-            } else {
-                const std::string tagMessage{_("CONVERTED FROM LOADIINE")};
-                writeMetadata(title, (uint8_t) slot_or_version, source, tagMessage, BACKUP_OK, FILES);
-            }
-        }
-    }
+    // the user has manually copied loadiine savedata to a normal slot
+    const bool has_loadiine_user = jobType == RESTORE && !title->is_Wii && !title->noFwImg && !FSUtils::folderEmpty((srcPath + "/u").c_str());
 
     vol_accn = profiles.size();
     if (jobType == exportLoadiine || jobType == importLoadiine) {
@@ -258,6 +193,9 @@ loadiine_savedata_renamed:
             initial_index++;
             vol_accn++;
         }
+    } else if (has_loadiine_user) {
+        vol_accn++;
+        initial_index = 1;
     }
 
     vol_acc = (Account *) malloc(vol_accn * sizeof(Account));
@@ -281,8 +219,12 @@ loadiine_savedata_renamed:
             vol_acc[1].slot = 0;
             strcpy(vol_acc[1].miiName, "loadiine");
         }
+    } else if (has_loadiine_user) {
+        strcpy(vol_acc[0].persistentID, "u");
+        vol_acc[0].pID = getPersistentID(); // the profile in use is the one proposed as target
+        vol_acc[0].slot = 0;
+        strcpy(vol_acc[0].miiName, "loadiine");
     }
-
 
     int i = initial_index;
     for (const uint32_t &pID : profiles) {
@@ -313,18 +255,6 @@ void AccountUtils::resetAccountsFromVol() {
         vol_acc = nullptr;
     }
 }
-
-std::string AccountUtils::getUserID() { // Source: loadiine_gx2
-    // get persistent ID - thanks to Maschell
-    nn::act::Initialize();
-
-    unsigned char slotno = nn::act::GetSlotNo();
-    unsigned int persistentID = nn::act::GetPersistentIdEx(slotno);
-    nn::act::Finalize();
-    std::string out = StringUtils::stringFormat("%08x", persistentID);
-    return out;
-}
-
 
 uint32_t AccountUtils::getPersistentID() { // Source: loadiine_gx2
     /* get persistent ID - thanks to Maschell */
