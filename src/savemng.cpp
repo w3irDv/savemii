@@ -257,7 +257,8 @@ bool isSlotEmptyInTitleNameBasedPath(Title *title, uint8_t slot) {
     return ret <= 0;
 }
 
-static int getEmptySlot(Title *title) {
+/// @return the first one, or -1 if all are used
+int getEmptySlot(Title *title) {
     for (int i = 0; i < 256; i++)
         if (isSlotEmpty(title, i))
             return i;

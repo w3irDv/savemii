@@ -61,6 +61,7 @@ bool getLoadiineGameSaveDir(char *out, const char *productCode, const char *titl
 bool getLoadiineSaveVersionList(std::vector<unsigned int> &versionList, const char *gamePath);
 bool isSlotEmpty(Title *title, uint8_t slot, eSlotType slot_type = SAVEMII_SLOT);
 bool isSlotEmpty(Title *title, uint8_t slot, const std::string &batchDatetime);
+int getEmptySlot(Title *title);
 std::string getNowDateForFolder() __attribute__((hot));
 std::string getNowDate() __attribute__((hot));
 void writeMetadata(Title *title, uint8_t slot, bool isUSB, const std::string &tag, int backup_health, eBackupFormat backup_format) __attribute__((hot));

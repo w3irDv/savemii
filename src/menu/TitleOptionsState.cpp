@@ -1,5 +1,6 @@
 #include "ApplicationState.h"
 #include <Metadata.h>
+#include <algorithm>
 #include <cfg/GlobalCfg.h>
 #include <coreinit/debug.h>
 #include <menu/BackupSetListState.h>
@@ -52,6 +53,7 @@ TitleOptionsState::TitleOptionsState(Title &title,
     //this->isWiiUTitle = ((this->title.highID == 0x00050000) || (this->title.highID == 0x00050002)) && !this->title.noFwImg;
     switch (task) {
         case BACKUP:
+            slot = std::max(getEmptySlot(&this->title), 0);
             updateBackupData();
             update_data_bin_found(slot, SAVEMII_SLOT);
             break;

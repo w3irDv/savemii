@@ -27,7 +27,7 @@ Allows you to backup/restore/wipe individual titles.
 **Always** perform an `All Users` backup before trying any restore/copy/move/wipe operation !!!
 
 ### Backup
-1. Select a slot to store the savedata. You can select any number from 0 to 255, each one representing a different folder in the SD card. Individual backups will always be stored in the `Root backupSet`. Next to the slot number you will see a `[T]`if the title backup is using titleName format, or an `[H]` if it is using hexadecimal format. A `[data.bin]` means that the savedata is in compressed format, in any other case a `[F]` will be shown. If the slot already has a backup, SaveMii asks before replacing it: `All users` replaces the whole slot, and the other options replace only the selected user and/or the "common" savedata.
+1. Select a slot to store the savedata. You can select any number from 0 to 255, each one representing a different folder in the SD card. The first empty one is already selected. Individual backups will always be stored in the `Root backupSet`. Next to the slot number you will see a `[T]`if the title backup is using titleName format, or an `[H]` if it is using hexadecimal format. A `[data.bin]` means that the savedata is in compressed format, in any other case a `[F]` will be shown. If the slot already has a backup, SaveMii asks before replacing it: `All users` replaces the whole slot, and the other options replace only the selected user and/or the "common" savedata.
 2. For Wii U titles, select which data to save:
 	1. `Only common save`. This option will copy only common savedata.
 	2. `All users`: Recommended option. Will backup all game data.

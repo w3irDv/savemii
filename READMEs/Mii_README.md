@@ -61,7 +61,7 @@ style idstage fill:#f9f,stroke:#333,stroke-width:1px
 ### Tasks operating on full repos
 
 #### Backup / Restore  Tasks
-1. Select the slot you want to use
+1. Select the slot you want to use. For a backup, the first empty one is already selected.
 2. Press `A` to initiate the backup or the restore. After the backup is done, you can tag the slot with a meaningful name pressing `+` button while you are in the backup menu. If the slot is unneeded, you can delete it by pressing `-` button.
 
 Backup will include:

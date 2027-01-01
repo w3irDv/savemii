@@ -1,4 +1,5 @@
 #include <Metadata.h>
+#include <algorithm>
 //#include <cfg/GlobalCfg.h>
 #include <coreinit/debug.h>
 #include <menu/KeyboardState.h>
@@ -22,6 +23,8 @@
 MiiDBOptionsState::MiiDBOptionsState(MiiRepo *mii_repo, MiiProcess::eMiiProcessActions action, MiiProcessSharedState *mii_process_shared_state) : mii_repo(mii_repo), action(action), mii_process_shared_state(mii_process_shared_state) {
 
     entrycount = 1;
+    if (action == MiiProcess::BACKUP_DB)
+        slot = std::max(MiiSaveMng::getEmptySlot(mii_repo), 0);
     updateSlotMetadata();
     updateRepoHasData();
     passiveUpdateSourceSelectionHasData();
