@@ -99,6 +99,7 @@ void updateExportAsWii();
 bool loadiine_mode = LOADIINE_SHARED_SAVEDATA;
 void updateLoadiineMode(int8_t user);
 void updateLoadiineVersion();
+void changeLoadiineVersion(int step);
 
 bool data_bin_found = false;
 bool data_bin_vs_title_id_mismatch = false;

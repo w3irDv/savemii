@@ -622,8 +622,7 @@ ApplicationState::eSubState TitleOptionsState::update(Input *input) {
             } else if (this->task == importLoadiine) {
                 switch (cursorPos) {
                     case 0:
-                        slot--;
-                        updateLoadiineVersion();
+                        changeLoadiineVersion(-1);
                         AccountUtils::getAccountsFromVol(&this->title, version, importLoadiine, gameBackupBasePath, &data_bin_found);
                         volAccountsTotalNumber = AccountUtils::getVolAccn();
                         if (source_user > volAccountsTotalNumber - 1)
@@ -652,8 +651,7 @@ ApplicationState::eSubState TitleOptionsState::update(Input *input) {
             } else if (this->task == exportLoadiine) {
                 switch (cursorPos) {
                     case 0:
-                        slot--;
-                        updateLoadiineVersion();
+                        changeLoadiineVersion(-1);
                         AccountUtils::getAccountsFromVol(&this->title, version, exportLoadiine, gameBackupBasePath, &data_bin_found);
                         volAccountsTotalNumber = AccountUtils::getVolAccn();
                         if (wiiu_user > volAccountsTotalNumber - 1)
@@ -809,8 +807,7 @@ ApplicationState::eSubState TitleOptionsState::update(Input *input) {
             } else if (this->task == importLoadiine) {
                 switch (cursorPos) {
                     case 0:
-                        slot++;
-                        updateLoadiineVersion();
+                        changeLoadiineVersion(1);
                         AccountUtils::getAccountsFromVol(&this->title, version, importLoadiine, gameBackupBasePath, &data_bin_found);
                         volAccountsTotalNumber = AccountUtils::getVolAccn();
                         if (source_user > volAccountsTotalNumber - 1)
@@ -839,8 +836,7 @@ ApplicationState::eSubState TitleOptionsState::update(Input *input) {
             } else if (this->task == exportLoadiine) {
                 switch (cursorPos) {
                     case 0:
-                        slot++;
-                        updateLoadiineVersion();
+                        changeLoadiineVersion(1);
                         AccountUtils::getAccountsFromVol(&this->title, version, exportLoadiine, gameBackupBasePath, &data_bin_found);
                         volAccountsTotalNumber = AccountUtils::getVolAccn();
                         if (wiiu_user > volAccountsTotalNumber - 1) // Vol users contain shared loaddine"/u" + users in NAND/USB
@@ -1283,6 +1279,12 @@ void TitleOptionsState::updateLoadiineVersion() {
 
     if (slot < versionList.size())
         version = versionList.at(slot);
+}
+
+void TitleOptionsState::changeLoadiineVersion(int step) {
+    const int versions = versionList.size();
+    slot = (slot + step + versions) % versions;
+    updateLoadiineVersion();
 }
 
 void TitleOptionsState::updateSlotContentFlagForLoadiine() {

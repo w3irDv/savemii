@@ -212,8 +212,10 @@ bool getLoadiineGameSaveDir(char *out, const char *productCode, const char *titl
 /// @brief Look for v\d folders under gamePath and insters the number in versionList. First element is always 0 ("no version").
 /// @param versionList
 /// @param gamePath
-/// @return number of versions (including de "no version" folder)
+/// @return false if gamePath cannot be read
 bool getLoadiineSaveVersionList(std::vector<unsigned int> &versionList, const char *gamePath) {
+    versionList.assign(1, 0);
+
     DIR *dir = opendir(gamePath);
 
     if (dir == nullptr) {
@@ -222,26 +224,14 @@ bool getLoadiineSaveVersionList(std::vector<unsigned int> &versionList, const ch
         return false;
     }
 
-    unsigned int i = 0;
-    versionList.clear();
-    versionList.push_back(0);
     struct dirent *data;
-    while (i < 256 && (data = readdir(dir)) != nullptr)
+    while (versionList.size() < 256 && (data = readdir(dir)) != nullptr)
         if (((data->d_type & DT_DIR) != 0) && (data->d_name[0] == 'v')) {
-            errno = 0;
-            unsigned int version_number = strtoul((data->d_name) + 1, nullptr, 10);
-            if (errno == EINVAL || errno == ERANGE)
-                continue;
-            versionList.push_back(version_number);
-            i++;
+            const unsigned int version_number = strtoul((data->d_name) + 1, nullptr, 10);
+            if (version_number != 0 && StringUtils::stringFormat("v%u", version_number) == data->d_name)
+                versionList.push_back(version_number);
         }
-    // sort & fill up to 256 values ...
     std::sort(versionList.begin(), versionList.end());
-    unsigned int max_version = versionList.back();
-    unsigned int offset = 1;
-    for (; i < 256; i++) {
-        versionList.push_back(max_version + offset++);
-    }
 
     closedir(dir);
     return true;
@@ -776,6 +766,14 @@ void writeBackupAllMetadata(const std::string &backupSet_path_prefix, const std:
 void markBackupSetInProgress(const std::string &backupSet_path_prefix, const std::string &batchDatetime) {
     if (FSUtils::checkEntry((getBatchBackupPathRoot(backupSet_path_prefix, batchDatetime) + "/savemiiMeta.json").c_str()) == 0)
         writeBackupAllMetadata(backupSet_path_prefix, batchDatetime, _("BACKUP IN PROGRESS"), BACKUPSET_CONTAIN_ERRORS);
+}
+
+/// @brief The folder with the meta.xml and the icon that the console copies to the save of a title: the one of its update, if there is one
+static std::string getMetaTitlePath(const std::string &storage, bool isWiiUSysTitle, uint32_t highID, uint32_t lowID) {
+    const std::string updatePath = StringUtils::stringFormat("%s/usr/title/0005000e/%08x/meta", storage.c_str(), lowID);
+    if (highID == 0x00050000 && FSUtils::checkEntry((updatePath + "/meta.xml").c_str()) == 1 && FSUtils::checkEntry((updatePath + "/iconTex.tga").c_str()) == 1)
+        return updatePath;
+    return StringUtils::stringFormat("%s/%s/title/%08x/%08x/meta", storage.c_str(), isWiiUSysTitle ? "sys" : "usr", highID, lowID);
 }
 
 /// @brief "Not Init" only means that meta.xml or title.tmd is missing. The title can have savedata anyway
@@ -2311,10 +2309,7 @@ bool initializeWiiUTitle(Title *title, std::string &errorMessage, int &errorCode
     const std::string path = isUSB ? (FSUtils::getUSB() + "/usr/save").c_str() : "storage_mlc01:/usr/save";
 
 
-    const std::string metaTitlePath = StringUtils::stringFormat("%s/%s/title/%08x/%08x/meta",
-                                                                isUSB ? FSUtils::getUSB().c_str() : "storage_mlc01:",
-                                                                isWiiUSysTitle ? "sys" : "usr",
-                                                                highID, lowID);
+    const std::string metaTitlePath = getMetaTitlePath(isUSB ? FSUtils::getUSB() : "storage_mlc01:", isWiiUSysTitle, highID, lowID);
     const std::string metaSavePath = StringUtils::stringFormat("%s/%08x/%08x/meta", path.c_str(), highID, lowID);
     const std::string titleSavePath = StringUtils::stringFormat("%s/%08x/%08x", path.c_str(), highID, lowID);
     const std::string userPath = StringUtils::stringFormat("%s/%08x/%08x/user", path.c_str(), highID, lowID);
@@ -2380,19 +2375,25 @@ bool initializeVWiiInjectTitle(Title *title, std::string &errorMessage, int &err
         const std::string wiiUPath = (wiiUisUSB ? (FSUtils::getUSB() + "/usr/title").c_str() : "storage_mlc01:/usr/title");
         std::string sourceTitleTmdPath = StringUtils::stringFormat("%s/%08x/%08x/code/rvlt.tmd", wiiUPath.c_str(), wiiUHighID, wiiULowID);
 
+        bool ownersOk = FSUtils::setOwnerAndMode(0, 0, (FSMode) 0x664, lowIDPath, fserror) && FSUtils::setOwnerAndMode(0, 0, (FSMode) 0x660, titleTmdFolder, fserror);
+
+        // in vWii, a file only accepts another owner while it is empty ("non empty" error)
+        if (FILE *titleTmd = fopen(titleTmdPath.c_str(), "wb"); titleTmd != nullptr) {
+            fclose(titleTmd);
+            ownersOk = ownersOk && FSUtils::setOwnerAndMode(0, 0, (FSMode) 0x660, titleTmdPath, fserror);
+        }
+
         if (!FSUtils::copyFile(sourceTitleTmdPath, titleTmdPath)) {
             unlink(titleTmdPath.c_str()); // even an incomplete title.tmd would mark the title as initialized
             errorCode += 128;
             goto errorVWii;
         }
 
-        if (FSUtils::setOwnerAndMode(0, 0, (FSMode) 0x664, lowIDPath, fserror)) {
-            if (FSUtils::setOwnerAndMode(0, 0, (FSMode) 0x660, titleTmdFolder, fserror)) {
-                fserror = FSAChangeMode(FSUtils::handle, FSUtils::newlibtoFSA(titleTmdPath).c_str(), (FSMode) 0x660); // to investigate: setting user:group to 0:0 returns "non empty" error.
-                if (fserror == FS_ERROR_OK) {
-                    title->saveInit = true;
-                    return true; // goto end
-                }
+        if (ownersOk) {
+            fserror = FSAChangeMode(FSUtils::handle, FSUtils::newlibtoFSA(titleTmdPath).c_str(), (FSMode) 0x660); // copyFile leaves 666
+            if (fserror == FS_ERROR_OK) {
+                title->saveInit = true;
+                return true; // goto end
             }
         }
     } else
@@ -2463,7 +2464,7 @@ bool updateSaveinfo(Title *title, int8_t source_user, int8_t wiiu_user, eJobType
 
     FSError fserror;
     if (updateSaveinfoFile(source_saveinfo_file, target_saveinfo_file, source_persistentIDs, target_persistentID, source_user == -1)) {
-        if (FSUtils::setOwnerAndMode(metaOwnerId, metaGroupId, (FSMode) 0x640, target_saveinfo_file, fserror)) {
+        if (FSUtils::setOwnerAndMode(metaOwnerId, metaGroupId, (FSMode) 0x600, target_saveinfo_file, fserror)) {
             return true; // go to end
         } else {
             errorMessage.append("\n" + (std::string) FSAGetStatusStr(fserror));

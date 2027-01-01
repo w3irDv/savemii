@@ -176,6 +176,8 @@ ApplicationState::eSubState BackupSetListState::update(Input *input) {
                         int RC = 0;
                         std::string batchDatetime{};
                         RC = working_backupset_list->emulator_2_savemii(cursorPos + scroll, titlesOK, titlesKO, batchDatetime);
+                        if (RC == -7)
+                            return SUBSTATE_RUNNING;
                         if (RC == 0) {
                             Console::showMessage(OK_SHOW, _("BackupSet succesfully created from CEMU/Dolplhin data"));
                         } else if (RC == -1) {

@@ -29,7 +29,7 @@ const char * Mii::get_birth_platform_as_string() {
             return "Wii";
             break;
         case DS:
-            return "3D";
+            return "DS";
             break;
         case N3DS:
             return "3DS";
