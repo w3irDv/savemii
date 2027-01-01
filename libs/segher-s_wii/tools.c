@@ -55,16 +55,6 @@ void wbe64(u8 *p, u64 x) {
 }
 
 //
-// pseudo-random, enough for our purpose
-//
-void fill_with_random(u8 *arr, int size) {
-    for (int i = 0; i < size; i++) {
-        arr[i] = (u8) (rand() % 256);
-    }
-}
-
-
-//
 // crypto
 //
 

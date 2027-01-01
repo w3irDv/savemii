@@ -2,15 +2,11 @@
 // Licensed under the terms of the GNU GPL, version 2
 // http://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
 
-// w3irdv 2026 - wii u has no /dev/random
+// w3irdv 2026 - wii u has no /dev/random: the secret number of a signature comes from the key and the hash (RFC 6979)
 
-#include <stdio.h>
 #include <string.h>
 
 #include "tools.h"
-
-
-//#define RANDOM_FROM_DEV
 
 
 // y**2 + x*y = x**3 + x**2 + b
@@ -333,6 +329,71 @@ static void point_mul(u8 *d, u8 *a, u8 *b) // a is bignum
         }
 }
 
+#define HASH_SIZE 20
+#define HMAC_BLOCK 64
+#define MAX_HMAC_DATA (HASH_SIZE + 1 + 30 + 30)
+
+static void hmac_sha1(u8 *key, u8 *data, u32 len, u8 *result)
+{
+    u8 inner[HMAC_BLOCK + MAX_HMAC_DATA];
+    u8 outer[HMAC_BLOCK + HASH_SIZE];
+    u32 i;
+
+    memset(inner, 0x36, HMAC_BLOCK);
+    memset(outer, 0x5c, HMAC_BLOCK);
+    for (i = 0; i < HASH_SIZE; i++)
+    {
+        inner[i] ^= key[i];
+        outer[i] ^= key[i];
+    }
+
+    memcpy(inner + HMAC_BLOCK, data, len);
+    sha(inner, HMAC_BLOCK + len, outer + HMAC_BLOCK);
+    sha(outer, sizeof outer, result);
+}
+
+// Nobody must be able to guess m: with it and the signature, the private key can be calculated.
+// The names are the ones of RFC 6979, section 3.2. x is the private key and h the hash, both lower than N
+static void secret_number(u8 *m, u8 *x, u8 *h)
+{
+    u8 K[HASH_SIZE];
+    u8 T[2 * HASH_SIZE];
+    u8 data[MAX_HMAC_DATA]; // V, a byte, x and h
+    u8 *V = data;
+    u32 i;
+
+    memset(K, 0, sizeof K);
+    memset(V, 1, HASH_SIZE);
+    memcpy(data + HASH_SIZE + 1, x, 30);
+    memcpy(data + HASH_SIZE + 31, h, 30);
+    for (i = 0; i < 2; i++)
+    {
+        data[HASH_SIZE] = i;
+        hmac_sha1(K, data, sizeof data, K);
+        hmac_sha1(K, V, HASH_SIZE, V);
+    }
+
+    while (1)
+    {
+        for (i = 0; i < 2; i++)
+        {
+            hmac_sha1(K, V, HASH_SIZE, V);
+            memcpy(T + i * HASH_SIZE, V, HASH_SIZE);
+        }
+
+        // N has 233 bits: the first ones of T
+        m[0] = T[0] >> 7;
+        for (i = 1; i < 30; i++)
+            m[i] = T[i - 1] << 1 | T[i] >> 7;
+        if (!elt_is_zero(m) && bn_compare(m, ec_N, 30) < 0)
+            return;
+
+        data[HASH_SIZE] = 0;
+        hmac_sha1(K, data, HASH_SIZE + 1, K);
+        hmac_sha1(K, V, HASH_SIZE, V);
+    }
+}
+
 int generate_ecdsa(u8 *R, u8 *S, u8 *k, u8 *hash)
 {
     u8 e[30];
@@ -340,24 +401,15 @@ int generate_ecdsa(u8 *R, u8 *S, u8 *k, u8 *hash)
     u8 m[30];
     u8 minv[30];
     u8 mG[60];
-    FILE *fp;
 
     elt_zero(e);
     memcpy(e + 10, hash, 20);
 
-#ifdef RANDOM_FROM_DEV
-    fp = fopen("/dev/random", "rb");
-    if (fread(m, sizeof m, 1, fp) != 1)
-    {
-        fatal("reading random");
-        return 1;
-    }
-    fclose(fp);
-#else
-    fill_with_random(m,sizeof m);
-#endif
+    elt_copy(kk, k);
+    if (bn_compare(kk, ec_N, 30) >= 0)
+        bn_sub_modulus(kk, ec_N, 30);
 
-    m[0] = 0;
+    secret_number(m, kk, e);
 
     //	R = (mG).x
 
@@ -368,9 +420,6 @@ int generate_ecdsa(u8 *R, u8 *S, u8 *k, u8 *hash)
 
     //	S = m**-1*(e + Rk) (mod N)
 
-    elt_copy(kk, k);
-    if (bn_compare(kk, ec_N, 30) >= 0)
-        bn_sub_modulus(kk, ec_N, 30);
     bn_mul(S, R, kk, ec_N, 30);
     bn_add(kk, S, e, ec_N, 30);
     bn_inv(minv, m, ec_N, 30);

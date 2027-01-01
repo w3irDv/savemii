@@ -67,9 +67,6 @@ void print_bytes(u8 *x, u32 n);
 void hexdump(u8 *x, u32 n);
 void dump_tmd(u8 *tmd);
 
-// pseudo-random for wii u
-void fill_with_random(u8 *arr, int size);
-
 #ifdef __cplusplus
 }
 #endif
