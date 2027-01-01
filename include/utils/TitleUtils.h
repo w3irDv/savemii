@@ -65,11 +65,15 @@ struct Title {
     eFileNameStyle fileNameStyle = titleName;
     bool shortName_from_title_data = false;
     bool badMetadata = false;
+    uint32_t appLowID = 0; // id of the application, if its savedata folder has another one
+
+    uint32_t applicationID() const { return appLowID != 0 ? appLowID : lowID; }
 };
 
 struct Saves {
     uint32_t highID;
     uint32_t lowID;
+    uint32_t appLowID;
     uint8_t dev;
     bool found;
 };

@@ -888,7 +888,7 @@ int backupAllSave(Title *titles, int count, const std::string &batchDatetime, in
                     if (isWii)
                         StatManager::set_default_stat_cfg_for_vwii_savedata(&titles[i]);
                     else
-                        StatManager::set_default_stat_cfg_for_wiiu_savedata(&titles[i]);
+                        StatManager::set_default_stat_cfg_for_wiiu_savedata(&titles[i], true);
                     FAT32EscapeFileManager::active_fat32_escape_file_manager = std::make_unique<FAT32EscapeFileManager>(dstPath);
                     if (FAT32EscapeFileManager::active_fat32_escape_file_manager->open_for_write()) {
                         Escape::setPrefix(srcPath, dstPath);
@@ -1134,7 +1134,7 @@ int backupSavedata(Title *title, uint8_t slot, int8_t source_user, bool common, 
     if (isWii)
         StatManager::set_default_stat_cfg_for_vwii_savedata(title);
     else
-        StatManager::set_default_stat_cfg_for_wiiu_savedata(title);
+        StatManager::set_default_stat_cfg_for_wiiu_savedata(title, true);
 
     FAT32EscapeFileManager::active_fat32_escape_file_manager = std::make_unique<FAT32EscapeFileManager>(baseDstPath);
     if (!FAT32EscapeFileManager::active_fat32_escape_file_manager->open_for_write(replacedSubpaths)) {
@@ -1295,7 +1295,7 @@ int restoreSavedata(Title *title, uint8_t slot, int8_t source_user, int8_t wiiu_
             // For vWii we will use legacy perms (666, id=, group =, because chown does not always work for SLCCMPT)
             StatManager::use_legacy_stat_cfg = true;
         } else {
-            StatManager::set_default_stat_cfg_for_wiiu_savedata(title);
+            StatManager::set_default_stat_cfg_for_wiiu_savedata(title, false);
             StatManager::use_legacy_stat_cfg = false;
         }
     }
@@ -1687,7 +1687,7 @@ bool importFromLoadiine(Title *title, int8_t source_user, int8_t wiiu_user, bool
         return false;
     }
 
-    StatManager::set_default_stat_cfg_for_wiiu_savedata(title);
+    StatManager::set_default_stat_cfg_for_wiiu_savedata(title, false);
     StatManager::use_legacy_stat_cfg = false;
     StatManager::enable_flags_for_restore();
 

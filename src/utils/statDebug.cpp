@@ -127,7 +127,7 @@ void statDebugUtils::statTitle(const Title &title) {
     FILE *file = fopen(statFilePath.c_str(), "w");
 
     uint32_t highID = title.highID;
-    uint32_t lowID = title.lowID;
+    uint32_t lowID = title.applicationID();
     bool isUSB = title.isTitleOnUSB;
     bool isWii = title.is_Wii;
     bool is_WiiUSysTitle = title.is_WiiUSysTitle; 

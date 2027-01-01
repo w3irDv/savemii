@@ -349,9 +349,11 @@ void StatManager::unload_statManager() {
     delete default_file_stat;
 }
 
-void StatManager::set_default_stat_cfg_for_wiiu_savedata(Title *title) {
+/// @param isBackup the files with the default permissions are not written in the stat file of a backup. If the application has another id than its savedata folder,
+/// they are written, because the default of older versions of savemii is the id of the folder
+void StatManager::set_default_stat_cfg_for_wiiu_savedata(Title *title, bool isBackup) {
 
-    default_file_stat->uid = title->lowID;
+    default_file_stat->uid = isBackup ? title->lowID : title->applicationID();
     default_file_stat->gid = title->groupID;
     default_file_stat->fsmode = 0x660;
 }

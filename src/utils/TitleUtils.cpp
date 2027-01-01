@@ -608,6 +608,26 @@ Title *TitleUtils::loadWiiTitles() {
 }
 
 
+static Saves *findSameTitle(Saves *first, Saves *last, const Saves &save) {
+    return std::find_if(first, last, [&save](const Saves &s) { return s.highID == save.highID && s.lowID == save.lowID && s.dev == save.dev; });
+}
+
+/// @brief An applet (00050030) has its savedata in the folder that ends in 00, and its own id ends in the version of the system: 09, 0A or FF.
+/// Several versions can be installed: only the one of the newest system is kept
+/// @param titles the installed titles that are already in the list
+/// @return false if another version of the same applet is already in the list
+static bool addApplet(Saves *titles, int count, Saves &applet) {
+    const auto version = [](const Saves &s) { return (s.appLowID & 0xff) == 0xff ? 0 : s.appLowID & 0xff; }; // FF is only used if there is no other
+
+    applet.lowID &= ~0xffu;
+    Saves *other = findSameTitle(titles, titles + count, applet);
+    if (other == titles + count)
+        return true;
+    if (version(applet) > version(*other))
+        other->appLowID = applet.appLowID;
+    return false;
+}
+
 Title *TitleUtils::loadWiiUSysTitles(int run) {
     static char *tList;
     static uint32_t receivedCount;
@@ -643,9 +663,14 @@ Title *TitleUtils::loadWiiUSysTitles(int run) {
             continue;
         }
         savesl[j].lowID = *(uint32_t *) (element + 4);
+        savesl[j].appLowID = savesl[j].lowID;
         savesl[j].dev = static_cast<uint8_t>(isMLC); // 0 = usb, 1 = nand
 
         savesl[j].found = false;
+        if (savesl[j].highID == 0x00050030 && !addApplet(savesl, j, savesl[j])) {
+            usable--;
+            continue;
+        }
         j++;
     }
 
@@ -677,7 +702,7 @@ Title *TitleUtils::loadWiiUSysTitles(int run) {
                                                          data->d_name);
                         if (FSUtils::checkEntry(path.c_str()) == 1) {
                             for (int ii = 0; ii < usable; ii++) {
-                                if (contains(highIDs, savesl[ii].highID) &&
+                                if (savesl[ii].highID == highIDs[a] &&
                                     (strtoul(data->d_name, nullptr, 16) == savesl[ii].lowID) &&
                                     savesl[ii].dev == i) {
                                     savesl[ii].found = true;
@@ -722,6 +747,8 @@ Title *TitleUtils::loadWiiUSysTitles(int run) {
                         saves[pos].lowID = strtoul(data->d_name, nullptr, 16);
                         saves[pos].dev = i;
                         saves[pos].found = false;
+                        const Saves *installed = findSameTitle(savesl, savesl + usable, saves[pos]);
+                        saves[pos].appLowID = installed != savesl + usable ? installed->appLowID : saves[pos].lowID;
                         pos++;
                     }
                 }
@@ -734,6 +761,7 @@ Title *TitleUtils::loadWiiUSysTitles(int run) {
         if (!savesl[i].found) {
             saves[pos].highID = savesl[i].highID;
             saves[pos].lowID = savesl[i].lowID;
+            saves[pos].appLowID = savesl[i].appLowID;
             saves[pos].dev = savesl[i].dev;
             saves[pos].found = true;
             pos++;
@@ -757,11 +785,12 @@ Title *TitleUtils::loadWiiUSysTitles(int run) {
 
         // DBG - One Diff
         const std::string path = StringUtils::stringFormat("%s/%s/%s/%08x/%08x/meta/meta.xml", isTitleOnUSB ? FSUtils::getUSB().c_str() : "storage_mlc01:",
-                                                           saves[i].found ? "sys" : "usr", saves[i].found ? "title" : "save", highID, lowID);
+                                                           saves[i].found ? "sys" : "usr", saves[i].found ? "title" : "save", highID, saves[i].found ? saves[i].appLowID : lowID);
 
         titles[wiiuSysTitlesCount] = Title{};
         titles[wiiuSysTitlesCount].highID = highID;
         titles[wiiuSysTitlesCount].lowID = lowID;
+        titles[wiiuSysTitlesCount].appLowID = saves[i].appLowID;
         titles[wiiuSysTitlesCount].saveInit = !saves[i].found;
 
         titles[wiiuSysTitlesCount].shortName_from_title_data = false;

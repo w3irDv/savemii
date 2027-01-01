@@ -18,7 +18,7 @@ const uint32_t metaOwnerId = 0x100000f6;
 const uint32_t metaGroupId = 0x400;
 
 static std::string getTitleMetaPath(const Title *title, bool isUSB, uint32_t highID) {
-    return StringUtils::stringFormat("%s/%s/title/%08x/%08x/meta", isUSB ? FSUtils::getUSB().c_str() : "storage_mlc01:", title->is_WiiUSysTitle ? "sys" : "usr", highID, title->lowID);
+    return StringUtils::stringFormat("%s/%s/title/%08x/%08x/meta", isUSB ? FSUtils::getUSB().c_str() : "storage_mlc01:", title->is_WiiUSysTitle ? "sys" : "usr", highID, title->applicationID());
 }
 
 /// @brief The folder with the meta.xml and the icon that the console copies to the save of a title: the one of its update, if there is one.
