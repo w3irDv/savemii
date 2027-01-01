@@ -5,6 +5,7 @@
 #include <cstring>
 #include <dirent.h>
 #include <fstream>
+#include <sstream>
 #include <unistd.h>
 #include <utils/AccountUtils.h>
 #include <utils/ConsoleUtils.h>
@@ -16,12 +17,35 @@
 const uint32_t metaOwnerId = 0x100000f6;
 const uint32_t metaGroupId = 0x400;
 
-/// @brief The folder with the meta.xml and the icon that the console copies to the save of a title: the one of its update, if there is one
-static std::string getMetaTitlePath(const std::string &storage, bool isWiiUSysTitle, uint32_t highID, uint32_t lowID) {
-    const std::string updatePath = StringUtils::stringFormat("%s/usr/title/0005000e/%08x/meta", storage.c_str(), lowID);
-    if (highID == 0x00050000 && FSUtils::checkEntry((updatePath + "/meta.xml").c_str()) == 1 && FSUtils::checkEntry((updatePath + "/iconTex.tga").c_str()) == 1)
-        return updatePath;
-    return StringUtils::stringFormat("%s/%s/title/%08x/%08x/meta", storage.c_str(), isWiiUSysTitle ? "sys" : "usr", highID, lowID);
+static std::string getTitleMetaPath(const Title *title, bool isUSB, uint32_t highID) {
+    return StringUtils::stringFormat("%s/%s/title/%08x/%08x/meta", isUSB ? FSUtils::getUSB().c_str() : "storage_mlc01:", title->is_WiiUSysTitle ? "sys" : "usr", highID, title->lowID);
+}
+
+/// @brief The folder with the meta.xml and the icon that the console copies to the save of a title: the one of its update, if there is one.
+/// A game that is not installed in the storage of its save, such as a disc, can have them in the other storage
+/// @return empty if there is none
+static std::string findMetaTitlePath(const Title *title) {
+    for (bool isUSB : {title->isTitleOnUSB, !title->isTitleOnUSB}) {
+        if (isUSB && FSUtils::getUSB().empty())
+            continue;
+        for (uint32_t highID : {title->highID == 0x00050000 ? 0x0005000e : title->highID, title->highID}) {
+            const std::string path = getTitleMetaPath(title, isUSB, highID);
+            if (FSUtils::checkEntry((path + "/meta.xml").c_str()) == 1 && FSUtils::checkEntry((path + "/iconTex.tga").c_str()) == 1)
+                return path;
+        }
+    }
+    return "";
+}
+
+/// @brief A title that is not installed in the storage of its save is only in the list because of the meta.xml of the save
+/// @return the question before a wipe of the metadata. Empty if the title is installed
+std::string getWarningOfMetadataWipe(const Title *title) {
+    if (title->is_Wii || title->noFwImg || FSUtils::checkEntry((getTitleMetaPath(title, title->isTitleOnUSB, title->highID) + "/meta.xml").c_str()) == 1)
+        return "";
+    return StringUtils::stringFormat(_("This game is not installed in %s."), title->isTitleOnUSB ? "USB" : "NAND") + "\n\n" +
+           (findMetaTitlePath(title).empty() ? _("The next time that you open savemii, the title will not be in the list, not even after a restore, until you start the game once.")
+                                             : _("After the wipe, restore a backup before you close savemii, or start the game once. If not, the title will not be in the list the next time.")) +
+           "\n\n" + _("Continue?");
 }
 
 /// @brief The folder of a vWii title also has its program, if it is installed as a channel
@@ -117,6 +141,7 @@ static bool updateSaveinfoFile(const std::string &source_saveinfo_file, const st
         if (!source_persistentID_found)
             continue;
 
+        const auto has_account = [](const std::string &line) { return line.find("<account") != std::string::npos; };
         if (target_saveinfo.size() == 0) { // read target saveinfo only once
             errno = 0;
             std::ifstream ifsDstSaveinfo(target_saveinfo_file);
@@ -124,7 +149,8 @@ static bool updateSaveinfoFile(const std::string &source_saveinfo_file, const st
                 std::string line;
                 while (std::getline(ifsDstSaveinfo, line))
                     target_saveinfo.push_back(line);
-                if (target_saveinfo.size() == 0) {
+                if (std::ranges::none_of(target_saveinfo, has_account)) { // without profiles, the console writes <info />
+                    target_saveinfo.clear();
                     target_saveinfo.push_back("<?xml version=\"1.0\" encoding=\"utf-8\"?><info><account");
                     target_saveinfo.push_back(source_timestamp_end);
                 }
@@ -186,11 +212,9 @@ bool initializeWiiUTitle(Title *title, std::string &errorMessage, int &errorCode
     uint32_t highID = title->highID;
     uint32_t lowID = title->lowID;
     bool isUSB = title->isTitleOnUSB;
-    bool isWiiUSysTitle = title->is_WiiUSysTitle;
     const std::string path = isUSB ? (FSUtils::getUSB() + "/usr/save").c_str() : "storage_mlc01:/usr/save";
 
-
-    const std::string metaTitlePath = getMetaTitlePath(isUSB ? FSUtils::getUSB() : "storage_mlc01:", isWiiUSysTitle, highID, lowID);
+    const std::string metaTitlePath = findMetaTitlePath(title);
     const std::string metaSavePath = StringUtils::stringFormat("%s/%08x/%08x/meta", path.c_str(), highID, lowID);
     const std::string titleSavePath = StringUtils::stringFormat("%s/%08x/%08x", path.c_str(), highID, lowID);
     const std::string userPath = StringUtils::stringFormat("%s/%08x/%08x/user", path.c_str(), highID, lowID);
@@ -199,6 +223,12 @@ bool initializeWiiUTitle(Title *title, std::string &errorMessage, int &errorCode
     if (FSAMakeQuota(FSUtils::handle, FSUtils::newlibtoFSA(metaSavePath).c_str(), 0x666, 0x80000) != FS_ERROR_OK && FSUtils::checkEntry(metaSavePath.c_str()) != 2) {
         errorMessage.append("\n" + StringUtils::stringFormat(_("Error setting quota for %s"), metaSavePath.c_str()));
         errorCode += 4;
+        goto error;
+    }
+
+    if (metaTitlePath.empty()) {
+        errorMessage.append("\n" + (std::string) _("Neither the game nor its update is installed.\nStart the game once before using this title again."));
+        errorCode += 8;
         goto error;
     }
 
@@ -354,4 +384,46 @@ bool updateSaveinfo(Title *title, int8_t source_user, int8_t wiiu_user, eJobType
     errorMessage.append("\n" + (std::string) _("Warning - Error copying metadata saveinfo.xml. Not critical.\n"));
     errorCode += 512;
     return false;
+}
+
+/// @brief Takes out of saveinfo.xml the profiles that have no folder any more, after a wipe or a move
+/// @param folders the ones that have been deleted or moved, "common" or a profile. Empty for all
+void removeFromSaveinfo(const Title *title, const std::vector<std::string> &folders) {
+    static const std::string START = "<account", END = "</account>", ID = "persistentId=\"", INFO = "<info>", INFO_END = "</info>";
+
+    const std::string savePath = StringUtils::stringFormat("%s/usr/save/%08x/%08x", title->isTitleOnUSB ? FSUtils::getUSB().c_str() : "storage_mlc01:", title->highID, title->lowID);
+    const std::string saveinfoPath = savePath + "/meta/saveinfo.xml";
+    if (FSUtils::checkEntry(saveinfoPath.c_str()) != 1)
+        return;
+
+    std::stringstream content;
+    content << std::ifstream(saveinfoPath).rdbuf();
+    std::string text = content.str();
+
+    bool changed = false;
+    for (size_t start = 0; (start = text.find(START, start)) != std::string::npos;) {
+        const size_t id = text.find(ID, start), end = text.find(END, start);
+        if (end == std::string::npos || id > end)
+            return;
+        const std::string profile = text.substr(id + ID.size(), 8);
+        const std::string folder = profile == "00000000" ? "common" : profile;
+        if ((folders.empty() || std::ranges::find(folders, folder) != folders.end()) && FSUtils::checkEntry((savePath + "/user/" + folder).c_str()) == 0) {
+            text.erase(start, end + END.size() - start);
+            changed = true;
+        } else
+            start = end;
+    }
+    if (!changed)
+        return;
+
+    const size_t info = text.find(INFO), info_end = text.find(INFO_END);
+    if (text.find(START) == std::string::npos && info < info_end && info_end != std::string::npos)
+        text.replace(info, info_end + INFO_END.size() - info, "<info />");
+
+    std::ofstream saveinfo(saveinfoPath);
+    saveinfo << text;
+    saveinfo.close();
+    FSError fserror;
+    if (saveinfo.fail() || !FSUtils::setOwnerAndMode(metaOwnerId, metaGroupId, (FSMode) 0x600, saveinfoPath, fserror))
+        Console::showMessage(WARNING_CONFIRM, "%s\n\n%s", title->shortName, _("Warning - Error copying metadata saveinfo.xml. Not critical."));
 }

@@ -681,7 +681,8 @@ int moveSavedataToOtherProfile(Title *title, int8_t source_user, int8_t wiiu_use
                 InProgress::abortTask = true;
             }
         }
-        updateSaveinfo(title, source_user, wiiu_user, MOVE_PROFILE, 0, title, errorMessage, errorCode);
+        if (updateSaveinfo(title, source_user, wiiu_user, MOVE_PROFILE, 0, title, errorMessage, errorCode))
+            removeFromSaveinfo(title, {srcPath.substr(srcPath.rfind('/') + 1)});
     }
 
 flush_volume:
@@ -1503,6 +1504,9 @@ int wipeSavedata(Title *title, int8_t source_user, bool common, bool interactive
 
     if (interactive) {
         if (source_user == -3) {
+            const std::string warning = getWarningOfMetadataWipe(title);
+            if (!warning.empty() && !Console::promptConfirm(ST_WARNING, warning))
+                return -1;
             if (!Console::promptConfirm(ST_WARNING, _("This option is a last resort in case something has gone wrong when\nrestoring data. It will wipe metadata and savedata, and the title \nwill become uninitialized. It does nothing to the installed game code.\nIt's equivalent to a complete savedata wipe from \nthe Wii U Data Management menu.\n\nContinue?")) || !Console::promptConfirm(ST_WIPE, _("Hm, are you REALLY sure?")))
                 return -1;
         } else {
@@ -1579,6 +1583,15 @@ int wipeSavedata(Title *title, int8_t source_user, bool common, bool interactive
                 errorCode += 8;
             }
         }
+    }
+
+    if (!isWii && (doBase || doCommon)) {
+        std::vector<std::string> folders;
+        if (doCommon)
+            folders.push_back("common");
+        if (doBase && source_user > -1)
+            folders.push_back(srcPath.substr(srcPath.rfind('/') + 1));
+        removeFromSaveinfo(title, folders);
     }
 
     if (doMeta) {
