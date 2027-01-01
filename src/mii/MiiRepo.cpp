@@ -126,8 +126,7 @@ int MiiRepo::backup(int slot, const std::string &tag /*= ""*/) {
             errorMessage = std::string("%s\n") + errorMessage;
             Console::showMessage(WARNING_CONFIRM, errorMessage.c_str(), this->repo_name.c_str());
             MiiSaveMng::writeMiiMetadata(this, slot, _("PARTIAL BACKUP"), errorCode);
-        }
-        if (errorCode == 2) {
+        } else if (errorCode == 2) {
             errorMessage = std::string("%s\n") + errorMessage;
             Console::showMessage(WARNING_CONFIRM, errorMessage.c_str(), this->repo_name.c_str());
             MiiSaveMng::writeMiiMetadata(this, slot, _("NO STADIO"), errorCode);

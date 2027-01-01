@@ -997,7 +997,7 @@ int32_t TitleUtils::loadTitleIcon(Title *title) {
         if (title->saveInit)
             path = StringUtils::stringFormat("%s/usr/save/%08x/%08x/meta/iconTex.tga", isUSB ? FSUtils::getUSB().c_str() : "storage_mlc01:", highID, lowID);
         else
-            path = StringUtils::stringFormat("%s/usr/title/%08x/%08x/meta/iconTex.tga", isUSB ? FSUtils::getUSB().c_str() : "storage_mlc01:", highID, lowID);
+            path = StringUtils::stringFormat("%s/%s/title/%08x/%08x/meta/iconTex.tga", isUSB ? FSUtils::getUSB().c_str() : "storage_mlc01:", title->is_WiiUSysTitle ? "sys" : "usr", highID, title->applicationID());
 
         return FSUtils::loadFile(path.c_str(), &title->iconBuf);
     }
