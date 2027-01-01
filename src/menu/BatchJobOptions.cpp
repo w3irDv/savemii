@@ -34,16 +34,15 @@ BatchJobOptions::BatchJobOptions(Title *titles,
         this->titles[i].currentDataSource = {};
 
         if (jobType == RESTORE && titles[i].noFwImg && titles[i].vWiiHighID == 0) { // uninstalled/uninitialized injected title, let's use vWiiHighid from savemii metadata
-            Metadata *metadataObj = new Metadata(&titles[i], 0);                    //   or reject the title
-            if (metadataObj->read()) {
-                uint32_t savedVWiiHighID = metadataObj->getVWiiHighID();
+            Metadata metadata(&titles[i], 0);                                       //   or reject the title
+            if (metadata.read()) {
+                uint32_t savedVWiiHighID = metadata.getVWiiHighID();
                 if (savedVWiiHighID != 0) {
                     titles[i].vWiiHighID = savedVWiiHighID;
                 } else {
                     continue;
                 }
             }
-            delete metadataObj;
         }
 
         uint32_t highID = titles[i].noFwImg ? titles[i].vWiiHighID : titles[i].highID;
