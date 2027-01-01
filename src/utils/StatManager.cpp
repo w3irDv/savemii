@@ -13,8 +13,26 @@
 #include <utils/LanguageUtils.h>
 #include <utils/StatManager.h>
 #include <utils/StringUtils.h>
+#include <utils/VWiiSave.h>
 
 //#include <mockWUT.h>
+
+/// @brief The owner of the backup is not used in vWii: each console has other numbers. The right one is already set, or the file stays with 666
+static bool apply_mode_in_vwii(const std::string &filepath, uint16_t fsmode) {
+
+    FSAStat fsastat;
+    const std::string fsaPath = FSUtils::newlibtoFSA(filepath);
+    FSError fserror = FSAGetStat(FSUtils::handle, fsaPath.c_str(), &fsastat);
+    if (fserror == FS_ERROR_OK) {
+        if (fsastat.owner != StatManager::default_file_stat->uid)
+            return true;
+        fserror = FSAChangeMode(FSUtils::handle, fsaPath.c_str(), (FSMode) fsmode);
+    }
+    if (fserror == FS_ERROR_OK)
+        return true;
+    Console::showMessage(ERROR_CONFIRM, _("Error\n%s\nsetting permissions for\n%s"), FSAGetStatusStr(fserror), filepath.c_str());
+    return false;
+}
 
 /// @brief If we are applying permissions and the proces fails, the restore can or not be reliable. For SysTtitles is unreiable for sure (Miimaker has special permissions)
 /// @return
@@ -92,7 +110,8 @@ bool StatManager::apply_stat_file() {
         FSError fserror;
         if (FSUtils::checkEntry(filename.c_str()) == 0) // we allow partial restores, so may be the file has not been copied
             continue;
-        if (!FSUtils::setOwnerAndMode(uid, gid, (FSMode) fsmode, filename, fserror)) {
+        const bool isVWii = filename.starts_with("storage_slcc01:");
+        if (!(isVWii ? apply_mode_in_vwii(filename, fsmode) : FSUtils::setOwnerAndMode(uid, gid, (FSMode) fsmode, filename, fserror))) {
             FSAChangeMode(FSUtils::handle, FSUtils::newlibtoFSA(filename).c_str(), (FSMode) 0x666);
             permErrors++;
             std::string errorMessage = StringUtils::stringFormat(_("Error setting permissions - Backup/Restore is not reliable\nErrors so far: %d\nDo you want to continue?"), permErrors);
@@ -142,6 +161,10 @@ bool StatManager::apply_default_stat(const std::string &filepath) {
         return true;
     }
     return set_stat_or_666(default_file_stat->uid, default_file_stat->gid, default_file_stat->fsmode, filepath);
+}
+
+bool StatManager::apply_default_owner(const std::string &filepath, uint16_t fsmode) {
+    return set_stat_or_666(default_file_stat->uid, default_file_stat->gid, fsmode, filepath);
 }
 
 /// @brief Open file handle for create file with stat info for savedata folder. If there is any error and the backup file is not created, savemii will revert to the legacy behaviour of setrting 666 permissions ... so a failure is considered a warning
@@ -358,13 +381,22 @@ void StatManager::set_default_stat_cfg_for_wiiu_savedata(Title *title, bool isBa
     default_file_stat->fsmode = 0x660;
 }
 
-/// @brief Beware: Despite being called and configured, permissions for vWii will not be used because chmod does not always work in SLCCMPT.
-/// @param title
-void StatManager::set_default_stat_cfg_for_vwii_savedata([[maybe_unused]] Title *title) {
-    // revert to savemii "legacy" defaults. Permissions stored in savemii stat file will be ok till the first time the user restore some data
-    default_file_stat->uid = AmbientConfig::savemii_title_id; // if chmod works at some point on SLCCMPT, this should be changed by the uid appearing for the title in /sys/uid.sys
-    default_file_stat->gid = 0x400;                           // not clear what the true value should be if chmod worked ok. Seems that 0x3031 is the good one but vWii, but more investigation is needed
+/// @param isBackup the files with the default permissions are not written in the stat file of a backup. These are the ones that older versions of savemii left in vWii
+/// @return false if the title was never started in this console: then it has no owner, and its files need the "legacy" 666
+bool StatManager::set_default_stat_cfg_for_vwii_savedata(Title *title, bool isBackup) {
+
+    default_file_stat->uid = AmbientConfig::savemii_title_id;
+    default_file_stat->gid = 0x400;
     default_file_stat->fsmode = 0x666;
+    if (isBackup)
+        return true;
+
+    const std::optional<VWiiSave::Owner> owner = VWiiSave::ownerOf(title);
+    if (!owner)
+        return false;
+    default_file_stat->uid = owner->uid;
+    default_file_stat->gid = owner->gid;
+    return true;
 }
 
 

@@ -448,6 +448,19 @@ bool FSUtils::copyFile(const std::string &sPath, const std::string &initial_tPat
 
 copy_file:
 
+    // in vWii, a file only accepts another owner while it is empty
+    const bool isOwnerSetFirst = enable_stat_manager && StatManager::enable_set_stat && !StatManager::use_legacy_stat_cfg && tPath.starts_with("storage_slcc01:");
+    if (isOwnerSetFirst) {
+        fclose(dest);
+        StatManager::apply_default_stat(tPath);
+        dest = fopen(tPath.c_str(), "wb");
+        if (dest == nullptr) {
+            Console::showMessage(ERROR_CONFIRM, _("Cannot open file for write\n\n%s\n\n%s"), tPath.c_str(), strerror(errno));
+            fclose(source);
+            return false;
+        }
+    }
+
     size_t sizef = getFilesize(source);
 
     readError = 0;
@@ -497,7 +510,7 @@ copy_file:
         }
 
         // restore
-        if (StatManager::enable_set_stat)
+        if (StatManager::enable_set_stat && !isOwnerSetFirst)
             StatManager::apply_default_stat(tPath);
 
         // copy to other profile/device

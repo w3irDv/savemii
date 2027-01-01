@@ -15,6 +15,7 @@
 
 #include <utils/DataBin.h>
 #include <utils/LanguageUtils.h>
+#include <utils/StatManager.h>
 
 
 #define ERROR(s)                                       \
@@ -42,21 +43,25 @@ static bool signature_ok;
 static int extract_errors;
 static char first_extract_error[ERROR_BUFFER_LENGTH];
 
-static mode_t perm_to_mode(u8 perm) {
-    mode_t mode;
+/// @return 0x660 if it is not one of the modes that the console uses: the game may not be able to use the file
+static uint16_t perm_to_mode(u8 perm) {
+    uint16_t mode;
     u32 i;
 
     mode = 0;
     for (i = 0; i < 3; i++) {
-        mode <<= 3;
+        mode <<= 4;
         if (perm & 0x20)
-            mode |= 3;
+            mode |= 2;
         if (perm & 0x10)
-            mode |= 5;
+            mode |= 4;
         perm <<= 2;
     }
 
-    return mode;
+    for (const uint16_t used : {0x600, 0x640, 0x644, 0x660, 0x666})
+        if (mode == used)
+            return mode;
+    return 0x660;
 }
 
 static error_state extract_title_id(u64 *titleid) {
@@ -99,8 +104,25 @@ static void count_extract_error(void) {
     DataBin::writeLog("%s", global_error_message);
 }
 
-static error_state write_output_file(const u8 *data, u32 size) {
+static error_state set_output_perm(u8 perm) {
+    if (use_perm_mode == USE_PERMS_FROM_DATA_BIN) {
+        StatManager::apply_default_owner(DataBin::output_path, perm_to_mode(perm)); // an error is not one of the extraction: the file is left with 666, and counted there
+        return DBIN_OK;
+    }
+    if (chmod(DataBin::output_path, 0666)) {
+        fatal(_("Error setting permissions for file %s: %s"), DataBin::output_path, strerror(errno));
+        return DBIN_ERR;
+    }
+    return DBIN_OK;
+}
+
+static error_state write_output_file(const u8 *data, u32 size, u8 perm) {
     FILE *out = fopen(DataBin::output_path, "wb");
+    if (out && use_perm_mode == USE_PERMS_FROM_DATA_BIN) { // in vWii, a file only accepts another owner while it is empty
+        fclose(out);
+        set_output_perm(perm);
+        out = fopen(DataBin::output_path, "wb");
+    }
     if (!out) {
         fatal(_("Error opening file %s: %s"), DataBin::output_path, strerror(errno));
         return DBIN_ERR;
@@ -116,15 +138,7 @@ static error_state write_output_file(const u8 *data, u32 size) {
         unlink(DataBin::output_path);
         return DBIN_ERR;
     }
-    return DBIN_OK;
-}
-
-static error_state set_output_mode(mode_t mode) {
-    if (chmod(DataBin::output_path, use_perm_mode == SET_PERMS_TO_666 ? 0666 : mode)) {
-        fatal(_("Error setting permissions for file %s: %s"), DataBin::output_path, strerror(errno));
-        return DBIN_ERR;
-    }
-    return DBIN_OK;
+    return use_perm_mode == SET_PERMS_TO_666 ? set_output_perm(perm) : DBIN_OK;
 }
 
 static error_state do_main(void) {
@@ -161,7 +175,7 @@ static error_state do_main(void) {
 
     snprintf(dir, sizeof dir, "%016llx", tid);
 
-    if (mkdir(DataBin::output_path, use_perm_mode == SET_PERMS_TO_666 ? 0666 : 0777)) {
+    if (mkdir(DataBin::output_path, 0666)) {
         if (errno != EEXIST) {
             fatal(_("Error creating folder %s: %s"), DataBin::output_path, strerror(errno));
             return DBIN_ERR;
@@ -171,16 +185,13 @@ static error_state do_main(void) {
     u8 bnrPerm = header[0x0c];
     u8 attr = header[0x0d]; // ... was not set to any value in in twintig/pack, set to 0 in SaveGameManagerGX
     u8 type = 1;            //header[0x0e]; is file/main header. We know is a file.
-    mode_t mode = perm_to_mode(bnrPerm);
 
     snprintf(DataBin::output_path + ouput_base_path_len, sizeof DataBin::output_path - ouput_base_path_len, "/banner.bin");
 
     DataBin::writeLog("file: size=%08x perm=%02x attr=%02x type=%02x name=%s", bnrSize, bnrPerm, attr, type, "banner.bin");
     DataBin::showDataBinOperations(RESTORE);
 
-    mode &= ~0111;
-
-    if (write_output_file(header + 0x20, bnrSize) == DBIN_ERR || set_output_mode(mode) == DBIN_ERR)
+    if (write_output_file(header + 0x20, bnrSize, bnrPerm) == DBIN_ERR)
         count_extract_error();
 
     return DBIN_OK;
@@ -265,19 +276,19 @@ static error_state extract_file(u8 *header, const char *name, u32 size, u32 roun
 
     aes_cbc_dec(DataBin::sd_key, header + 0x50, data, rounded_size, data);
 
-    const error_state ret = write_output_file(data, size);
+    const error_state ret = write_output_file(data, size, header[8]);
     free(data);
     return ret;
 }
 
-static error_state extract_folder(void) {
-    if (mkdir(DataBin::output_path, use_perm_mode == SET_PERMS_TO_666 ? 0666 : 0777)) {
+static error_state extract_folder(u8 perm) {
+    if (mkdir(DataBin::output_path, 0666)) {
         if (errno != EEXIST) {
             fatal(_("Error creating folder %s: %s"), DataBin::output_path, strerror(errno));
             return DBIN_ERR;
         }
     }
-    return DBIN_OK;
+    return set_output_perm(perm);
 }
 
 /// @brief DBIN_ERR means that the next ones cannot be found
@@ -287,7 +298,6 @@ static error_state do_file(void) {
     u32 rounded_size;
     u8 perm, attr, type;
     char *name;
-    mode_t mode;
     long next;
 
     if (fread(header, sizeof header, 1, fp) != 1) {
@@ -308,16 +318,12 @@ static error_state do_file(void) {
     memset(DataBin::output_path + ouput_base_path_len, 0, 1);
     DataBin::showDataBinOperations(RESTORE);
 
-    mode = perm_to_mode(perm);
-
     snprintf(DataBin::output_path + ouput_base_path_len, sizeof DataBin::output_path - ouput_base_path_len, "/%s", name);
 
     rounded_size = type == 1 ? (size + 63) & ~63 : 0;
     next = ftell(fp) + (long) rounded_size;
-    if (type == 1)
-        mode &= ~0111;
 
-    if ((type == 1 ? extract_file(header, name, size, rounded_size) : extract_folder()) == DBIN_ERR || set_output_mode(mode) == DBIN_ERR) {
+    if ((type == 1 ? extract_file(header, name, size, rounded_size) : extract_folder(perm)) == DBIN_ERR) {
         count_extract_error();
         if (fseek(fp, next, SEEK_SET) != 0) {
             fatal(_("Error reading file header: %s"), strerror(errno));
@@ -562,10 +568,10 @@ return_ok:
 }
 
 /// @brief A file with an error does not stop the others. Then it returns DBIN_ERR, and files_with_errors is not 0
+/// @param perm_mode with USE_PERMS_FROM_DATA_BIN, the files also get the default owner of StatManager. The permissions of target_path are left to the caller
 error_state DataBin::unpack(const char *src_data_bin, const char *target_path, perm_mode perm_mode, char *&error_message) {
 
     u32 i;
-    u32 mode;
 
     use_perm_mode = perm_mode;
 
@@ -609,8 +615,7 @@ error_state DataBin::unpack(const char *src_data_bin, const char *target_path, p
     fclose(fp);
 
     DataBin::output_path[ouput_base_path_len] = 0;
-    mode = perm_to_mode(header[0x0c]);
-    if (set_output_mode(mode) == DBIN_ERR)
+    if (use_perm_mode == SET_PERMS_TO_666 && set_output_perm(0) == DBIN_ERR)
         count_extract_error();
 
     if (extract_errors > 0) {

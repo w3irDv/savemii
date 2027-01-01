@@ -886,7 +886,7 @@ int backupAllSave(Title *titles, int count, const std::string &batchDatetime, in
                 StatManager::enable_flags_for_backup();
                 if (noSpace.empty() && StatManager::open_stat_file_for_write(dstPath)) {
                     if (isWii)
-                        StatManager::set_default_stat_cfg_for_vwii_savedata(&titles[i]);
+                        StatManager::set_default_stat_cfg_for_vwii_savedata(&titles[i], true);
                     else
                         StatManager::set_default_stat_cfg_for_wiiu_savedata(&titles[i], true);
                     FAT32EscapeFileManager::active_fat32_escape_file_manager = std::make_unique<FAT32EscapeFileManager>(dstPath);
@@ -1132,7 +1132,7 @@ int backupSavedata(Title *title, uint8_t slot, int8_t source_user, bool common, 
     }
 
     if (isWii)
-        StatManager::set_default_stat_cfg_for_vwii_savedata(title);
+        StatManager::set_default_stat_cfg_for_vwii_savedata(title, true);
     else
         StatManager::set_default_stat_cfg_for_wiiu_savedata(title, true);
 
@@ -1284,21 +1284,9 @@ int restoreSavedata(Title *title, uint8_t slot, int8_t source_user, int8_t wiiu_
     bool doBase = false;
     bool doCommon = false;
     bool singleUser = false;
+    bool permissionsAreSet = true;
 
     std::string errorMessage{};
-
-    if (!StatManager::stat_file_exists(title, slot)) {
-        StatManager::use_legacy_stat_cfg = true;
-    } else {
-        if (isWii || !StatManager::stat_file_exists(title, slot)) {
-            StatManager::set_default_stat_cfg_for_vwii_savedata(title);
-            // For vWii we will use legacy perms (666, id=, group =, because chown does not always work for SLCCMPT)
-            StatManager::use_legacy_stat_cfg = true;
-        } else {
-            StatManager::set_default_stat_cfg_for_wiiu_savedata(title, false);
-            StatManager::use_legacy_stat_cfg = false;
-        }
-    }
 
     if (interactive) {
         if (!Console::promptConfirm(ST_WARNING, _("Are you sure?")))
@@ -1334,19 +1322,28 @@ int restoreSavedata(Title *title, uint8_t slot, int8_t source_user, int8_t wiiu_
         return errorCode;
     }
 
+    // after the backup of the current savedata, which has its own defaults
+    if (isWii) {
+        StatManager::use_legacy_stat_cfg = !StatManager::set_default_stat_cfg_for_vwii_savedata(title, false);
+    } else {
+        StatManager::set_default_stat_cfg_for_wiiu_savedata(title, false);
+        StatManager::use_legacy_stat_cfg = !StatManager::stat_file_exists(title, slot);
+    }
+    StatManager::enable_flags_for_restore();
+
     if (backup_format == DATA_BIN) {
         char *error_message = nullptr;
 
         srcPath = srcPath + "/data.bin";
 
         //Console::showMessage(OK_CONFIRM,"unpack src: %s\nsdst: %s\n",srcPath.c_str(), dstPath.c_str());
-        if (DataBin::unpack(srcPath.c_str(), dstPath.c_str(), SET_PERMS_TO_666, error_message) != DBIN_OK) {
+        if (DataBin::unpack(srcPath.c_str(), dstPath.c_str(), StatManager::use_legacy_stat_cfg ? SET_PERMS_TO_666 : USE_PERMS_FROM_DATA_BIN, error_message) != DBIN_OK) {
             errorMessage.assign(error_message);
             errorCode = 1024;
             if (DataBin::files_with_errors == 0) // it has stopped before the end
                 goto flush_volume;
         }
-        goto initialize_title;
+        goto check_permissions;
     }
 
     switch (source_user) {
@@ -1373,7 +1370,6 @@ int restoreSavedata(Title *title, uint8_t slot, int8_t source_user, int8_t wiiu_
             break;
     }
 
-    StatManager::enable_flags_for_restore();
     InProgress::copyErrorsCounter = 0;
     InProgress::promptedErrorsCounter = 0;
 
@@ -1443,13 +1439,20 @@ int restoreSavedata(Title *title, uint8_t slot, int8_t source_user, int8_t wiiu_
     FAT32EscapeFileManager::allowed_escape_root = StringUtils::stringFormat("%s/%08x/%08x/", path.c_str(), highID, lowID);
     FAT32EscapeFileManager::rename_fat32_escaped_files(baseSrcPath, storage_vol, errorMessage, errorCode);
 
-    if (!StatManager::use_legacy_stat_cfg) {
-        bool permissionsAreSet = StatManager::open_stat_file_for_read(title, slot);
+    if (!StatManager::use_legacy_stat_cfg && StatManager::stat_file_exists(title, slot)) {
+        permissionsAreSet = StatManager::open_stat_file_for_read(title, slot);
         if (permissionsAreSet) {
             permissionsAreSet = StatManager::apply_stat_file();
             if (!StatManager::close_stat_file_for_read())
                 permissionsAreSet = false;
         }
+    }
+
+check_permissions:
+
+    if (!StatManager::use_legacy_stat_cfg) {
+        if (isWii)
+            StatManager::apply_default_owner(dstPath, 0x600);
         if (!permissionsAreSet || StatManager::files_with_666 > 0) {
             errorCode += 64;
             errorMessage.append(StatManager::get_error_message());
@@ -1457,8 +1460,6 @@ int restoreSavedata(Title *title, uint8_t slot, int8_t source_user, int8_t wiiu_
                 goto flush_volume;
         }
     }
-
-initialize_title:
 
     if (!title->saveInit && title->is_Inject) {
         initializeVWiiInjectTitle(title, errorMessage, errorCode);

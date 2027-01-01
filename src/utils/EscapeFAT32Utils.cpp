@@ -161,7 +161,7 @@ bool FAT32EscapeFileManager::rename_fat32_escaped_files(const std::string &baseS
             }
         } else {                                           // IS_FILE
             if (is_wii_storage) {                                      // in slcc01 rename files returns invalid arguments error if target contains forbidden chars. Open/close works ok ...
-                if (FSUtils::copyFile(sPath.c_str(), tPath.c_str())) { // but at most only one entry in the path can contain forbiden chars. ... so we rename backwards
+                if (FSUtils::copyFile(sPath, tPath, NOFAT32_TRANSLATION, ENABLE_STAT_MANAGER)) { // but at most only one entry in the path can contain forbiden chars. ... so we rename backwards
                     unlink(sPath.c_str());                             // target path can be 68 chars at most, including storage_slccc01:
                     continue;
                 } else {

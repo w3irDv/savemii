@@ -86,7 +86,7 @@ Use it at your own risk and please report any issues that may occur.
 - Includes options to move/copy profiles, very useful for finalizing `Pretendo` setups
 - Performs error checks on all backup and restore operations to ensure they complete successfully
 - All operations can be performed in batches
-- It preserves file permissions (Wii U) and can back up saves with FAT32 non-compliant chars in their filenames
+- It preserves file permissions (Wii U and vWii) and can back up saves with FAT32 non-compliant chars in their filenames
 - Maintained
 - WUT port additions to the original:
   - Faster copy speeds
