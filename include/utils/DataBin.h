@@ -27,6 +27,7 @@ namespace DataBin {
     inline std::vector<std::string> logBuffer;
     inline int current_file = 0;
     inline int total_files = 0;
+    inline int files_with_errors = 0; // of the last unpack, if it has reached the end of the data.bin
 
     inline char output_path[256]  = {0}; // ISFS path maxlen in 64
     inline char input_path[256]  = {0};
@@ -51,6 +52,13 @@ namespace DataBin {
     error_state verify(const char *src_data_bin, bool *valid_signature, char *&error_message);
     error_state unpack(const char *src_data_bin, const char *target_path, perm_mode perm_mode, char *&error_message);
     error_state get_title_id(const char *data_bin, u64 *title_id, char *&error_message);
+
+    struct s_file {
+        std::string name;
+        u32 size;
+    };
+    std::vector<s_file> get_files(const char *src_data_bin);
+
     error_state check_if_bin_file_is_savedata(const char *data_bin, bool *is_savedata, char *&error_message);
 
     void showDataBinOperations(eJobType jobType);

@@ -6,15 +6,14 @@
 #include <Metadata.h>
 #include <savemng.h>
 #include <utils/LanguageUtils.h>
+#include <utils/SaveSpace.h>
 #include <utils/StringUtils.h>
 
 #include <algorithm>
-#include <coreinit/filesystem_fsa.h>
 #include <cstring>
 #include <dirent.h>
 #include <set>
 #include <string>
-#include <sys/stat.h>
 #include <vector>
 
 extern const char *backupPath;
@@ -32,24 +31,6 @@ namespace {
         DirGuard(const DirGuard &) = delete;
         DirGuard &operator=(const DirGuard &) = delete;
     };
-
-    constexpr uint64_t SD_BLOCK = 32 * 1024;
-
-    /// @brief What a file, or a folder and all that it has, takes on the SD, where each one uses whole blocks
-    uint64_t sizeOnSD(const std::string &path) {
-        struct stat st {};
-        if (stat(path.c_str(), &st) != 0)
-            return 0;
-        if (!S_ISDIR(st.st_mode))
-            return (st.st_size + SD_BLOCK - 1) / SD_BLOCK * SD_BLOCK;
-
-        uint64_t size = SD_BLOCK;
-        DirGuard guard{opendir(path.c_str())};
-        while (struct dirent *data = guard.d == nullptr ? nullptr : readdir(guard.d))
-            if (strcmp(data->d_name, ".") != 0 && strcmp(data->d_name, "..") != 0)
-                size += sizeOnSD(path + "/" + data->d_name);
-        return size;
-    }
 
     struct TitleCandidate {
         uint32_t highID;
@@ -497,12 +478,10 @@ int BackupSetList::emulator_2_savemii(int i, int &titlesOK, int &titlesKO, std::
 
     uint64_t needed = 0;
     for (const auto &cand : candidates)
-        needed += sizeOnSD(cand.srcPath) + sizeOnSD(cand.metaSavePath + "/saveinfo.xml") + 4 * SD_BLOCK; // its folders and metadata
+        needed += SaveSpace::sizeOnSD(cand.srcPath) + SaveSpace::sizeOnSD(cand.metaSavePath + "/saveinfo.xml") + 4 * SaveSpace::SD_BLOCK; // its folders and metadata
 
-    alignas(0x40) uint64_t available = 0;
-    if (FSAGetFreeSpaceSize(FSUtils::handle, "/vol/external01", &available) == FS_ERROR_OK && available < needed) {
-        constexpr uint64_t MB = 1024 * 1024;
-        Console::showMessage(ERROR_CONFIRM, _("There is not enough space on the SD.\n\nNeeded: %u MB\nFree: %u MB"), (unsigned int) ((needed + MB - 1) / MB), (unsigned int) (available / MB));
+    if (const std::string noSpace = SaveSpace::checkSD(needed, 0); !noSpace.empty()) {
+        Console::showMessage(ERROR_CONFIRM, "%s", noSpace.c_str());
         return -7;
     }
 

@@ -39,6 +39,9 @@ static perm_mode use_perm_mode;
 
 static bool signature_ok;
 
+static int extract_errors;
+static char first_extract_error[ERROR_BUFFER_LENGTH];
+
 static mode_t perm_to_mode(u8 perm) {
     mode_t mode;
     u32 i;
@@ -89,13 +92,47 @@ static error_state extract_title_id(u64 *titleid) {
 }
 
 
+/// @brief An error that does not stop the extraction of the other files
+static void count_extract_error(void) {
+    if (extract_errors++ == 0)
+        memcpy(first_extract_error, global_error_message, sizeof first_extract_error);
+    DataBin::writeLog("%s", global_error_message);
+}
+
+static error_state write_output_file(const u8 *data, u32 size) {
+    FILE *out = fopen(DataBin::output_path, "wb");
+    if (!out) {
+        fatal(_("Error opening file %s: %s"), DataBin::output_path, strerror(errno));
+        return DBIN_ERR;
+    }
+    bool written = size == 0 || fwrite(data, size, 1, out) == 1;
+    if (!written)
+        fatal(_("Error writing file %s: %s"), DataBin::output_path, strerror(errno));
+    if (fclose(out) != 0 && written) {
+        fatal(_("Error closing file %s: %s"), DataBin::output_path, strerror(errno));
+        written = false;
+    }
+    if (!written) {
+        unlink(DataBin::output_path);
+        return DBIN_ERR;
+    }
+    return DBIN_OK;
+}
+
+static error_state set_output_mode(mode_t mode) {
+    if (chmod(DataBin::output_path, use_perm_mode == SET_PERMS_TO_666 ? 0666 : mode)) {
+        fatal(_("Error setting permissions for file %s: %s"), DataBin::output_path, strerror(errno));
+        return DBIN_ERR;
+    }
+    return DBIN_OK;
+}
+
 static error_state do_main(void) {
 
     u8 md5_file[16];
     u8 md5_calc[16];
     u32 bnrSize;
     char dir[17];
-    FILE *out;
 
     memset(header, 0, 0xf0c0);
 
@@ -141,27 +178,10 @@ static error_state do_main(void) {
     DataBin::writeLog("file: size=%08x perm=%02x attr=%02x type=%02x name=%s", bnrSize, bnrPerm, attr, type, "banner.bin");
     DataBin::showDataBinOperations(RESTORE);
 
-    out = fopen(DataBin::output_path, "wb");
-    if (!out) {
-        fatal(_("Error opening file %s: %s"), DataBin::output_path, strerror(errno));
-        return DBIN_ERR;
-    }
-    if (fwrite(header + 0x20, bnrSize, 1, out) != 1) {
-        fatal(_("Error writing file %s: %s"), DataBin::output_path, strerror(errno));
-        fclose(out);
-        return DBIN_ERR;
-    }
-    if (fclose(out) != 0) {
-        fatal(_("Error closing file %s: %s"), DataBin::output_path, strerror(errno));
-        return DBIN_ERR;
-    }
-
     mode &= ~0111;
 
-    if (chmod(DataBin::output_path, use_perm_mode == SET_PERMS_TO_666 ? 0666 : mode)) {
-        fatal(_("Error setting permissions for file %s: %s"), DataBin::output_path, strerror(errno));
-        return DBIN_ERR;
-    }
+    if (write_output_file(header + 0x20, bnrSize) == DBIN_ERR || set_output_mode(mode) == DBIN_ERR)
+        count_extract_error();
 
     return DBIN_OK;
 }
@@ -231,15 +251,44 @@ static error_state check_file_header(const u8 *header) {
     return DBIN_OK;
 }
 
+static error_state extract_file(u8 *header, const char *name, u32 size, u32 rounded_size) {
+    u8 *data = (u8 *) malloc(rounded_size > 0 ? rounded_size : 1);
+    if (!data) {
+        fatal(_("Error: cannot malloc"));
+        return DBIN_ERR;
+    }
+    if (rounded_size > 0 && fread(data, rounded_size, 1, fp) != 1) {
+        fatal(_("Error reading file %s: %s"), name, strerror(errno));
+        free(data);
+        return DBIN_ERR;
+    }
+
+    aes_cbc_dec(DataBin::sd_key, header + 0x50, data, rounded_size, data);
+
+    const error_state ret = write_output_file(data, size);
+    free(data);
+    return ret;
+}
+
+static error_state extract_folder(void) {
+    if (mkdir(DataBin::output_path, use_perm_mode == SET_PERMS_TO_666 ? 0666 : 0777)) {
+        if (errno != EEXIST) {
+            fatal(_("Error creating folder %s: %s"), DataBin::output_path, strerror(errno));
+            return DBIN_ERR;
+        }
+    }
+    return DBIN_OK;
+}
+
+/// @brief DBIN_ERR means that the next ones cannot be found
 static error_state do_file(void) {
     u8 header[0x80];
     u32 size;
     u32 rounded_size;
     u8 perm, attr, type;
     char *name;
-    u8 *data;
-    FILE *out;
     mode_t mode;
+    long next;
 
     if (fread(header, sizeof header, 1, fp) != 1) {
         fatal(_("Error reading file header: %s"), strerror(errno));
@@ -261,63 +310,19 @@ static error_state do_file(void) {
 
     mode = perm_to_mode(perm);
 
-    switch (type) {
-        case 1:
-            rounded_size = (size + 63) & ~63;
-            data = (u8 *) malloc(rounded_size > 0 ? rounded_size : 1);
-            if (!data) {
-                fatal(_("Error: cannot malloc"));
-                return DBIN_ERR;
-            }
-            if (rounded_size > 0 && fread(data, rounded_size, 1, fp) != 1) {
-                fatal(_("Error reading file %s: %s"), name, strerror(errno));
-                free(data);
-                return DBIN_ERR;
-            }
+    snprintf(DataBin::output_path + ouput_base_path_len, sizeof DataBin::output_path - ouput_base_path_len, "/%s", name);
 
-            aes_cbc_dec(DataBin::sd_key, header + 0x50, data, rounded_size, data);
+    rounded_size = type == 1 ? (size + 63) & ~63 : 0;
+    next = ftell(fp) + (long) rounded_size;
+    if (type == 1)
+        mode &= ~0111;
 
-            snprintf(DataBin::output_path + ouput_base_path_len, sizeof DataBin::output_path - ouput_base_path_len, "/%s", name);
-            out = fopen(DataBin::output_path, "wb");
-            if (!out) {
-                fatal(_("Error opening file %s: %s"), DataBin::output_path, strerror(errno));
-                free(data);
-                return DBIN_ERR;
-            }
-            if (size > 0 && fwrite(data, size, 1, out) != 1) {
-                fatal("write %s", DataBin::output_path);
-                fclose(out);
-                free(data);
-                return DBIN_ERR;
-            }
-            if (fclose(out) != 0) {
-                fatal(_("Error closing file %s: %s"), DataBin::output_path, strerror(errno));
-                return DBIN_ERR;
-            }
-
-            mode &= ~0111;
-
-            free(data);
-            break;
-
-        case 2:
-            snprintf(DataBin::output_path + ouput_base_path_len, sizeof DataBin::output_path - ouput_base_path_len, "/%s", name);
-
-            if (mkdir(DataBin::output_path, use_perm_mode == SET_PERMS_TO_666 ? 0666 : 0777)) {
-                if (errno != EEXIST) {
-                    fatal(_("Error creating folder %s: %s"), DataBin::output_path, strerror(errno));
-                    return DBIN_ERR;
-                }
-            }
-            break;
-
-        default:
-            ERROR(_("Error: unhandled file type"));
-    }
-
-    if (chmod(DataBin::output_path, use_perm_mode == SET_PERMS_TO_666 ? 0666 : mode)) {
-        fatal(_("Error setting permissions for file %s: %s"), DataBin::output_path, strerror(errno));
-        return DBIN_ERR;
+    if ((type == 1 ? extract_file(header, name, size, rounded_size) : extract_folder()) == DBIN_ERR || set_output_mode(mode) == DBIN_ERR) {
+        count_extract_error();
+        if (fseek(fp, next, SEEK_SET) != 0) {
+            fatal(_("Error reading file header: %s"), strerror(errno));
+            return DBIN_ERR;
+        }
     }
 
     memset(DataBin::output_path + ouput_base_path_len, 0, 1);
@@ -376,7 +381,8 @@ static error_state check_signature(u64 position, u64 file_size) {
     return DBIN_OK;
 }
 
-static error_state check_contents(void) {
+/// @param end where the signature is
+static error_state read_file_headers(std::vector<DataBin::s_file> &entries, u64 &end, u64 &data_bin_size) {
     u8 file_header[0x80];
     u64 title_id;
     u64 position = 0xf0c0 + 0x80;
@@ -389,6 +395,7 @@ static error_state check_contents(void) {
 
     if (extract_title_id(&title_id) == DBIN_ERR || do_backup_header() == DBIN_ERR)
         return DBIN_ERR;
+    entries.push_back({"banner.bin", be32(header + 8)});
 
     for (u32 i = 0; i < n_files; i++) {
         errno = 0;
@@ -400,15 +407,46 @@ static error_state check_contents(void) {
             return DBIN_ERR;
 
         position += sizeof file_header;
-        if (file_header[10] == 1)
+        if (file_header[10] == 1) {
             position += ((u64) be32(file_header + 4) + 63) & ~(u64) 63;
+            entries.push_back({(char *) file_header + 11, be32(file_header + 4)});
+        }
         if (position > (u64) file_size) {
             fatal(_("Error reading file %s: %s"), (char *) file_header + 11, _("Probably trying to read beyond file size"));
             return DBIN_ERR;
         }
     }
 
-    return check_signature(position, (u64) file_size);
+    end = position;
+    data_bin_size = (u64) file_size;
+    return DBIN_OK;
+}
+
+static error_state check_contents(void) {
+    std::vector<DataBin::s_file> entries;
+    u64 end, data_bin_size;
+
+    if (read_file_headers(entries, end, data_bin_size) == DBIN_ERR)
+        return DBIN_ERR;
+    return check_signature(end, data_bin_size);
+}
+
+/// @brief The files that unpack writes, without the folders
+/// @param src_data_bin
+/// @return empty if it cannot be read: verify() tells why
+std::vector<DataBin::s_file> DataBin::get_files(const char *src_data_bin) {
+
+    std::vector<s_file> entries;
+    u64 end, data_bin_size;
+
+    fp = fopen(src_data_bin, "rb");
+    if (!fp)
+        return entries;
+
+    if (read_file_headers(entries, end, data_bin_size) == DBIN_ERR)
+        entries.clear();
+    fclose(fp);
+    return entries;
 }
 
 /**
@@ -523,6 +561,7 @@ return_ok:
     return DBIN_OK;
 }
 
+/// @brief A file with an error does not stop the others. Then it returns DBIN_ERR, and files_with_errors is not 0
 error_state DataBin::unpack(const char *src_data_bin, const char *target_path, perm_mode perm_mode, char *&error_message) {
 
     u32 i;
@@ -535,6 +574,7 @@ error_state DataBin::unpack(const char *src_data_bin, const char *target_path, p
 
     logBuffer.clear();
     current_file = total_files = 1;
+    files_with_errors = extract_errors = 0;
 
     ouput_base_path_len = strlen(target_path);
 
@@ -566,14 +606,18 @@ error_state DataBin::unpack(const char *src_data_bin, const char *target_path, p
         checkAbortButtons();
     }
 
+    fclose(fp);
+
+    DataBin::output_path[ouput_base_path_len] = 0;
     mode = perm_to_mode(header[0x0c]);
-    if (chmod(target_path, use_perm_mode == SET_PERMS_TO_666 ? 0666 : mode)) {
-        fatal(_("Error setting permissions for file %s: %s"), target_path, strerror(errno));
-        fclose(fp);
+    if (set_output_mode(mode) == DBIN_ERR)
+        count_extract_error();
+
+    if (extract_errors > 0) {
+        files_with_errors = extract_errors;
+        fatal(_("%s\n\nFiles with errors: %d"), first_extract_error, files_with_errors);
         return DBIN_ERR;
     }
-
-    fclose(fp);
 
     DataBin::writeLog(signature_ok ? _("Signature OK") : _("The signature is not valid"));
 

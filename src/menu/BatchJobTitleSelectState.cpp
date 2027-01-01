@@ -13,6 +13,7 @@
 #include <utils/ConsoleUtils.h>
 #include <utils/InputUtils.h>
 #include <utils/LanguageUtils.h>
+#include <utils/SaveSpace.h>
 #include <utils/StringUtils.h>
 
 //#define DEBUG
@@ -788,6 +789,24 @@ void BatchJobTitleSelectState::executeBatchProcess() {
         const char *game_backup_base_path = getDynamicBackupBasePath_str.c_str();
         bool targetHasCommonSave = hasCommonSave(&targetTitle, false, false, 0, 0, false, game_backup_base_path);
         bool effectiveCommon = common && sourceTitle.currentDataSource.hasCommonSavedata;
+
+        std::string noSpace{};
+        if (jobType == RESTORE)
+            noSpace = SaveSpace::checkRestore(&sourceTitle, 0, source_user, wiiu_user, effectiveCommon, sourceTitle.currentDataSource.backupFormat, SAVEMII_SLOT, wipeBeforeRestore);
+        else if (jobType == PROFILE_TO_PROFILE)
+            noSpace = SaveSpace::checkCopy(&sourceTitle, &targetTitle, source_user, wiiu_user, SKIP_COMMON, USE_SD_OR_STORAGE_PROFILES, wipeBeforeRestore);
+        else if (jobType == COPY_FROM_NAND_TO_USB || jobType == COPY_FROM_USB_TO_NAND)
+            noSpace = SaveSpace::checkCopy(&sourceTitle, &targetTitle, source_user, wiiu_user, effectiveCommon, USE_SD_OR_STORAGE_PROFILES, wipeBeforeRestore);
+        if (!noSpace.empty()) {
+            sourceTitle.currentDataSource.batchJobState = KO;
+            sourceTitle.currentDataSource.lastErrCode = SaveSpace::NO_SPACE;
+            jobErrorsCounter++;
+            const std::string failedTitle = sourceTitle.shortName + ("\n\n" + noSpace);
+            if (!Console::promptConfirm((Style) (ST_YES_NO | ST_ERROR), StringUtils::stringFormat(taskHasFailed, failedTitle.c_str(), jobErrorsCounter)))
+                break;
+            continue;
+        }
+
         if (wipeBeforeRestore || jobType == WIPE_PROFILE) {
             switch (source_user) {
                 case -2:

@@ -91,6 +91,7 @@ std::string getBatchBackupPath(Title *title, uint8_t slot, const std::string &da
 std::string getBatchBackupPathRoot(const std::string &datetime);
 std::string getBatchBackupPathRoot(const std::string &backupSet_path_prefix, const std::string &datetime);
 std::string getPrivateSavedataSlot(Title *title);
+std::string getBackupPath(Title *title, uint8_t slot, eSlotType slot_type);
 bool isTitleUsingIdBasedPath(Title *title);
 bool isTitleUsingTitleNameBasedPath(Title *title);
 bool renameTitleFolder(Title *title);

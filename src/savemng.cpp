@@ -19,6 +19,7 @@
 #include <utils/DataBin.h>
 #include <utils/EscapeFAT32Utils.h>
 #include <utils/LanguageUtils.h>
+#include <utils/SaveSpace.h>
 #include <utils/StatManager.h>
 #include <utils/StringUtils.h>
 
@@ -386,6 +387,15 @@ bool hasSavedata(Title *title, bool inSD, uint8_t slot, const char *game_backup_
     return false;
 }
 
+/// @brief Tells the user why a task does not start
+/// @param no_space empty if it fits, see SaveSpace
+static bool fits(const Title *title, const std::string &no_space) {
+    if (no_space.empty())
+        return true;
+    Console::showMessage(ERROR_CONFIRM, "%s\n\n%s\n\n%s", title->shortName, no_space.c_str(), _("Nothing has been changed."));
+    return false;
+}
+
 int copySavedataToOtherDevice(Title *title, Title *titleb, int8_t source_user, int8_t wiiu_user, bool common, bool interactive /*= true*/, eAccountSource accountSource /*= USE_WIIU_PROFILES*/) {
     int errorCode = 0;
     InProgress::copyErrorsCounter = 0;
@@ -411,6 +421,8 @@ int copySavedataToOtherDevice(Title *title, Title *titleb, int8_t source_user, i
     if (interactive) {
         if (!Console::promptConfirm(ST_WARNING, _("Are you sure?")))
             return -1;
+        if (!fits(titleb, SaveSpace::checkCopy(title, titleb, source_user, wiiu_user, common, accountSource, false)))
+            return SaveSpace::NO_SPACE;
         if (!FSUtils::folderEmpty(dstPath.c_str())) {
             int slotb = getEmptySlot(titleb);
             // backup is always of allusers
@@ -544,6 +556,8 @@ int copySavedataToOtherProfile(Title *title, int8_t source_user, int8_t wiiu_use
     if (interactive) {
         if (!Console::promptConfirm(ST_WARNING, _("Are you sure?")))
             return -1;
+        if (!fits(title, SaveSpace::checkCopy(title, title, source_user, wiiu_user, SKIP_COMMON, accountSource, false)))
+            return SaveSpace::NO_SPACE;
         if (!FSUtils::folderEmpty(basePath.c_str())) {
             int slot = getEmptySlot(title);
             // backup is always of allusers
@@ -863,10 +877,11 @@ int backupAllSave(Title *titles, int count, const std::string &batchDatetime, in
 #ifndef MOCKALLBACKUP
             InProgress::copyErrorsCounter = 0; // per-title, so copyDir's result reflects THIS title only
             InProgress::promptedErrorsCounter = 0;
-            if (FSUtils::createFolder(dstPath.c_str())) {
+            const std::string noSpace = SaveSpace::checkSD({{srcPath, dstPath}});
+            if (FSUtils::createFolder(dstPath.c_str())) { // also if it does not fit: the slot of the other storage must not change
                 markBackupSetInProgress(BackupSetList::get_backupSet_path_prefix(backup_layout), batchDatetime);
                 StatManager::enable_flags_for_backup();
-                if (StatManager::open_stat_file_for_write(dstPath)) {
+                if (noSpace.empty() && StatManager::open_stat_file_for_write(dstPath)) {
                     if (isWii)
                         StatManager::set_default_stat_cfg_for_vwii_savedata(&titles[i]);
                     else
@@ -942,7 +957,8 @@ int backupAllSave(Title *titles, int count, const std::string &batchDatetime, in
                 default:
                     break;
             }
-            std::string errorMessage = StringUtils::stringFormat(_("%s\n\nBackup failed.\nErrors so far: %d\nDo you want to continue?"), titles[i].shortName, titlesKO);
+            const std::string failedTitle = noSpace.empty() ? titles[i].shortName : titles[i].shortName + ("\n\n" + noSpace);
+            std::string errorMessage = StringUtils::stringFormat(_("%s\n\nBackup failed.\nErrors so far: %d\nDo you want to continue?"), failedTitle.c_str(), titlesKO);
             if (!Console::promptConfirm((Style) (ST_YES_NO | ST_ERROR), errorMessage.c_str())) {
                 InProgress::abortTask = true;
                 return titlesKO;
@@ -1027,6 +1043,9 @@ int backupSavedata(Title *title, uint8_t slot, int8_t source_user, bool common, 
         sdWriteDisclaimer();
 
     // code to check if data exist must be done before this point.
+
+    if (!fits(title, SaveSpace::checkBackup(title, slot, source_user, common, backup_format, slot_type, accountSource)))
+        return SaveSpace::NO_SPACE;
 
     if (!FSUtils::createFolder(dstPath.c_str())) {
         Console::showMessage(ERROR_SHOW, _("%s\nBackup failed. DO NOT restore from this slot."), title->shortName);
@@ -1283,6 +1302,8 @@ int restoreSavedata(Title *title, uint8_t slot, int8_t source_user, int8_t wiiu_
             return -1;
         if (backup_format == DATA_BIN && !canRestoreDataBin(title, slot, slot_type, INTERACTIVE))
             return -1;
+        if (!fits(title, SaveSpace::checkRestore(title, slot, source_user, wiiu_user, common, backup_format, slot_type, false)))
+            return SaveSpace::NO_SPACE;
         if (!FSUtils::folderEmpty(dstPath.c_str())) {
             // individual backups always to ROOT backupSet and always allusers
             BackupSetList::currentBackupSetList->saveBackupSetSubPath();
@@ -1319,7 +1340,8 @@ int restoreSavedata(Title *title, uint8_t slot, int8_t source_user, int8_t wiiu_
         if (DataBin::unpack(srcPath.c_str(), dstPath.c_str(), SET_PERMS_TO_666, error_message) != DBIN_OK) {
             errorMessage.assign(error_message);
             errorCode = 1024;
-            goto flush_volume;
+            if (DataBin::files_with_errors == 0) // it has stopped before the end
+                goto flush_volume;
         }
         goto initialize_title;
     }
@@ -1631,6 +1653,20 @@ bool importFromLoadiine(Title *title, int8_t source_user, int8_t wiiu_user, bool
 
     snprintf(dstPath, PATH_SIZE, "%s/usr/save/%08x/%08x/user", isUSB ? FSUtils::getUSB().c_str() : "storage_mlc01:", highID, lowID);
 
+    // the shared mode user is always in 'u', but it is listed as 'shared' if there are no other profiles
+    const std::string srcUserPath = source_user > -1 ? std::string(srcPath) + "/" + (loadiine_mode == LOADIINE_SHARED_SAVEDATA ? "u" : AccountUtils::getVolAccPID(source_user)) : "";
+    const std::string dstUserPath = source_user > -1 ? std::string(dstPath) + "/" + AccountUtils::getWiiUAccPID(wiiu_user) : "";
+    const std::string srcCommonPath = std::string(srcPath) + (loadiine_mode == LOADIINE_SHARED_SAVEDATA ? "/c" : "/common");
+    const std::string dstCommonPath = std::string(dstPath) + "/common";
+
+    std::vector<SaveSpace::Copy> copies;
+    if (source_user > -1)
+        copies.push_back({srcUserPath, dstUserPath});
+    if (common)
+        copies.push_back({srcCommonPath, dstCommonPath});
+    if (!fits(title, SaveSpace::checkConsole(title, copies, false)))
+        return false;
+
     if (!FSUtils::folderEmpty(dstPath)) {
         int slotb = getEmptySlot(title);
         // backup is always of allusers
@@ -1647,36 +1683,29 @@ bool importFromLoadiine(Title *title, int8_t source_user, int8_t wiiu_user, bool
 
     InProgress::titleName.assign(title->shortName);
     InProgress::jobType = importLoadiine;
+    InProgress::copyErrorsCounter = 0;
+    InProgress::promptedErrorsCounter = 0;
+    InProgress::abortCopy = false;
 
     if (!FSUtils::createFolderUnlocked(dstPath)) {
         Console::showMessage(ERROR_SHOW, _("Failed to import savedata from loadiine."));
         return false;
     }
 
-    uint32_t srcOffset = strlen(srcPath);
-    uint32_t dstOffset = strlen(dstPath);
+    StatManager::set_default_stat_cfg_for_wiiu_savedata(title);
+    StatManager::use_legacy_stat_cfg = false;
+    StatManager::enable_flags_for_restore();
 
-    if (source_user > -1) {
-        // the shared mode user is always in 'u', but it is listed as 'shared' if there are no other profiles
-        snprintf(srcPath + srcOffset, PATH_SIZE - srcOffset, "/%s", loadiine_mode == LOADIINE_SHARED_SAVEDATA ? "u" : AccountUtils::getVolAccPID(source_user));
-        snprintf(dstPath + dstOffset, PATH_SIZE - dstOffset, "/%s", AccountUtils::getWiiUAccPID(wiiu_user));
-        if (FSUtils::checkEntry(srcPath) == 2) {
-            FSAMakeQuota(FSUtils::handle, FSUtils::newlibtoFSA(dstPath).c_str(), 0x666, title->accountSaveSize);
-            if (!FSUtils::copyDir(srcPath, dstPath)) {
-                Console::showMessage(ERROR_SHOW, _("Failed to import savedata from loadiine."));
-                return false;
-            }
+    if (source_user > -1 && FSUtils::checkEntry(srcUserPath.c_str()) == 2) {
+        FSAMakeQuota(FSUtils::handle, FSUtils::newlibtoFSA(dstUserPath).c_str(), 0x666, title->accountSaveSize);
+        if (!FSUtils::copyDir(srcUserPath, dstUserPath, NOFAT32_TRANSLATION, ENABLE_STAT_MANAGER)) {
+            Console::showMessage(ERROR_SHOW, _("Failed to import savedata from loadiine."));
+            return false;
         }
     }
     if (common) {
-        if (loadiine_mode == LOADIINE_SHARED_SAVEDATA)
-            strlcpy(srcPath + srcOffset, "/c", PATH_SIZE - srcOffset);
-        else
-            strlcpy(srcPath + srcOffset, "/common", PATH_SIZE - srcOffset);
-        strlcpy(dstPath + dstOffset, "/common", PATH_SIZE - dstOffset);
-
-        FSAMakeQuota(FSUtils::handle, FSUtils::newlibtoFSA(dstPath).c_str(), 0x666, title->commonSaveSize);
-        if (!FSUtils::copyDir(srcPath, dstPath)) {
+        FSAMakeQuota(FSUtils::handle, FSUtils::newlibtoFSA(dstCommonPath).c_str(), 0x666, title->commonSaveSize);
+        if (!FSUtils::copyDir(srcCommonPath, dstCommonPath, NOFAT32_TRANSLATION, ENABLE_STAT_MANAGER)) {
             Console::showMessage(ERROR_SHOW, _("Error restoring common savedata."));
             return false;
         }
@@ -1689,6 +1718,12 @@ bool importFromLoadiine(Title *title, int8_t source_user, int8_t wiiu_user, bool
             Console::showMessage(ERROR_CONFIRM, "%s\n%s", _("Failed to import savedata from loadiine."), errorMessage.c_str());
             return false;
         }
+    }
+
+    FSUtils::flushVol(dstPath);
+    if (StatManager::files_with_666 > 0) {
+        Console::showMessage(ERROR_CONFIRM, "%s\n%s", title->shortName, StatManager::get_error_message().c_str());
+        return false;
     }
     return true;
 }
@@ -1717,31 +1752,36 @@ bool exportToLoadiine(Title *title, int8_t source_user, int8_t wiiu_user, bool c
     if (savemng::firstSDWrite)
         sdWriteDisclaimer();
 
+    snprintf(srcPath, PATH_SIZE, "%s/usr/save/%08x/%08x/user", isUSB ? FSUtils::getUSB().c_str() : "storage_mlc01:", highID, lowID);
+    // USE_WIIU_PROFILES would need changes in TitleOptionsState, that assumes that source uses is from getVolAcc.
+    const std::string srcUserPath = source_user < 0 ? "" : std::string(srcPath) + "/" + (accountSource == USE_SD_OR_STORAGE_PROFILES ? AccountUtils::getVolAccPID(source_user) : AccountUtils::getWiiUAccPID(source_user));
+    const std::string srcCommonPath = std::string(srcPath) + "/common";
+
+    std::vector<SaveSpace::Copy> copies;
+    if (source_user > -1)
+        copies.push_back({srcUserPath, dstUserPath});
+    if (common)
+        copies.push_back({srcCommonPath, dstCommonPath});
+    if (!fits(title, SaveSpace::checkSD(copies)))
+        return false;
+
+    InProgress::copyErrorsCounter = 0;
+    InProgress::promptedErrorsCounter = 0;
+    InProgress::abortCopy = false;
+
     if (!FSUtils::createFolder(dstPath)) {
         Console::showMessage(ERROR_SHOW, _("Failed to export savedata to loadiine."));
         return false;
     }
 
-    snprintf(srcPath, PATH_SIZE, "%s/usr/save/%08x/%08x/user", isUSB ? FSUtils::getUSB().c_str() : "storage_mlc01:", highID, lowID);
-
-    uint32_t srcOffset = strlen(srcPath);
-
-    if (source_user > -1) {
-        if (accountSource == USE_SD_OR_STORAGE_PROFILES)
-            snprintf(srcPath + srcOffset, PATH_SIZE - srcOffset, "/%s", AccountUtils::getVolAccPID(source_user));
-        else
-            snprintf(srcPath + srcOffset, PATH_SIZE - srcOffset, "/%s", AccountUtils::getWiiUAccPID(source_user)); // this option would need changes in TitleOptionsState, that assumes that source uses is from getVolAcc.
-
-        if (FSUtils::checkEntry(srcPath) == 2) {
-            if (!FSUtils::removeEntry(dstUserPath) || !FSUtils::copyDir(srcPath, dstUserPath)) {
-                Console::showMessage(ERROR_SHOW, _("Failed to export savedata to loadiine."));
-                return false;
-            }
+    if (source_user > -1 && FSUtils::checkEntry(srcUserPath.c_str()) == 2) {
+        if (!FSUtils::removeEntry(dstUserPath) || !FSUtils::copyDir(srcUserPath, dstUserPath)) {
+            Console::showMessage(ERROR_SHOW, _("Failed to export savedata to loadiine."));
+            return false;
         }
     }
     if (common) {
-        strlcpy(srcPath + srcOffset, "/common", PATH_SIZE - srcOffset);
-        if ((FSUtils::checkEntry(srcPath) == 2 && !FSUtils::removeEntry(dstCommonPath)) || !FSUtils::copyDir(srcPath, dstCommonPath)) {
+        if ((FSUtils::checkEntry(srcCommonPath.c_str()) == 2 && !FSUtils::removeEntry(dstCommonPath)) || !FSUtils::copyDir(srcCommonPath, dstCommonPath)) {
             Console::showMessage(ERROR_SHOW, _("Error copying common savedata."));
             return false;
         }
