@@ -59,6 +59,8 @@ This task allows you to restore the savedata for all titles already installed in
 6. Once the restore is completed, a summary screen will show the number of success/failed/skipped titles.
 7. The list of all titles will appear again, now showing the restored status. You can try to select failed titles and restore them again to see what the error is. Successfully restored titles will be skipped.
 
+   **Note**: If a title is in both USB and NAND, only its USB savedata is restored. When there is savedata in USB, the console only uses that one, so the content of the NAND savedata does not matter. In the backupSet, slot `0` has the USB savedata, and slot `1` the NAND one. If you want to restore the NAND one anyway, go to the *Restore* task of the title in NAND, press `X` to select the backupSet, and choose slot `1`.
+
 
 *Note*: You cannot batch restore system titles.
 
@@ -89,6 +91,8 @@ This task allows you to move / copy savedata from one profile to a different pro
 5. The list of all titles will appear again, now showing the copy status. You can try to select failed titles and move/copy them again to see what the error is. Successfully moved/copied titles will be skipped.
 
 **Note**: Step 1 will detect savedata that is already stored in the console but that belongs to profiles that no longer exist. In these cases, you can  move it to an existent profile, or use Batch Wipe to delete it.
+
+**Note**: If a title is in both USB and NAND, only its USB savedata is moved/copied, because it is the one that the console uses (see [Batch Restore](#batch-restore)).
 
 
 
