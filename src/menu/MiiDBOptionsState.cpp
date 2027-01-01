@@ -381,8 +381,7 @@ void MiiDBOptionsState::updateSlotMetadata() {
             slotRepoName = metadataObj->getRepoName();
             tag = metadataObj->getTag();
             newTag = tag;
-            if (AmbientConfig::thisConsoleSerialId == metadataObj->getSerialId())
-                backupRestoreFromSameConsole = true;
+            backupRestoreFromSameConsole = AmbientConfig::thisConsoleSerialId == metadataObj->getSerialId();
         } else {
             slotInfo = "";
             slotRepoName = "";

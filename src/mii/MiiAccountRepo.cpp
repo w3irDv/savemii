@@ -136,6 +136,15 @@ MiiData *MiiAccountRepo<MII, MIIDATA>::extract_mii_data(const std::string &mii_f
     return miidata;
 }
 
+/// @brief The name of a Mii can have letters of an older and longer one after its end, and MiiName has zeros there
+static std::string without_rests(std::string hex_name) {
+    static constexpr size_t LETTER = 4;
+    for (size_t i = 0; i < hex_name.size(); i += LETTER)
+        if (hex_name.compare(i, LETTER, "0000") == 0)
+            return hex_name.substr(0, i) + std::string(hex_name.size() - i, '0');
+    return hex_name;
+}
+
 template<typename MII, typename MIIDATA>
 bool MiiAccountRepo<MII, MIIDATA>::import_miidata(MiiData *miidata, bool in_place, size_t index, bool same_mii) {
 
@@ -160,7 +169,7 @@ bool MiiAccountRepo<MII, MIIDATA>::import_miidata(MiiData *miidata, bool in_plac
     uint8_t gender = miidata->get_gender();
     std::string gender_str = std::to_string(gender + 1);
 
-    std::string mii_name_str = miidata->get_name_as_hex_string() + "0000";
+    std::string mii_name_str = without_rests(miidata->get_name_as_hex_string() + "0000");
 
     std::string birth_day{}, birth_month{};
     miidata->get_birthdate_as_string(birth_month, birth_day);

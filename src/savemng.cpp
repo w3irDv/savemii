@@ -973,7 +973,7 @@ int backupAllSave(Title *titles, int count, const std::string &batchDatetime, in
 }
 
 /// @brief Deletes the old backup, but not the files that savemii has just created in the slot
-static bool emptySlot(const std::string &path) {
+static bool emptySlot(const std::string &path, eBackupFormat new_format = FILES) {
     DIR *dir = opendir(path.c_str());
     if (dir == nullptr)
         return false;
@@ -981,8 +981,10 @@ static bool emptySlot(const std::string &path) {
     struct dirent *data;
     while ((data = readdir(dir)) != nullptr) {
         const std::string name = data->d_name;
-        if (name != "." && name != ".." && name != "savemiiMeta.json" && name != StatManager::savemii_stat_info_file &&
-            "/" + name != FAT32EscapeFileManager::fat32_rename_file)
+        const bool isNew = name == "savemiiMeta.json" ||
+                           (new_format == DATA_BIN ? name == "data.bin"
+                                                   : name == StatManager::savemii_stat_info_file || "/" + name == FAT32EscapeFileManager::fat32_rename_file);
+        if (name != "." && name != ".." && !isNew)
             oldEntries.push_back(path + "/" + name);
     }
     closedir(dir);
@@ -1060,6 +1062,9 @@ int backupSavedata(Title *title, uint8_t slot, int8_t source_user, bool common, 
                 errorMessage = StringUtils::stringFormat(_("Error renaming file \n%s\n\n%s"), newDataBin.c_str(), strerror(errno));
                 errorCode = 1024;
             }
+        } else if (!emptySlot(dstPath, DATA_BIN)) {
+            errorMessage = _("Error deleting the old files of the slot.");
+            errorCode = 8;
         }
         goto update_metadata_and_return;
     }

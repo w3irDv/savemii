@@ -1114,8 +1114,7 @@ void TitleOptionsState::updateSlotMetadata() {
             slotInfo = metadataObj->simpleFormat();
             tag = metadataObj->getTag();
             newTag = tag;
-            if (AmbientConfig::thisConsoleSerialId == metadataObj->getSerialId())
-                backupRestoreFromSameConsole = true;
+            backupRestoreFromSameConsole = AmbientConfig::thisConsoleSerialId == metadataObj->getSerialId();
         } else {
             slotInfo = "";
             tag = "";

@@ -683,6 +683,7 @@ void FSUtils::showDeleteOperations(bool isFolder, const char *name, const std::s
     DrawUtils::setFontColor(COLOR_TEXT);
 }
 
+/// @brief Loads the whole file. The buffer has a final zero after it, not counted in the size, so that it can be read as a text
 int32_t FSUtils::loadFile(const char *fPath, uint8_t **buf) {
     int32_t ret = -23;
     *buf = nullptr;
@@ -691,8 +692,9 @@ int32_t FSUtils::loadFile(const char *fPath, uint8_t **buf) {
         struct stat st{};
         if (stat(fPath, &st) == 0 && st.st_size > 0) {
             size_t size = (size_t) st.st_size;
-            uint8_t *data = (uint8_t *) malloc(size);
+            uint8_t *data = (uint8_t *) malloc(size + 1);
             if (data != nullptr) {
+                data[size] = 0;
                 if (fread(data, size, 1, file) == 1) {
                     *buf = data;
                     ret = (int32_t) size;

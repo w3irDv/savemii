@@ -45,7 +45,7 @@ static const char *xmlValue(const char *xml, const char *tag, int skip = 1) {
     if (p == nullptr)
         return nullptr;
     p = strchr(p, '>');
-    return p != nullptr ? p + skip : nullptr;
+    return p != nullptr && strlen(p) >= (size_t) skip ? p + skip : nullptr;
 }
 
 // bounded copy of the value up to '<' into dst[dstSize]
@@ -206,6 +206,9 @@ Title *TitleUtils::loadWiiUTitles(int run) {
 
         const std::string path = StringUtils::stringFormat("%s/usr/%s/%08x/%08x/meta/meta.xml", isTitleOnUSB ? FSUtils::getUSB().c_str() : "storage_mlc01:",
                                                            saves[i].found ? "title" : "save", highID, lowID);
+        titles[wiiuTitlesCount] = Title{};
+        titles[wiiuTitlesCount].highID = highID;
+        titles[wiiuTitlesCount].lowID = lowID;
         titles[wiiuTitlesCount].saveInit = !saves[i].found;
 
         titles[wiiuTitlesCount].shortName_from_title_data = false;
@@ -301,8 +304,6 @@ Title *TitleUtils::loadWiiUTitles(int run) {
             }
         }
 
-        titles[wiiuTitlesCount].highID = highID;
-        titles[wiiuTitlesCount].lowID = lowID;
         titles[wiiuTitlesCount].is_Wii = ((highID & 0xFFFFFFF0) == 0x00010000);
         titles[wiiuTitlesCount].isTitleOnUSB = isTitleOnUSB;
         titles[wiiuTitlesCount].listID = wiiuTitlesCount;
@@ -483,6 +484,8 @@ Title *TitleUtils::loadWiiTitles() {
                 }
 
                 errno = SUCCESS;
+                titles[i] = Title{};
+                titles[i].highID = strtoul(highID, nullptr, 16);
                 titles[i].lowID = strtoul(data->d_name, nullptr, 16);
                 if (errno == EINVAL || errno == ERANGE)
                     continue;
@@ -566,7 +569,6 @@ Title *TitleUtils::loadWiiTitles() {
                     titles[i].saveInit = false;
 
 
-                titles[i].highID = strtoul(highID, nullptr, 16);
                 titles[i].vWiiHighID = titles[i].highID;
                 titles[i].vWiiLowID = titles[i].lowID;
                 titles[i].is_Wii = true;
@@ -757,6 +759,9 @@ Title *TitleUtils::loadWiiUSysTitles(int run) {
         const std::string path = StringUtils::stringFormat("%s/%s/%s/%08x/%08x/meta/meta.xml", isTitleOnUSB ? FSUtils::getUSB().c_str() : "storage_mlc01:",
                                                            saves[i].found ? "sys" : "usr", saves[i].found ? "title" : "save", highID, lowID);
 
+        titles[wiiuSysTitlesCount] = Title{};
+        titles[wiiuSysTitlesCount].highID = highID;
+        titles[wiiuSysTitlesCount].lowID = lowID;
         titles[wiiuSysTitlesCount].saveInit = !saves[i].found;
 
         titles[wiiuSysTitlesCount].shortName_from_title_data = false;
@@ -845,8 +850,6 @@ Title *TitleUtils::loadWiiUSysTitles(int run) {
             }
         }
 
-        titles[wiiuSysTitlesCount].highID = highID;
-        titles[wiiuSysTitlesCount].lowID = lowID;
         titles[wiiuSysTitlesCount].is_Wii = ((highID & 0xFFFFFFF0) == 0x00010000);
         titles[wiiuSysTitlesCount].is_WiiUSysTitle = true;
         titles[wiiuSysTitlesCount].isTitleOnUSB = isTitleOnUSB;
