@@ -13,6 +13,7 @@
 #include <utils/FSUtils.h>
 #include <utils/LanguageUtils.h>
 #include <utils/MiiUtils.h>
+#include <utils/SafeFile.h>
 #include <utils/StringUtils.h>
 
 //#define BYTE_ORDER__LITTLE_ENDIAN
@@ -37,7 +38,7 @@ bool MiiFileRepo<WiiMii, WiiMiiData>::set_db_fsa_metadata() {
     db_group = WiiMiiData::DB::DB_GROUP;
     db_fsmode = (FSMode) WiiMiiData::DB::DB_FSMODE;
     if (path_to_repo.find("fs:/vol/") == std::string::npos) {
-        db_owner = AmbientConfig::savemii_title_id; // not the original one, but chown returns NON_EMPTY error otherwise
+        db_owner = AmbientConfig::savemii_title_id; // only if the one of the folder cannot be read: see SafeFile
         return true;
     } else {
         db_owner = 0; // if we are persisting to SD, we will not set the owner, and defaults are OK.
@@ -347,64 +348,11 @@ bool MiiFileRepo<MII, MIIDATA>::persist_repo() {
     if (savemng::firstSDWrite)
         sdWriteDisclaimer(COLOR_BACKGROUND);
 
-    std::string tmp_db_filepath = db_filepath + "t";
-    unlink(tmp_db_filepath.c_str());
-    std::ofstream tmp_db_file;
-    tmp_db_file.open(tmp_db_filepath.c_str(), std::ios_base::binary);
-    if (tmp_db_file.fail()) {
-        Console::showMessage(ERROR_CONFIRM, _("Error opening file \n%s\n\n%s"), tmp_db_filepath.c_str(), strerror(errno));
-        goto cleanup_after_io_error;
-    }
-    tmp_db_file.write((char *) db_buffer, MIIDATA::DB::DB_SIZE);
-    if (tmp_db_file.fail()) {
-        Console::showMessage(ERROR_CONFIRM, _("Error writing file\n\n%s\n\n%s"), tmp_db_filepath.c_str(), strerror(errno));
-        tmp_db_file.close();
-        goto cleanup_after_io_error;
-    }
-
-    tmp_db_file.close();
-    if (tmp_db_file.fail()) {
-        Console::showMessage(ERROR_CONFIRM, _("Error closing file \n%s\n\n%s"), tmp_db_filepath.c_str(), strerror(errno));
-        goto cleanup_after_io_error;
-    }
-
-    FSError fserror;
-    if (db_owner != 0)
-        if (!FSUtils::setOwnerAndMode(db_owner, db_group, db_fsmode, tmp_db_filepath, fserror))
-            goto cleanup_after_io_error;
-
-    if (unlink(db_filepath.c_str()) == 0) {
-        if (FSUtils::slc_resilient_rename(tmp_db_filepath, db_filepath) == 0) {
-            // STADIO
-            if (this->stadio_sav != nullptr)
-                this->stadio_sav->persist_stadio();
-            if (db_owner != 0)
-                FSUtils::flushVol(db_filepath);
-            return true;
-            //return false  //CHAOS;
-        } else { // the worst has happened
-            Console::showMessage(ERROR_CONFIRM, _("Error renaming file \n%s\n\n%s"), tmp_db_filepath.c_str(), strerror(errno));
-            Console::showMessage(ERROR_CONFIRM, _("Unrecoverable Error - Please restore db from a Backup"));
-            goto cleanup_managing_real_db;
-        }
-    } else {
-        if (FSUtils::checkEntry(db_filepath.c_str()) == 1) {
-            Console::showMessage(WARNING_CONFIRM, _("Error removing db file %s\n\n%s\n\n"), db_filepath.c_str(), strerror(errno));
-            goto cleanup_after_io_error;
-        } else {
-            Console::showMessage(ERROR_CONFIRM, _("Error removing db file %s\n\n%s\n\n"), db_filepath.c_str(), strerror(errno));
-            Console::showMessage(ERROR_CONFIRM, _("Unrecoverable Error - Please restore db from a Backup"));
-            goto cleanup_managing_real_db;
-        }
-    }
-
-cleanup_after_io_error:
-    Console::showMessage(ERROR_CONFIRM, _("Error managing temporal db %s\n\nNo action has been made over real mii db."), tmp_db_filepath.c_str());
-cleanup_managing_real_db:
-    unlink(tmp_db_filepath.c_str());
-    if (db_owner != 0)
-        FSUtils::flushVol(db_filepath);
-    return false;
+    std::vector<SafeFile::File> files{{db_filepath, db_buffer, MIIDATA::DB::DB_SIZE, db_owner, db_group, db_fsmode}};
+    // STADIO
+    if (this->stadio_sav != nullptr && this->stadio_sav->stadio_buffer != nullptr)
+        files.push_back(this->stadio_sav->file_to_write());
+    return SafeFile::write(files);
 }
 
 
@@ -665,41 +613,20 @@ bool MiiFileRepo<MII, MIIDATA>::init_db_file() {
     memcpy(db_buffer + MIIDATA::DB::CRC_OFFSET, &crc, 2);
 
 
-    unlink(db_filepath.c_str());
-    std::ofstream db_file;
-    db_file.open(db_filepath.c_str(), std::ios_base::binary);
-    if (db_file.fail()) {
-        Console::showMessage(ERROR_CONFIRM, _("Error opening file \n%s\n\n%s"), db_filepath.c_str(), strerror(errno));
-        goto cleanup_after_io_error;
-    }
-    db_file.write((char *) db_buffer, MIIDATA::DB::DB_SIZE);
-    if (db_file.fail()) {
-        Console::showMessage(ERROR_CONFIRM, _("Error writing file\n\n%s\n\n%s"), db_filepath.c_str(), strerror(errno));
-        db_file.close();
-        goto cleanup_after_io_error;
-    }
-
-    db_file.close();
-    if (db_file.fail()) {
-        Console::showMessage(ERROR_CONFIRM, _("Error closing file \n%s\n\n%s"), db_filepath.c_str(), strerror(errno));
-        goto cleanup_after_io_error;
-    }
-
-    FSError fserror;
-    if (db_owner != 0) {
-        if (!FSUtils::setOwnerAndMode(db_owner, db_group, db_fsmode, db_filepath, fserror))
-            goto cleanup_after_io_error;
-        FSUtils::flushVol(db_filepath);
-    }
+    std::vector<SafeFile::File> files{{db_filepath, db_buffer, MIIDATA::DB::DB_SIZE, db_owner, db_group, db_fsmode}};
     // STADIO
-    if (this->stadio_sav != nullptr)
-        this->stadio_sav->init_stadio_file();
-    return true;
+    bool isReady = true;
+    if (this->stadio_sav != nullptr) {
+        isReady = this->stadio_sav->start_empty_stadio();
+        if (isReady)
+            files.push_back(this->stadio_sav->file_to_write());
+    }
+    if (isReady && SafeFile::write(files))
+        return true;
 
-cleanup_after_io_error:
+    if (this->stadio_sav != nullptr)
+        this->stadio_sav->forget_stadio();
     free(db_buffer);
     db_buffer = nullptr;
-    if (db_owner != 0)
-        FSUtils::flushVol(db_filepath);
     return false;
 }

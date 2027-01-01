@@ -71,6 +71,5 @@ namespace FSUtils {
     bool isSavemiiFile(const std::string &name);
     bool hasSavedataFiles(const std::string &path);
 
-    int slc_resilient_rename(std::string &src_path, std::string &dst_path);
 
 } // namespace FSUtils

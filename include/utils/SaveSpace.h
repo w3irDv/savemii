@@ -27,6 +27,9 @@ namespace SaveSpace {
     /// @brief For tasks that copy to the savedata of a title, over the files that it has or after wiping the target
     std::string checkConsole(Title *title, const std::vector<Copy> &copies, bool wipe_first);
 
+    /// @brief For a file that is written next to the old one, which is deleted later
+    std::string checkNewFile(const std::string &path, uint64_t size);
+
     /// @brief What a file, or a folder and all that it has, takes on the SD, where each one uses whole blocks
     uint64_t sizeOnSD(const std::string &path);
 

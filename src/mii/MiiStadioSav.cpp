@@ -8,6 +8,7 @@
 #include <utils/ConsoleUtils.h>
 #include <utils/FSUtils.h>
 #include <utils/LanguageUtils.h>
+#include <utils/SafeFile.h>
 
 //#define BYTE_ORDER__LITTLE_ENDIAN
 
@@ -288,70 +289,18 @@ void MiiStadioSav::update_global_counters() {
 #endif
 }
 
-bool MiiStadioSav::persist_stadio() {
-
-    if (this->stadio_buffer == nullptr)
-        return false;
-
+SafeFile::File MiiStadioSav::file_to_write() {
     this->update_global_counters();
+    return {path_to_stadio, stadio_buffer, WiiUMiiData::STADIO::STADIO_SIZE, stadio_owner, stadio_group, stadio_fsmode};
+}
 
-    std::string db_filepath = this->path_to_stadio;
+void MiiStadioSav::forget_stadio() {
+    free(stadio_buffer);
+    stadio_buffer = nullptr;
+}
 
-    std::string tmp_db_filepath = db_filepath + "t";
-    unlink(tmp_db_filepath.c_str());
-    std::ofstream tmp_db_file;
-    tmp_db_file.open(tmp_db_filepath.c_str(), std::ios_base::binary);
-    if (tmp_db_file.fail()) {
-        Console::showMessage(ERROR_CONFIRM, _("Error opening file \n%s\n\n%s"), tmp_db_filepath.c_str(), strerror(errno));
-        goto cleanup_after_io_error;
-    }
-    tmp_db_file.write((char *) stadio_buffer, WiiUMiiData::STADIO::STADIO_SIZE);
-    if (tmp_db_file.fail()) {
-        Console::showMessage(ERROR_CONFIRM, _("Error writing file\n\n%s\n\n%s"), tmp_db_filepath.c_str(), strerror(errno));
-        tmp_db_file.close();
-        goto cleanup_after_io_error;
-    }
-
-    tmp_db_file.close();
-    if (tmp_db_file.fail()) {
-        Console::showMessage(ERROR_CONFIRM, _("Error closing file \n%s\n\n%s"), tmp_db_filepath.c_str(), strerror(errno));
-        goto cleanup_after_io_error;
-    }
-
-    FSError fserror;
-    if (stadio_owner != 0)
-        if (!FSUtils::setOwnerAndMode(stadio_owner, stadio_group, stadio_fsmode, tmp_db_filepath, fserror))
-            goto cleanup_after_io_error;
-
-    if (unlink(db_filepath.c_str()) == 0) {
-        if (FSUtils::slc_resilient_rename(tmp_db_filepath, db_filepath) == 0) {
-            if (stadio_owner != 0)
-                FSUtils::flushVol(db_filepath);
-            return true;
-            //return false  //CHAOS;
-        } else { // the worst has happened
-            Console::showMessage(ERROR_CONFIRM, _("Error renaming file \n%s\n\n%s"), tmp_db_filepath.c_str(), strerror(errno));
-            Console::showMessage(ERROR_CONFIRM, _("Unrecoverable Error - Please restore db from a Backup"));
-            goto cleanup_managing_real_db;
-        }
-    } else {
-        if (FSUtils::checkEntry(db_filepath.c_str()) == 1) {
-            Console::showMessage(WARNING_CONFIRM, _("Error removing db file %s\n\n%s\n\n"), db_filepath.c_str(), strerror(errno));
-            goto cleanup_after_io_error;
-        } else {
-            Console::showMessage(ERROR_CONFIRM, _("Error removing db file %s\n\n%s\n\n"), db_filepath.c_str(), strerror(errno));
-            Console::showMessage(ERROR_CONFIRM, _("Unrecoverable Error - Please restore db from a Backup"));
-            goto cleanup_managing_real_db;
-        }
-    }
-
-cleanup_after_io_error:
-    Console::showMessage(ERROR_CONFIRM, _("Error managing temporal db %s\n\nNo action has been made over real mii db."), tmp_db_filepath.c_str());
-cleanup_managing_real_db:
-    unlink(tmp_db_filepath.c_str());
-    if (stadio_owner != 0)
-        FSUtils::flushVol(db_filepath);
-    return false;
+bool MiiStadioSav::persist_stadio() {
+    return stadio_buffer != nullptr && SafeFile::write({file_to_write()});
 }
 
 uint8_t *MiiStadioSav::find_stadio_empty_location(eDBKind source_mii_repo_kind) {
@@ -498,7 +447,8 @@ bool MiiStadioSav::fill_empty_stadio_file() {
     return true;
 }
 
-bool MiiStadioSav::init_stadio_file() {
+/// @brief Only in memory
+bool MiiStadioSav::start_empty_stadio() {
     std::string db_filepath = this->path_to_stadio;
 
     if (stadio_buffer != nullptr)
@@ -526,41 +476,13 @@ bool MiiStadioSav::init_stadio_file() {
 
     this->fill_empty_stadio_file();
 
-    this->update_global_counters();
-
-    unlink(db_filepath.c_str());
-    std::ofstream db_file;
-    db_file.open(db_filepath.c_str(), std::ios_base::binary);
-    if (db_file.fail()) {
-        Console::showMessage(ERROR_CONFIRM, _("Error opening file \n%s\n\n%s"), db_filepath.c_str(), strerror(errno));
-        goto cleanup_after_io_error;
-    }
-    db_file.write((char *) stadio_buffer, WiiUMiiData::STADIO::STADIO_SIZE);
-    if (db_file.fail()) {
-        Console::showMessage(ERROR_CONFIRM, _("Error writing file\n\n%s\n\n%s"), db_filepath.c_str(), strerror(errno));
-        db_file.close();
-        goto cleanup_after_io_error;
-    }
-
-    db_file.close();
-    if (db_file.fail()) {
-        Console::showMessage(ERROR_CONFIRM, _("Error closing file \n%s\n\n%s"), db_filepath.c_str(), strerror(errno));
-        goto cleanup_after_io_error;
-    }
-
-    FSError fserror;
-    if (stadio_owner != 0) {
-        if (!FSUtils::setOwnerAndMode(stadio_owner, stadio_group, stadio_fsmode, db_filepath, fserror))
-            goto cleanup_after_io_error;
-        FSUtils::flushVol(db_filepath);
-    }
     return true;
+}
 
-cleanup_after_io_error:
-    free(stadio_buffer);
-    stadio_buffer = nullptr;
-    if (stadio_owner != 0)
-        FSUtils::flushVol(db_filepath);
+bool MiiStadioSav::init_stadio_file() {
+    if (start_empty_stadio() && SafeFile::write({file_to_write()}))
+        return true;
+    forget_stadio();
     return false;
 }
 

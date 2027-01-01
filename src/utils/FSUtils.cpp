@@ -960,24 +960,6 @@ int32_t FSUtils::loadFilePart(const char *fPath, uint32_t start, uint32_t size, 
     return (int32_t) size;
 }
 
-/// @brief rename that for vWii storage does copy&delete because rename does not work (returns IO ERROR)
-/// @param src_path
-/// @param dst_path
-/// @return
-int FSUtils::slc_resilient_rename(std::string &src_path, std::string &dst_path) {
-    int res;
-
-    if (src_path.rfind("storage_slcc01:", 0) == 0) {
-        res = FSUtils::copyFile(src_path.c_str(), dst_path.c_str()) ? 0 : 1;
-        if (res == 0)
-            unlink(src_path.c_str());
-    } else {
-        res = rename(src_path.c_str(), dst_path.c_str());
-    }
-
-    return res;
-}
-
 /**
  * @brief Prompt "do you want to continue?" at most once per NEW copy error. 
  *  - if the user already chose to abort deeper in the recursion, propagate the abort without prompting

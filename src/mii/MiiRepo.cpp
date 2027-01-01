@@ -197,29 +197,24 @@ int MiiRepo::restore(int slot) {
             }
         } break;
         case FILE: {
-            size_t last_slash = dstPath.find_last_of("/");
-            std::string filename = dstPath.substr(last_slash, std::string::npos);
-            std::string db_srcPath = srcPath + filename;
-            if (FSUtils::copyFile(db_srcPath, dstPath)) {
-                FSError fserror;
-                if (db_owner != 0) {
-                    FSUtils::setOwnerAndMode(db_owner, db_group, db_fsmode, dstPath, fserror);
-                    FSUtils::flushVol(dstPath);
+            std::vector<SafeFile::File> files{{dstPath, nullptr, 0, db_owner, db_group, db_fsmode}};
+            if (this->stadio_sav != nullptr) {
+                const std::string &stadio = this->stadio_sav->path_to_stadio;
+                if (FSUtils::checkEntry((srcPath + stadio.substr(stadio.find_last_of('/'))).c_str()) == 1)
+                    files.push_back({stadio, nullptr, 0, this->stadio_sav->stadio_owner, this->stadio_sav->stadio_group, this->stadio_sav->stadio_fsmode});
+            }
+            Console::showMessage(ST_DEBUG, _("Copying file: %s"), dstPath.substr(dstPath.find_last_of('/') + 1).c_str());
+            std::vector<std::vector<uint8_t>> contents(files.size());
+            for (size_t i = 0; i < files.size(); i++) {
+                const std::string source = srcPath + files[i].path.substr(files[i].path.find_last_of('/'));
+                if (FSUtils::loadFile(source.c_str(), contents[i]) <= 0) {
+                    Console::showMessage(ERROR_CONFIRM, _("Cannot open file for read\n\n%s\n\n%s"), source.c_str(), strerror(errno));
+                    errorCode = 1;
                 }
-                if (this->stadio_sav != nullptr) {
-                    std::string path_to_stadio = this->stadio_sav->path_to_stadio;
-                    size_t last_slash = path_to_stadio.find_last_of("/");
-                    std::string filename = path_to_stadio.substr(last_slash, std::string::npos);
-                    std::string stadio_srcPath = srcPath + filename;
-                    if (FSUtils::checkEntry(stadio_srcPath.c_str()) == 1) {
-                        FSUtils::copyFile(stadio_srcPath, path_to_stadio);
-                        if (this->stadio_sav->stadio_owner != 0) {
-                            FSUtils::setOwnerAndMode(this->stadio_sav->stadio_owner, this->stadio_sav->stadio_group, this->stadio_sav->stadio_fsmode, path_to_stadio, fserror);
-                            FSUtils::flushVol(path_to_stadio);
-                        }
-                    }
-                }
-            } else {
+                files[i].data = contents[i].data();
+                files[i].size = contents[i].size();
+            }
+            if (errorCode != 0 || !SafeFile::write(files)) {
                 errorMessage.append("\n" + (std::string) _("Error copying data."));
                 errorCode = 1;
             }

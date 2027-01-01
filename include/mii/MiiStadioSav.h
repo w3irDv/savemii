@@ -4,6 +4,7 @@
 #include <mii/Mii.h>
 #include <mii/MiiRepo.h>
 #include <string>
+#include <utils/SafeFile.h>
 #include <vector>
 
 class MiiData;
@@ -24,6 +25,9 @@ public:
     bool persist_stadio();
     bool empty_stadio();
     bool init_stadio_file();
+    bool start_empty_stadio();
+    void forget_stadio();
+    SafeFile::File file_to_write();
     bool fill_empty_stadio_file();
     bool populate_stadio_sav_with_ffl_miis();
     void update_global_counters();

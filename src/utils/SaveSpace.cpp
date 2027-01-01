@@ -269,6 +269,18 @@ std::string SaveSpace::checkSD(const std::vector<Copy> &copies) {
     return checkSDGrowth(growth);
 }
 
+std::string SaveSpace::checkNewFile(const std::string &path, uint64_t size) {
+    const bool isOnSD = path.starts_with("fs:"), isOnVWii = path.starts_with("storage_slcc01:");
+    Growth growth;
+    growth.add(inBlocks(size, isOnSD ? SD_BLOCK : (isOnVWii ? VWII_BLOCK : WIIU_BLOCK)), 0);
+    if (isOnSD)
+        return checkSDGrowth(growth);
+    const std::optional<uint64_t> available = freeSpace(path.substr(0, path.find_last_of('/')));
+    if (!available || growth.fits(*available))
+        return "";
+    return noSpaceText(StringUtils::stringFormat(_("There is not enough space in %s."), isOnVWii ? "vWii" : (path.starts_with("storage_mlc01:") ? "NAND" : "USB")), growth, *available);
+}
+
 std::string SaveSpace::checkConsole(Title *title, const std::vector<Copy> &copies, bool wipe_first) {
     return orSuggestWipe([&](bool wipe) { return checkFolders(title, copies, wipe, true); }, wipe_first);
 }
